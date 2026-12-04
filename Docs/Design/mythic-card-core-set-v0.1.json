@@ -1,0 +1,1557 @@
+{
+  "version": "0.1",
+  "created": "2026-10-14",
+  "factions": [
+    {
+      "name": "Greek",
+      "identity": "Precision damage, repositioning, and battlefield control."
+    },
+    {
+      "name": "Roman",
+      "identity": "Human formations, protection, and efficient positioning."
+    },
+    {
+      "name": "Norse",
+      "identity": "Risk, sacrifice, heroic equipment, and rewards for fallen allies."
+    },
+    {
+      "name": "Egyptian",
+      "identity": "Restoration, funerary magic, knowledge, and weather endurance."
+    }
+  ],
+  "rules": {
+    "status": "Provisional playtest rules, not final game rules.",
+    "classes": {
+      "Human": "Common: ordinary soldiers, workers, priests, and rulers.",
+      "Hero": "Rare: celebrated heroes, demigods, legendary mortals, and saga magicians.",
+      "God": "Legendary: deities and major divine figures."
+    },
+    "board": "Three shared lanes, each with four spaces per player.",
+    "victory": "After ten rounds, the player with the higher sum of current Power in a lane wins that lane. Win more lanes than the opponent to win the match. Tied lanes belong to neither player; an equal lane-win count is a draw.",
+    "round": "A round contains one turn per player. Alternate which player acts first each round.",
+    "energy": "Maximum Energy starts at 1 and increases by 1 each round to 10. Each player starts their turn at that maximum; unspent Energy does not carry over. Play any number of affordable cards, then end the turn. Units do not make automatic attacks.",
+    "deck": "20 cards: at least 12 Humans, at most 6 Heroes, and at most 2 Gods. Up to two copies of an individual Human; one copy of an individual Hero or God. Faction tags enable synergy. Mixed decks remain possible; use single-faction decks for first comparisons.",
+    "draw": "Start with five cards; draw one at the start of your turns in rounds 2–10. Hand limit 10: a draw into a full hand is discarded without counting as defeated. Drawing from an empty deck does nothing in this first draft.",
+    "power": "Power is both durability and lane score. Damage reduces current Power. At 0 or less, the unit is defeated and enters its owner's fallen pile. Boost raises both current and maximum Power; healing restores current Power only up to maximum. Wounded means below maximum Power.",
+    "triggers": "On Play triggers only when a card is played from hand. On Defeat triggers when defeated, including sacrifice. Resolve printed clauses in order. An impossible independent clause is skipped; a conditional clause requires its condition. Mandatory self-damage still resolves when no enemy target exists. 'Up to' permits zero targets. Allies include the source unless 'other' is specified.",
+    "damage_types": [
+      "Physical",
+      "Lightning",
+      "Water",
+      "Fire",
+      "Arcane"
+    ],
+    "armor": "Armor N reduces each Physical damage instance by N, to a minimum of 0. Armor grants use the highest value, not a sum. Damage that ignores Armor still respects Ward and applicable Immunity.",
+    "resistance": "Resistance N reduces each damage instance of the named type by N, to a minimum of 0. Same-type grants use the highest value, not a sum. Immunity reduces that damage type to 0.",
+    "ward": "Ward blocks one positive damage instance after Armor, Resistance, and Immunity are applied, then disappears. Maximum one Ward per unit; zero damage does not consume it.",
+    "weather": "Each lane can hold one weather effect; a new one replaces the old one. Flood deals 1 Water damage, Storm 1 Lightning damage, and Sandstorm 1 Physical damage to every unit on both sides of that lane at round end. Each lasts two round ends, counting the round it was created. Weather is an environment and is not silenced.",
+    "burn": "Burn deals 1 Fire damage to its unit at round end for two round ends, counting the round applied. Reapplying refreshes duration rather than adding stacks. Burn is a debuff, separate from lane weather.",
+    "silence": "Until the stated expiry, Silence suppresses the unit's abilities, Armor, Resistance, and Immunity. Current Power, Boosts, existing Ward, and Burn remain. It does not undo an On Play effect that has already resolved.",
+    "movement": "A destination must have a free space. Move does not trigger On Play. Swapping two occupied enemy spaces uses those spaces directly and does not need an additional free space.",
+    "sacrifice": "Sacrifice defeats the chosen ally directly, bypassing damage prevention. It triggers On Defeat.",
+    "resurrection": "Select an eligible card from your own fallen pile and put it into a lane with a free space. Restore current Power to the smaller of the stated amount and printed base Power; reset maximum Power to printed base Power and clear added buffs and debuffs. Printed passives return. Do not trigger On Play. Each physical card can be resurrected once per match; once-per-match limits remain spent.",
+    "banish": "Banish removes an eligible defeated card from its fallen pile for the rest of the match. It cannot be resurrected. Hand discards are kept separate from defeated cards and cannot be resurrected or banished by these abilities.",
+    "owner": "Ownership never changes in this draft. Faction/class references always refer to the named printed tag.",
+    "playtest": "Unlock all 80 cards for playtesting. Rarity indicates collection tier and card design scope; drop rates are not defined. Statistics and effects are draft values and have not been playtested.",
+    "round_end": "Resolve weather in lanes 1, 2, 3, then Burn. Each lane's weather damage is a simultaneous batch: apply damage and prevention to all its units, then remove defeated units and resolve their On Defeat effects. After all weather, apply all Burn damage as a simultaneous batch and resolve defeats. Surviving on-defeat listeners can react; a unit defeated in the same batch cannot gain Power to survive retroactively. Resolve simultaneous triggers in current first-player order, then in deployment order. Finally expire weather, Burn, and Silence due to expire this round.",
+    "temporary_flags": "Once-per-match limits and resurrection-used flags belong to a specific physical card copy and survive resurrection. Freyja's +3 per-match cap includes every trigger across her lives.",
+    "lore": "The traditions vary by text and period. Categories are game classes: Hero does not imply divine parentage; Romulus is represented before deification, and Heracles before apotheosis. Volund and Hel are simplified into the game's three-class system. Roman covers figures in Roman literature, including Trojan Aeneas and Volscian Camilla. Ordinary unit archetypes, numeric damage, elemental immunities, revivals, and status effects are original game designs inspired by myth, not claims of canonical supernatural powers."
+  },
+  "references": {
+    "greek_gods": {
+      "title": "Theoi: Olympian gods and their domains",
+      "url": "https://www.theoi.com/greek-mythology/olympian-gods.html"
+    },
+    "zeus": {
+      "title": "Theoi: Zeus",
+      "url": "https://www.theoi.com/Olympios/Zeus.html"
+    },
+    "poseidon": {
+      "title": "Theoi: Poseidon",
+      "url": "https://www.theoi.com/Olympios/Poseidon.html"
+    },
+    "greek_heroes": {
+      "title": "Theoi: Apollodorus, Library and Epitome (classical mythography)",
+      "url": "https://www.theoi.com/Text/Apollodorus2.html"
+    },
+    "roman_heroes": {
+      "title": "Virgil, Aeneid, Project Gutenberg (classical epic)",
+      "url": "https://www.gutenberg.org/ebooks/228"
+    },
+    "roman_gods": {
+      "title": "Classical deity domains and Greek/Roman equivalents, Hampden-Sydney College",
+      "url": "https://people.hsc.edu/faculty-staff/maryp/core/olympian_gods.htm"
+    },
+    "horatius": {
+      "title": "Encyclopaedia Britannica 1911: Horatius Cocles (historical reference)",
+      "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Horatius_Cocles"
+    },
+    "scaevola": {
+      "title": "Livius: Gaius Mucius Scaevola",
+      "url": "https://www.livius.org/articles/person/mucius-scaevola/"
+    },
+    "janus": {
+      "title": "Encyclopaedia Britannica 1911: Janus (historical reference)",
+      "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Janus"
+    },
+    "norse_heroes": {
+      "title": "Norse heroic literature — Eddas and sagas (overview)",
+      "url": "https://www.gutenberg.org/files/13008/13008-h/13008-h.htm"
+    },
+    "norse_gods": {
+      "title": "Snorri Sturluson, Edda: Prologue and Gylfaginning, translated by Anthony Faulkes",
+      "url": "https://www.heathengods.com/library/viking_society/Edda-1.pdf"
+    },
+    "freyja": {
+      "title": "World History Encyclopedia: Freyja",
+      "url": "https://www.worldhistory.org/Freyja/"
+    },
+    "tyr": {
+      "title": "World History Encyclopedia: Tyr",
+      "url": "https://www.worldhistory.org/Tyr/"
+    },
+    "egypt_gods": {
+      "title": "Metropolitan Museum of Art: Divine Egypt, inside the exhibition",
+      "url": "https://www.metmuseum.org/de/exhibitions/divine-egypt/inside-the-exhibition"
+    },
+    "westcar": {
+      "title": "Bibliotheca Alexandrina: Westcar Papyrus translation",
+      "url": "https://inscriptionslibrary.bibalex.org/Presentation/Monument.aspx?INS_ID=13&Lang=en&MON_ID=2857"
+    },
+    "setna": {
+      "title": "World History Encyclopedia: The Tales of Prince Setna",
+      "url": "https://www.worldhistory.org/article/1054/the-tales-of-prince-setna/"
+    },
+    "sinuhe": {
+      "title": "Global Egyptian Museum: Sinuhe",
+      "url": "https://globalegyptianmuseum.org/glossary.aspx?id=353"
+    },
+    "hervor": {
+      "title": "Hervor and Tyrfing in Stories and Ballads of the Far Past (translated heroic literature)",
+      "url": "https://www.gutenberg.org/cache/epub/33471/pg33471-images.html"
+    },
+    "egil": {
+      "title": "National Museum of Denmark: Runic magic and Egil's saga",
+      "url": "https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/religion-magic-death-and-rituals/runic-magic/"
+    },
+    "greek_heroes1": {
+      "title": "Theoi: Apollodorus, Library Book 1",
+      "url": "https://www.theoi.com/Text/Apollodorus1.html"
+    },
+    "greek_heroes3": {
+      "title": "Theoi: Apollodorus, Library Book 3",
+      "url": "https://www.theoi.com/Text/Apollodorus3.html"
+    },
+    "greek_epitome": {
+      "title": "Theoi: Apollodorus, Epitome (Trojan-war and Theseus traditions)",
+      "url": "https://www.theoi.com/Text/ApollodorusE.html"
+    }
+  },
+  "cards": [
+    {
+      "id": "GR01",
+      "faction": "Greek",
+      "name": "Hoplite",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Shield Wall",
+      "ability_text": "On Play: If another allied Greek Human is in this lane, gain Armor 1.",
+      "inspiration": "An ordinary Greek shield infantryman.",
+      "reference_keys": []
+    },
+    {
+      "id": "GR02",
+      "faction": "Greek",
+      "name": "Peltast",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Javelin Volley",
+      "ability_text": "On Play: Deal 1 Physical damage to each of up to two different enemies.",
+      "inspiration": "Light infantry and thrown javelins.",
+      "reference_keys": []
+    },
+    {
+      "id": "GR03",
+      "faction": "Greek",
+      "name": "Greek Archer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 3,
+      "base_power": 3,
+      "ability_name": "Aimed Shot",
+      "ability_text": "On Play: Deal 2 Physical damage to one enemy.",
+      "inspiration": "An ordinary archer.",
+      "reference_keys": []
+    },
+    {
+      "id": "GR04",
+      "faction": "Greek",
+      "name": "Field Healer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Battlefield Care",
+      "ability_text": "On Play: Heal one allied Human or Hero for 3.",
+      "inspiration": "A mortal healer; not a claim of supernatural historical medicine.",
+      "reference_keys": []
+    },
+    {
+      "id": "GR05",
+      "faction": "Greek",
+      "name": "Grain Farmer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 1,
+      "base_power": 2,
+      "ability_name": "Harvest Supplies",
+      "ability_text": "On Play: Boost one other allied Human by 1.",
+      "inspiration": "Mortal agriculture and army provisioning.",
+      "reference_keys": []
+    },
+    {
+      "id": "GR06",
+      "faction": "Greek",
+      "name": "Temple Priest",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Prayer for Shelter",
+      "ability_text": "On Play: Give Ward to one allied Human or Hero.",
+      "inspiration": "An invented game blessing inspired by religious practice.",
+      "reference_keys": []
+    },
+    {
+      "id": "GR07",
+      "faction": "Greek",
+      "name": "Aegean Sailor",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Sea Legs",
+      "ability_text": "Water Resistance 1. On Play: Move one other ally to a different lane with space.",
+      "inspiration": "Seafaring and adaptation to the sea.",
+      "reference_keys": []
+    },
+    {
+      "id": "GR08",
+      "faction": "Greek",
+      "name": "King Agamemnon",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 4,
+      "base_power": 4,
+      "ability_name": "Muster the Host",
+      "ability_text": "On Play: Boost each of up to two other allied Greek Humans by 1.",
+      "inspiration": "The mortal commander of the Greek expedition in Trojan-war tradition.",
+      "reference_keys": [
+        "greek_epitome"
+      ]
+    },
+    {
+      "id": "GR09",
+      "faction": "Greek",
+      "name": "Heracles",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 7,
+      "base_power": 7,
+      "ability_name": "Nemean Lion Hide",
+      "ability_text": "Armor 1. On Play: Deal 3 Physical damage to one enemy.",
+      "inspiration": "The Nemean lion's hide and heroic strength; this is his heroic, pre-apotheosis form.",
+      "reference_keys": [
+        "greek_heroes"
+      ]
+    },
+    {
+      "id": "GR10",
+      "faction": "Greek",
+      "name": "Achilles",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 7,
+      "base_power": 7,
+      "ability_name": "Champion of the Achaeans",
+      "ability_text": "Armor 2. On Play: Deal 2 Physical damage to one enemy.",
+      "inspiration": "His prowess as a warrior. Armor is an adaptation, not literal universal invulnerability.",
+      "reference_keys": [
+        "greek_epitome"
+      ]
+    },
+    {
+      "id": "GR11",
+      "faction": "Greek",
+      "name": "Perseus",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 5,
+      "ability_name": "Gorgon's Gaze",
+      "ability_text": "On Play: Silence one enemy until the end of the next round, then deal 2 Arcane damage to it.",
+      "inspiration": "Medusa's head; Silence is a simplified gameplay translation of petrification.",
+      "reference_keys": [
+        "greek_heroes"
+      ]
+    },
+    {
+      "id": "GR12",
+      "faction": "Greek",
+      "name": "Theseus",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 6,
+      "ability_name": "Ariadne's Thread",
+      "ability_text": "On Play: Move one allied Human to a different lane with space and Boost it by 2.",
+      "inspiration": "Escape from the labyrinth with Ariadne's help.",
+      "reference_keys": [
+        "greek_epitome"
+      ]
+    },
+    {
+      "id": "GR13",
+      "faction": "Greek",
+      "name": "Odysseus",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 5,
+      "ability_name": "Trojan Ruse",
+      "ability_text": "On Play: Move one enemy Human to a different lane with space. If it moved, deal 3 Physical damage to it.",
+      "inspiration": "Cunning and deception in Trojan-war tradition.",
+      "reference_keys": [
+        "greek_epitome"
+      ]
+    },
+    {
+      "id": "GR14",
+      "faction": "Greek",
+      "name": "Atalanta",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 5,
+      "ability_name": "Calydonian Arrow",
+      "ability_text": "On Play: Deal 3 Physical damage to one enemy Human or Hero, ignoring Armor.",
+      "inspiration": "Her archery and the Calydonian boar hunt.",
+      "reference_keys": [
+        "greek_heroes1",
+        "greek_heroes3"
+      ]
+    },
+    {
+      "id": "GR15",
+      "faction": "Greek",
+      "name": "Zeus",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Thunderbolt",
+      "ability_text": "Lightning Immunity. On Play: Deal 4 Lightning damage to one enemy and 2 Lightning damage to a different enemy in the same lane.",
+      "inspiration": "Thunder and lightning; the immunity and exact damage are invented game rules.",
+      "reference_keys": [
+        "zeus"
+      ]
+    },
+    {
+      "id": "GR16",
+      "faction": "Greek",
+      "name": "Poseidon",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Deluge of the Trident",
+      "ability_text": "Water Immunity. On Play: Create Flood in any lane, then deal 2 Water damage to one enemy in that lane.",
+      "inspiration": "The sea and Poseidon's destructive power; Flood is a game adaptation.",
+      "reference_keys": [
+        "poseidon"
+      ]
+    },
+    {
+      "id": "GR17",
+      "faction": "Greek",
+      "name": "Athena",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Aegis of Wisdom",
+      "ability_text": "Armor 1. On Play: Give Ward to each of up to three different allies.",
+      "inspiration": "The aegis, protection, wisdom, and strategic warfare.",
+      "reference_keys": [
+        "greek_gods"
+      ]
+    },
+    {
+      "id": "GR18",
+      "faction": "Greek",
+      "name": "Hades",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Lord of the Underworld",
+      "ability_text": "On Play: Resurrect one allied Human or Hero at 3 Power into a lane with space.",
+      "inspiration": "Rule over the dead; combat resurrection is a fictional mechanical adaptation.",
+      "reference_keys": [
+        "greek_gods"
+      ]
+    },
+    {
+      "id": "GR19",
+      "faction": "Greek",
+      "name": "Apollo",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Healing Paean",
+      "ability_text": "On Play: Heal each of up to two allies for 3 and remove Burn and Silence from them.",
+      "inspiration": "Healing and ritual song; not equating Apollo with Helios.",
+      "reference_keys": [
+        "greek_gods"
+      ]
+    },
+    {
+      "id": "GR20",
+      "faction": "Greek",
+      "name": "Artemis",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Wild Hunt",
+      "ability_text": "On Play: Deal 4 Physical damage to one enemy. If it is defeated, draw one card.",
+      "inspiration": "Hunting and archery.",
+      "reference_keys": [
+        "greek_gods"
+      ]
+    },
+    {
+      "id": "RO01",
+      "faction": "Roman",
+      "name": "Legionary",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Disciplined Rank",
+      "ability_text": "On Play: If another allied Roman Human is in this lane, gain Armor 1.",
+      "inspiration": "Roman shield infantry and unit discipline.",
+      "reference_keys": []
+    },
+    {
+      "id": "RO02",
+      "faction": "Roman",
+      "name": "Velites",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Skirmisher's Spear",
+      "ability_text": "On Play: Deal 1 Physical damage to one enemy and Boost one other allied Human by 1.",
+      "inspiration": "Light skirmishing infantry supporting the line.",
+      "reference_keys": []
+    },
+    {
+      "id": "RO03",
+      "faction": "Roman",
+      "name": "Scorpio Crew",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 4,
+      "base_power": 3,
+      "ability_name": "Siege Bolt",
+      "ability_text": "On Play: Deal 3 Physical damage to one enemy.",
+      "inspiration": "A crew-served Roman bolt-throwing weapon.",
+      "reference_keys": []
+    },
+    {
+      "id": "RO04",
+      "faction": "Roman",
+      "name": "Field Medic",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Field Dressing",
+      "ability_text": "On Play: Heal one allied Human for 3. If it is Roman, also give it Armor 1.",
+      "inspiration": "A mortal medical support role.",
+      "reference_keys": []
+    },
+    {
+      "id": "RO05",
+      "faction": "Roman",
+      "name": "Standard Bearer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 3,
+      "base_power": 2,
+      "ability_name": "Rally to the Eagle",
+      "ability_text": "On Play: Boost each of up to three other allied Roman Humans by 1.",
+      "inspiration": "The military standard as a rallying symbol.",
+      "reference_keys": []
+    },
+    {
+      "id": "RO06",
+      "faction": "Roman",
+      "name": "Augur",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Read the Omens",
+      "ability_text": "On Play: Look at the top two cards of your deck and return them in either order.",
+      "inspiration": "Roman divination; deck foresight is a gameplay adaptation.",
+      "reference_keys": []
+    },
+    {
+      "id": "RO07",
+      "faction": "Roman",
+      "name": "Vestal Attendant",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Tend the Flame",
+      "ability_text": "Fire Resistance 1. On Play: Remove Burn from one ally.",
+      "inspiration": "The sacred hearth and attendants of Vesta; resistance is fictional.",
+      "reference_keys": [
+        "roman_gods"
+      ]
+    },
+    {
+      "id": "RO08",
+      "faction": "Roman",
+      "name": "King Numa Pompilius",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 4,
+      "base_power": 4,
+      "ability_name": "Sacred Peace",
+      "ability_text": "On Play: Heal each of up to two allied Humans for 2 and remove their Burn.",
+      "inspiration": "Rome's traditional king associated with religious institutions and peace.",
+      "reference_keys": [
+        "roman_heroes"
+      ]
+    },
+    {
+      "id": "RO09",
+      "faction": "Roman",
+      "name": "Aeneas",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 7,
+      "base_power": 7,
+      "ability_name": "Bearer of the Household Gods",
+      "ability_text": "On Play: Give Ward to each of up to two allied Humans.",
+      "inspiration": "The Trojan ancestor of the Romans, his pietas, and rescuing his household.",
+      "reference_keys": [
+        "roman_heroes"
+      ]
+    },
+    {
+      "id": "RO10",
+      "faction": "Roman",
+      "name": "Romulus",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 6,
+      "ability_name": "Founder of Rome",
+      "ability_text": "On Play: Boost each of up to two allied Roman Humans by 2.",
+      "inspiration": "Rome's legendary founder and son of Mars in a common tradition.",
+      "reference_keys": [
+        "roman_heroes"
+      ]
+    },
+    {
+      "id": "RO11",
+      "faction": "Roman",
+      "name": "Remus",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 6,
+      "ability_name": "The Other Twin",
+      "ability_text": "On Play: Boost one other ally by 1. On Defeat: Boost an allied Romulus by 3.",
+      "inspiration": "The twin-founder tradition. The death bonus is a game interpretation.",
+      "reference_keys": [
+        "roman_heroes"
+      ]
+    },
+    {
+      "id": "RO12",
+      "faction": "Roman",
+      "name": "Horatius Cocles",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 6,
+      "ability_name": "Hold the Bridge",
+      "ability_text": "Armor 2. On Play: Give Armor 1 to each other allied Human in this lane.",
+      "inspiration": "The defense of the Sublician bridge.",
+      "reference_keys": [
+        "horatius"
+      ]
+    },
+    {
+      "id": "RO13",
+      "faction": "Roman",
+      "name": "Gaius Mucius Scaevola",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 5,
+      "ability_name": "Unflinching Resolve",
+      "ability_text": "Fire Resistance 2. On Play: Give Ward to one allied Human or Hero.",
+      "inspiration": "His legendary endurance with his hand in the fire; resistance is an adaptation.",
+      "reference_keys": [
+        "scaevola"
+      ]
+    },
+    {
+      "id": "RO14",
+      "faction": "Roman",
+      "name": "Camilla",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 5,
+      "ability_name": "Volscian Spear",
+      "ability_text": "On Play: Deal 3 Physical damage to one enemy Human or Hero, ignoring Armor.",
+      "inspiration": "The swift Volscian warrior maiden devoted to Diana in the Aeneid.",
+      "reference_keys": [
+        "roman_heroes"
+      ]
+    },
+    {
+      "id": "RO15",
+      "faction": "Roman",
+      "name": "Jupiter",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Oath of the Sky",
+      "ability_text": "Lightning Resistance 2. On Play: Create Storm in any lane and give Ward to each of up to two allies in that lane.",
+      "inspiration": "The Roman sky god, lightning, and divine sanction of oaths.",
+      "reference_keys": [
+        "roman_gods"
+      ]
+    },
+    {
+      "id": "RO16",
+      "faction": "Roman",
+      "name": "Neptune",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Master of the Fleet",
+      "ability_text": "Water Immunity. On Play: Create Flood in any lane and give Water Resistance 1 to each of up to three allied Humans in that lane.",
+      "inspiration": "The sea; the fleet-support mechanic differentiates him from Poseidon.",
+      "reference_keys": [
+        "roman_gods"
+      ]
+    },
+    {
+      "id": "RO17",
+      "faction": "Roman",
+      "name": "Mars",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "March of War",
+      "ability_text": "On Play: Boost each of up to three allied Roman Humans by 2.",
+      "inspiration": "Roman martial identity and Mars' connection to the Roman people.",
+      "reference_keys": [
+        "roman_gods"
+      ]
+    },
+    {
+      "id": "RO18",
+      "faction": "Roman",
+      "name": "Minerva",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Ordered Strategy",
+      "ability_text": "On Play: Give Armor 1 and Boost 1 to each of up to three allied Humans.",
+      "inspiration": "Wisdom, skilled arts, and strategic protection.",
+      "reference_keys": [
+        "roman_gods"
+      ]
+    },
+    {
+      "id": "RO19",
+      "faction": "Roman",
+      "name": "Janus",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Gates of Passage",
+      "ability_text": "On Play: Move each of up to two different allies to a different lane with space. Give Ward to each ally that moved.",
+      "inspiration": "Doorways, passages, and transitions; not time travel.",
+      "reference_keys": [
+        "janus"
+      ]
+    },
+    {
+      "id": "RO20",
+      "faction": "Roman",
+      "name": "Vesta",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Undying Hearth",
+      "ability_text": "Fire Immunity. On Play: Remove Burn from all allies, then heal each ally in this lane for 2.",
+      "inspiration": "The sacred hearth and its maintained flame; immunity is fictional.",
+      "reference_keys": [
+        "roman_gods"
+      ]
+    },
+    {
+      "id": "NO01",
+      "faction": "Norse",
+      "name": "Raider",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Plunder",
+      "ability_text": "On Play: You may sacrifice one other allied Human. If you do, Boost this unit by 2.",
+      "inspiration": "A mortal raider; the sacrifice is a gameplay choice.",
+      "reference_keys": []
+    },
+    {
+      "id": "NO02",
+      "faction": "Norse",
+      "name": "Shieldbearer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Shield Ring",
+      "ability_text": "On Play: Give Armor 1 to one other allied Human.",
+      "inspiration": "A mortal shield-wall fighter.",
+      "reference_keys": []
+    },
+    {
+      "id": "NO03",
+      "faction": "Norse",
+      "name": "Hunter",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 3,
+      "base_power": 3,
+      "ability_name": "Finish the Quarry",
+      "ability_text": "On Play: Deal 3 Physical damage to one wounded enemy.",
+      "inspiration": "A mortal hunter exploiting an injured target.",
+      "reference_keys": []
+    },
+    {
+      "id": "NO04",
+      "faction": "Norse",
+      "name": "Skald",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Song of Deeds",
+      "ability_text": "On Play: Boost one allied Hero by 2.",
+      "inspiration": "Poets preserving and celebrating heroic deeds.",
+      "reference_keys": []
+    },
+    {
+      "id": "NO05",
+      "faction": "Norse",
+      "name": "Longship Sailor",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Weathered Seafarer",
+      "ability_text": "Water Resistance 1. On Play: If this lane has Flood, Boost this unit by 1.",
+      "inspiration": "Norse seafaring; the resistance is fictional.",
+      "reference_keys": []
+    },
+    {
+      "id": "NO06",
+      "faction": "Norse",
+      "name": "Rune Carver",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Protective Inscription",
+      "ability_text": "On Play: Give Ward to one allied Human or Hero.",
+      "inspiration": "Protective magic as portrayed in saga traditions.",
+      "reference_keys": [
+        "norse_heroes"
+      ]
+    },
+    {
+      "id": "NO07",
+      "faction": "Norse",
+      "name": "Berserker",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 4,
+      "base_power": 4,
+      "ability_name": "Battle Frenzy",
+      "ability_text": "On Play: Deal 3 Physical damage to one enemy, then deal 1 Arcane damage to this unit.",
+      "inspiration": "Frenzied warriors; the self-damage is a balance cost.",
+      "reference_keys": []
+    },
+    {
+      "id": "NO08",
+      "faction": "Norse",
+      "name": "Jarl",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 4,
+      "base_power": 4,
+      "ability_name": "Call the Warband",
+      "ability_text": "On Play: Boost each of up to two other allied Norse Humans by 1.",
+      "inspiration": "A mortal ruler gathering a warband.",
+      "reference_keys": []
+    },
+    {
+      "id": "NO09",
+      "faction": "Norse",
+      "name": "Sigurd",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 6,
+      "ability_name": "Fafnir's Bane",
+      "ability_text": "On Play: Choose one enemy. If it has at least 8 Power, deal 4 Physical damage to it ignoring Armor; otherwise deal 2 Physical damage to it.",
+      "inspiration": "Slaying Fafnir; high-Power enemies stand in for formidable foes.",
+      "reference_keys": [
+        "norse_heroes"
+      ]
+    },
+    {
+      "id": "NO10",
+      "faction": "Norse",
+      "name": "Sigmund",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 6,
+      "ability_name": "Unbroken Courage",
+      "ability_text": "On Play: Deal 2 Physical damage to one enemy. Once per match, the first time this unit would be defeated by damage, it survives at 1 Power.",
+      "inspiration": "His heroic endurance in the Volsung saga; survival is fictional.",
+      "reference_keys": [
+        "norse_heroes"
+      ]
+    },
+    {
+      "id": "NO11",
+      "faction": "Norse",
+      "name": "Brynhildr",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 6,
+      "ability_name": "Awaken from the Fire",
+      "ability_text": "On Play: Remove Burn and Silence from one ally, then give it Ward.",
+      "inspiration": "The valkyrie/shield-maiden tradition and awakening from enchanted sleep.",
+      "reference_keys": [
+        "norse_heroes"
+      ]
+    },
+    {
+      "id": "NO12",
+      "faction": "Norse",
+      "name": "Hervor",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 6,
+      "ability_name": "Tyrfing's Price",
+      "ability_text": "On Play: Deal 4 Physical damage to one enemy, ignoring Armor, then deal 2 Arcane damage to this unit.",
+      "inspiration": "Claiming the cursed sword Tyrfing; exact cost is invented.",
+      "reference_keys": [
+        "hervor"
+      ]
+    },
+    {
+      "id": "NO13",
+      "faction": "Norse",
+      "name": "Egil Skallagrimsson",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 5,
+      "ability_name": "Correct the Runes",
+      "ability_text": "On Play: Heal one ally for 3 and remove its Silence.",
+      "inspiration": "Egil's saga and correcting harmful runes; distinct from Volund's brother Egil.",
+      "reference_keys": [
+        "egil"
+      ]
+    },
+    {
+      "id": "NO14",
+      "faction": "Norse",
+      "name": "Volund",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 5,
+      "ability_name": "Master of the Forge",
+      "ability_text": "On Play: Boost one other ally by 3 and give it Armor 1.",
+      "inspiration": "The legendary smith Volund/Wayland; classified as Hero for this game.",
+      "reference_keys": [
+        "norse_heroes"
+      ]
+    },
+    {
+      "id": "NO15",
+      "faction": "Norse",
+      "name": "Odin",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Wisdom at a Price",
+      "ability_text": "On Play: Draw two cards, then discard one card from your hand. Boost one allied Hero by 2.",
+      "inspiration": "The pursuit of wisdom through sacrifice; discard is the game cost.",
+      "reference_keys": [
+        "norse_gods"
+      ]
+    },
+    {
+      "id": "NO16",
+      "faction": "Norse",
+      "name": "Thor",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Mjolnir's Strike",
+      "ability_text": "Lightning Resistance 2. On Play: Deal 4 Lightning damage to one enemy; if it had at least 8 Power before the hit, deal 2 more Lightning damage to it.",
+      "inspiration": "Thunder and the hammer's blows; two hits are separate damage instances.",
+      "reference_keys": [
+        "norse_gods"
+      ]
+    },
+    {
+      "id": "NO17",
+      "faction": "Norse",
+      "name": "Loki",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Weaver of Discord",
+      "ability_text": "On Play: Swap two enemy Humans occupying different lanes, then Silence one enemy until the end of the next round.",
+      "inspiration": "Trickery and disruption. Swapping is a gameplay translation.",
+      "reference_keys": [
+        "norse_gods"
+      ]
+    },
+    {
+      "id": "NO18",
+      "faction": "Norse",
+      "name": "Freyja",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Chooser of the Fallen",
+      "ability_text": "On Play: Resurrect one allied Norse Hero at 3 Power. After another allied unit is defeated, Boost this unit by 1, up to 3 total per match.",
+      "inspiration": "Her association with the battle-dead and Folkvangr; revival is invented.",
+      "reference_keys": [
+        "freyja"
+      ]
+    },
+    {
+      "id": "NO19",
+      "faction": "Norse",
+      "name": "Tyr",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 9,
+      "ability_name": "The Price of an Oath",
+      "ability_text": "On Play: Remove Ward from one enemy, deal 4 Physical damage to it ignoring Armor, then deal 1 Arcane damage to this unit.",
+      "inspiration": "The loss of his hand when Fenrir is bound.",
+      "reference_keys": [
+        "tyr"
+      ]
+    },
+    {
+      "id": "NO20",
+      "faction": "Norse",
+      "name": "Hel",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Hall of the Departed",
+      "ability_text": "Arcane Resistance 1. On Play: Resurrect each of up to two allied Humans at 2 Power into lanes with space.",
+      "inspiration": "The ruler of the realm of the dead; God is a broad game classification.",
+      "reference_keys": [
+        "norse_gods"
+      ]
+    },
+    {
+      "id": "EG01",
+      "faction": "Egyptian",
+      "name": "Nile Spearman",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "Guard the Banks",
+      "ability_text": "On Play: If another allied Egyptian Human is in this lane, gain Armor 1.",
+      "inspiration": "A mortal infantry role.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG02",
+      "faction": "Egyptian",
+      "name": "Royal Charioteer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 3,
+      "base_power": 4,
+      "ability_name": "Chariot Advance",
+      "ability_text": "On Play: Move one other allied Human to a different lane with space and Boost it by 1.",
+      "inspiration": "Egyptian military chariots.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG03",
+      "faction": "Egyptian",
+      "name": "Nile Archer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 3,
+      "base_power": 3,
+      "ability_name": "Reed-Bow Volley",
+      "ability_text": "On Play: Deal 2 Physical damage to one enemy.",
+      "inspiration": "A mortal archer.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG04",
+      "faction": "Egyptian",
+      "name": "Scribe",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 2,
+      "ability_name": "Record of the Living",
+      "ability_text": "On Play: Draw one card, then discard one card from your hand.",
+      "inspiration": "Scribal learning; card cycling is a game adaptation.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG05",
+      "faction": "Egyptian",
+      "name": "Embalmer",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 3,
+      "base_power": 3,
+      "ability_name": "Preserve the Body",
+      "ability_text": "On Play: Heal one allied Human or Hero for 3 and remove its Burn.",
+      "inspiration": "Funerary preservation; battlefield healing is fictional.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG06",
+      "faction": "Egyptian",
+      "name": "Tomb Keeper",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 3,
+      "base_power": 3,
+      "ability_name": "Seal the Tomb",
+      "ability_text": "Armor 1. On Play: Banish one defeated enemy Human from the enemy fallen pile.",
+      "inspiration": "Protecting tombs; banishment is an invented counter to revival.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG07",
+      "faction": "Egyptian",
+      "name": "Nile Boatman",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 2,
+      "base_power": 3,
+      "ability_name": "River Passage",
+      "ability_text": "Water Resistance 1. On Play: Move one other ally to a different lane with space.",
+      "inspiration": "Mortal river transport.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG08",
+      "faction": "Egyptian",
+      "name": "Pharaoh Ramesses II",
+      "category": "Human",
+      "rarity": "Common",
+      "energy_cost": 4,
+      "base_power": 4,
+      "ability_name": "Royal Muster",
+      "ability_text": "On Play: Boost each of up to two other allied Egyptian Humans by 1.",
+      "inspiration": "A historical ruler, deliberately placed in Human rather than God.",
+      "reference_keys": []
+    },
+    {
+      "id": "EG09",
+      "faction": "Egyptian",
+      "name": "Sinuhe",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 6,
+      "ability_name": "Champion's Challenge",
+      "ability_text": "On Play: Deal 3 Physical damage to one enemy Hero. If that Hero is defeated, Boost this unit by 2.",
+      "inspiration": "The literary hero and his duel with a champion.",
+      "reference_keys": [
+        "sinuhe"
+      ]
+    },
+    {
+      "id": "EG10",
+      "faction": "Egyptian",
+      "name": "Dedi",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 5,
+      "ability_name": "Rejoin What Was Severed",
+      "ability_text": "On Play: Resurrect one allied Human at 2 Power into a lane with space.",
+      "inspiration": "The Westcar tale of restoring severed animal heads; human revival is a game adaptation.",
+      "reference_keys": [
+        "westcar"
+      ]
+    },
+    {
+      "id": "EG11",
+      "faction": "Egyptian",
+      "name": "Djadjaemankh",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 5,
+      "base_power": 5,
+      "ability_name": "Fold Back the Waters",
+      "ability_text": "Water Resistance 1. On Play: Remove Flood from any lane, then Boost one ally that occupied that lane by 2.",
+      "inspiration": "Folding lake water aside to recover a lost ornament.",
+      "reference_keys": [
+        "westcar"
+      ]
+    },
+    {
+      "id": "EG12",
+      "faction": "Egyptian",
+      "name": "Webaoner",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 5,
+      "ability_name": "Wax Crocodile",
+      "ability_text": "On Play: Deal 3 Water damage to one enemy Human or Hero. If it survives, move it to another lane with space.",
+      "inspiration": "The animated wax crocodile in the Westcar tales; no creature card is added.",
+      "reference_keys": [
+        "westcar"
+      ]
+    },
+    {
+      "id": "EG13",
+      "faction": "Egyptian",
+      "name": "Setne Khaemwaset",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 6,
+      "base_power": 5,
+      "ability_name": "Book of Thoth",
+      "ability_text": "On Play: Look at the top three cards of your deck. Draw one of them, then put the others on the bottom in either order.",
+      "inspiration": "The literary Setna/Setne and the magical book; distinct from a literal biography.",
+      "reference_keys": [
+        "setna"
+      ]
+    },
+    {
+      "id": "EG14",
+      "faction": "Egyptian",
+      "name": "Si-Osire",
+      "category": "Hero",
+      "rarity": "Rare",
+      "energy_cost": 7,
+      "base_power": 6,
+      "ability_name": "Judgment Beyond the Veil",
+      "ability_text": "Arcane Resistance 1. On Play: Banish one defeated enemy Human or Hero, then deal 3 Arcane damage to one enemy.",
+      "inspiration": "The literary magician and underworld guide; not the god Osiris.",
+      "reference_keys": [
+        "setna"
+      ]
+    },
+    {
+      "id": "EG15",
+      "faction": "Egyptian",
+      "name": "Ra",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 10,
+      "base_power": 10,
+      "ability_name": "Solar Judgment",
+      "ability_text": "Fire Resistance 2. On Play: Deal 2 Fire damage to each of up to three different enemies and Burn one of those targets that survives.",
+      "inspiration": "The sun and solar power; combat burning is a game adaptation.",
+      "reference_keys": [
+        "egypt_gods"
+      ]
+    },
+    {
+      "id": "EG16",
+      "faction": "Egyptian",
+      "name": "Osiris",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Return from the Duat",
+      "ability_text": "On Play: Resurrect one allied Hero at 5 Power, then heal each of up to two allied Egyptian Humans for 2.",
+      "inspiration": "The dead, renewal, and restoration in Osirian tradition.",
+      "reference_keys": [
+        "egypt_gods"
+      ]
+    },
+    {
+      "id": "EG17",
+      "faction": "Egyptian",
+      "name": "Isis",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Protective Magic",
+      "ability_text": "On Play: Resurrect one allied Human or Hero at 3 Power, then give Ward to that resurrected unit.",
+      "inspiration": "Her magic and restoration of Osiris; this effect is a game adaptation.",
+      "reference_keys": [
+        "egypt_gods"
+      ]
+    },
+    {
+      "id": "EG18",
+      "faction": "Egyptian",
+      "name": "Anubis",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 9,
+      "ability_name": "Keeper of the Dead",
+      "ability_text": "On Play: Banish each of up to two defeated enemy Humans or Heroes. Boost this unit by 1 for each card actually banished.",
+      "inspiration": "Funerary care and judgment imagery; denying revival is a game adaptation.",
+      "reference_keys": [
+        "egypt_gods"
+      ]
+    },
+    {
+      "id": "EG19",
+      "faction": "Egyptian",
+      "name": "Thoth",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 8,
+      "base_power": 8,
+      "ability_name": "Divine Scribe",
+      "ability_text": "On Play: Look at the top three cards of your deck. Draw two of them and put the remaining card on the bottom. Boost one allied Human by 1.",
+      "inspiration": "Writing, wisdom, and knowledge.",
+      "reference_keys": [
+        "egypt_gods"
+      ]
+    },
+    {
+      "id": "EG20",
+      "faction": "Egyptian",
+      "name": "Set",
+      "category": "God",
+      "rarity": "Legendary",
+      "energy_cost": 9,
+      "base_power": 9,
+      "ability_name": "Lord of the Desert Storm",
+      "ability_text": "Armor 1. On Play: Create Sandstorm in any lane, then deal 3 Physical damage to one enemy in that lane.",
+      "inspiration": "The desert, disruption, and storms; exact weather damage is invented.",
+      "reference_keys": [
+        "egypt_gods"
+      ]
+    }
+  ],
+  "starter_decks": [
+    {
+      "name": "Greek starter v0.1",
+      "faction": "Greek",
+      "cards": [
+        {
+          "card_id": "GR01",
+          "copies": 2
+        },
+        {
+          "card_id": "GR02",
+          "copies": 2
+        },
+        {
+          "card_id": "GR03",
+          "copies": 2
+        },
+        {
+          "card_id": "GR04",
+          "copies": 2
+        },
+        {
+          "card_id": "GR05",
+          "copies": 2
+        },
+        {
+          "card_id": "GR06",
+          "copies": 2
+        },
+        {
+          "card_id": "GR07",
+          "copies": 1
+        },
+        {
+          "card_id": "GR08",
+          "copies": 1
+        },
+        {
+          "card_id": "GR09",
+          "copies": 1
+        },
+        {
+          "card_id": "GR10",
+          "copies": 1
+        },
+        {
+          "card_id": "GR11",
+          "copies": 1
+        },
+        {
+          "card_id": "GR12",
+          "copies": 1
+        },
+        {
+          "card_id": "GR15",
+          "copies": 1
+        },
+        {
+          "card_id": "GR16",
+          "copies": 1
+        }
+      ]
+    },
+    {
+      "name": "Roman starter v0.1",
+      "faction": "Roman",
+      "cards": [
+        {
+          "card_id": "RO01",
+          "copies": 2
+        },
+        {
+          "card_id": "RO02",
+          "copies": 2
+        },
+        {
+          "card_id": "RO03",
+          "copies": 2
+        },
+        {
+          "card_id": "RO04",
+          "copies": 2
+        },
+        {
+          "card_id": "RO05",
+          "copies": 2
+        },
+        {
+          "card_id": "RO06",
+          "copies": 2
+        },
+        {
+          "card_id": "RO07",
+          "copies": 1
+        },
+        {
+          "card_id": "RO08",
+          "copies": 1
+        },
+        {
+          "card_id": "RO09",
+          "copies": 1
+        },
+        {
+          "card_id": "RO10",
+          "copies": 1
+        },
+        {
+          "card_id": "RO12",
+          "copies": 1
+        },
+        {
+          "card_id": "RO14",
+          "copies": 1
+        },
+        {
+          "card_id": "RO15",
+          "copies": 1
+        },
+        {
+          "card_id": "RO17",
+          "copies": 1
+        }
+      ]
+    },
+    {
+      "name": "Norse starter v0.1",
+      "faction": "Norse",
+      "cards": [
+        {
+          "card_id": "NO01",
+          "copies": 2
+        },
+        {
+          "card_id": "NO02",
+          "copies": 2
+        },
+        {
+          "card_id": "NO03",
+          "copies": 2
+        },
+        {
+          "card_id": "NO04",
+          "copies": 2
+        },
+        {
+          "card_id": "NO05",
+          "copies": 2
+        },
+        {
+          "card_id": "NO06",
+          "copies": 2
+        },
+        {
+          "card_id": "NO07",
+          "copies": 1
+        },
+        {
+          "card_id": "NO08",
+          "copies": 1
+        },
+        {
+          "card_id": "NO09",
+          "copies": 1
+        },
+        {
+          "card_id": "NO10",
+          "copies": 1
+        },
+        {
+          "card_id": "NO13",
+          "copies": 1
+        },
+        {
+          "card_id": "NO14",
+          "copies": 1
+        },
+        {
+          "card_id": "NO16",
+          "copies": 1
+        },
+        {
+          "card_id": "NO18",
+          "copies": 1
+        }
+      ]
+    },
+    {
+      "name": "Egyptian starter v0.1",
+      "faction": "Egyptian",
+      "cards": [
+        {
+          "card_id": "EG01",
+          "copies": 2
+        },
+        {
+          "card_id": "EG02",
+          "copies": 2
+        },
+        {
+          "card_id": "EG03",
+          "copies": 2
+        },
+        {
+          "card_id": "EG04",
+          "copies": 2
+        },
+        {
+          "card_id": "EG05",
+          "copies": 2
+        },
+        {
+          "card_id": "EG06",
+          "copies": 2
+        },
+        {
+          "card_id": "EG07",
+          "copies": 1
+        },
+        {
+          "card_id": "EG08",
+          "copies": 1
+        },
+        {
+          "card_id": "EG10",
+          "copies": 1
+        },
+        {
+          "card_id": "EG11",
+          "copies": 1
+        },
+        {
+          "card_id": "EG13",
+          "copies": 1
+        },
+        {
+          "card_id": "EG14",
+          "copies": 1
+        },
+        {
+          "card_id": "EG17",
+          "copies": 1
+        },
+        {
+          "card_id": "EG20",
+          "copies": 1
+        }
+      ]
+    }
+  ],
+  "review_notes": [
+    "These are card-design drafts and provisional rules. No battle simulator, balance test, or playtest has been performed.",
+    "Counterplay is deliberate: common Ward protects against single hits; Armor counters Physical damage; elemental damage bypasses Armor; Silence can suppress a god's immunity; banishment denies resurrection.",
+    "Print elemental Resistance or Immunity as a passive icon as well as explanatory text. Zeus is Lightning-immune; Jupiter and Thor resist 2 Lightning; Poseidon and Neptune are Water-immune.",
+    "Weather affects both players, so flooding a lane can harm its creator's Humans. Sailors, Neptune's protection, moving allies, and weather removal are intended counterplay.",
+    "Power-tier rarity is implemented through starting Power, deployment cost, and ability scope. Rarity alone does not imply that every legendary is always the most efficient card.",
+    "The 80 cards are a core-set catalogue, not a demand to implement all effects before the first combat prototype. The starter decks are optional first comparison lists.",
+    "The JSON contains authored card text and design metadata, not executable ability scripts."
+  ]
+}
+

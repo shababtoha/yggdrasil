@@ -1,0 +1,3 @@
+*.dll binary
+*.pdb binary
+*.cs text eol=lf

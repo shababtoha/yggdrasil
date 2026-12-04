@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>Godwoven</Authors>
+    <RepositoryUrl>https://github.com/shababtoha/yggdrasil.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/shababtoha/yggdrasil</PackageProjectUrl>
+  </PropertyGroup>
+</Project>

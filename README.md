@@ -17,6 +17,10 @@ The owner's local clone is `E:\Godwoven - Yggdrasil`.
 
 Card YAML lives in `Yggdrasil/Content~/Assets/Godwoven`. The `~` keeps Unity from importing those files as broken ScriptableObjects. The `.meta` guids inside `Content~` are the headless reference index.
 
+## Language
+
+The package is C# 12 on netstandard2.1. Unity 6000.6 reads the `csc.rsp` beside each runtime asmdef (`-langversion:12`) and compiles against .NET Standard 2.1, with no CoreCLR profile. Static abstract interface members and ref fields are not supported. CI builds the package projects with that same target and language version, so those features, `ModuleInitializer`, and `SkipLocalsInit` fail here the way they fail in Unity. Records, `init`, and `required` compile through internal polyfills in each assembly.
+
 ## Serializer
 
 `Yggdrasil.Protocol` uses source-generated System.Text.Json 8.0.5: camelCase, case-insensitive, nulls omitted. Call `Protocol.Serialize`, `Protocol.Deserialize`, and `Envelope.ReadPayload<T>()`. The context is `ProtocolJsonContext`. Reflection is off (`JsonSerializerIsReflectionEnabledByDefault=false`).

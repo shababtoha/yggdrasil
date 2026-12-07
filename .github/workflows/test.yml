@@ -15,6 +15,17 @@ jobs:
           dotnet-version: 8.0.x
       - name: Unity package does not ship a Roslyn analyzer
         run: python3 scripts/check-unity-analyzers.py
+      - name: Unity package compiles as C# 12 on netstandard2.1
+        run: |
+          set -euo pipefail
+          for project in \
+            Yggdrasil/Runtime/Rules/Yggdrasil.Rules.csproj \
+            Yggdrasil/Runtime/Meta/Yggdrasil.Meta.csproj \
+            Yggdrasil/Runtime/Protocol/Yggdrasil.Protocol.csproj \
+            Yggdrasil/Runtime/Catalog/Yggdrasil.Catalog.csproj
+          do
+            dotnet build "$project" --configuration Release -p:TargetFramework=netstandard2.1 -p:LangVersion=12 --nologo
+          done
       - name: Test
         run: dotnet test Yggdrasil.sln --configuration Release
       - name: Serializer sources match the committed Unity copy

@@ -5,7 +5,7 @@
     <AssemblyName>Yggdrasil.Catalog</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>9</LangVersion>
+    <LangVersion>12</LangVersion>
     <Description>Loads the Unity battle-card YAML into Yggdrasil.Rules types. Not compiled by the Unity player.</Description>
     <PackageId>Yggdrasil.Catalog</PackageId>
     <IsPackable>true</IsPackable>

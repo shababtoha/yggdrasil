@@ -5,7 +5,7 @@
     <AssemblyName>Yggdrasil.Protocol</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>9</LangVersion>
+    <LangVersion>12</LangVersion>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <!-- Unity compiles Generated/ and must not also run the System.Text.Json source generator.
          DisableSystemTextJsonSourceGenerator is the NuGet switch, in case a host still imports that package. -->

@@ -284,7 +284,7 @@ def main(argv: list[str]) -> int:
 
 
 def self_test(root: Path) -> int:
-    runtime = root / "Yggdrasil/Runtime/Protocol/Plugins/System.Text.Json.dll"
+    runtime = Path.home() / ".nuget/packages/system.text.json/8.0.5/lib/netstandard2.0/System.Text.Json.dll"
     analyzer = Path.home() / ".nuget/packages/system.text.json/8.0.5/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll"
     refs = assembly_references(runtime)
     if "Microsoft.CodeAnalysis" in refs or is_analyzer_dll(runtime):

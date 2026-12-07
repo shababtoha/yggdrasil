@@ -4,7 +4,7 @@
 
 - The Unity package compiles as C# 12 on netstandard2.1. Each runtime asmdef has a `csc.rsp`, and each assembly carries internal `init` and `required` polyfills. Static abstract interface members and ref fields stay unsupported.
 - `BoardState.ActiveStrikeSourceId`, `BoardState.ActiveStrikeDamageType`, and `CardInHandState(CardRules)` are public so the Unity client assembly can use them.
-- Unity compiles only the committed protocol serializer. The package no longer references the System.Text.Json NuGet analyzer, so Unity 6000 does not emit a second copy of `Generated/*.g.cs` (CS0102, CS0111, CS8646).
+- Unity skips the committed `Generated/*.g.cs` serializer (`#if !UNITY_5_3_OR_NEWER`) and uses the System.Text.Json generator built into the editor. The vendored System.Text.Json, Encodings.Web, and AsyncInterfaces plugins are removed so the player uses the BCL copy. dotnet still compiles the committed sources against NuGet System.Text.Json 8.0.x.
 - Norse cards no longer inherit Zeus's Lightning Immunity. Norse Thor's printed Lightning Resistance 1 now reduces lightning damage.
 - Aegean Sailor and the Norse cards that still showed the Thunderbolt summary now quote their own mode rules.
 - One board test per authored card checks the mode text against `Yggdrasil.Rules`. See `Docs/CARD-ABILITY-AUDIT.md`.

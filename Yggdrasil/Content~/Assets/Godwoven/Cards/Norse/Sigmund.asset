@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 4
   basePower: 4
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
   passiveKind: 5
   armor: 0
   passiveText: 'Unbroken Courage: Once per physical copy per match, when damage would defeat an unsilenced Sigmund, he survives at 1 Power instead.'
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Sword of the Volsungs: Deal 2 Physical damage to up to one enemy in this lane. A Father''s Legacy: Boost up to one other allied Hero in this lane by 1 and give that same Hero Armor 1 through the end of next round.'
   offense:
     displayName: Sword of the Volsungs
     rulesText: Deal 2 Physical damage to up to one enemy in this lane.

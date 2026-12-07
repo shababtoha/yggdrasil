@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 3
   basePower: 3
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
   passiveKind: 3
   armor: 0
   passiveText: "Last Deed \u2014 One Final Blow: Once per physical copy per match, when enemy-controlled damage defeats this Berserker while it is unsilenced, deal 1 Physical damage to up to one enemy in its death lane."
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Battle Frenzy: Pay 1 Power, then deal 3 Physical damage to up to one enemy in this lane. Hold Through the Pain: Pay 1 Power, Boost up to one other allied mortal in this lane by 1, then give this Berserker Ward.'
   offense:
     displayName: Battle Frenzy
     rulesText: Pay 1 Power, then deal 3 Physical damage to up to one enemy in this lane.

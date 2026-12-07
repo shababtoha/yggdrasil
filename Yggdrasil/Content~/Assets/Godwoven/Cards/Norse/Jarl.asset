@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 4
   basePower: 3
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
   passiveKind: 4
   armor: 0
   passiveText: 'Remember the Fallen: After another allied Norse Human in this lane is defeated, Boost this Jarl by 1, at most once per round. Maximum 2 Power gained by this passive per physical copy per match.'
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Call the Warband: Boost each of up to two different other allied Norse Humans in this lane by 1. Shelter the Warband: Heal each of up to two different other allied Norse Humans in this lane for 2.'
   offense:
     displayName: Call the Warband
     rulesText: Boost each of up to two different other allied Norse Humans in this lane by 1.

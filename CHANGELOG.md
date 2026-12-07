@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Norse cards no longer inherit Zeus's Lightning Immunity. Norse Thor's printed Lightning Resistance 1 now reduces lightning damage.
+- Aegean Sailor and the Norse cards that still showed the Thunderbolt summary now quote their own mode rules.
+- One board test per authored card checks the mode text against `Yggdrasil.Rules`. See `Docs/CARD-ABILITY-AUDIT.md`.
+
 ## 0.1.0
 
 First shared package.
@@ -9,4 +15,4 @@ First shared package.
 - Protocol JSON is source-generated System.Text.Json, with the generated C# committed for Unity IL2CPP.
 - The battle catalog is the Unity YAML under `Content~`. Grain Farmer, King Agamemnon, Loki, and Legionary stay out of the dealt decks.
 
-Create the git tag `v0.1.0` on the merge commit. This repository does not push that tag.
+Tagged `v0.1.0` on the merge commit.

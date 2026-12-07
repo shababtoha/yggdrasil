@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 4
   basePower: 5
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
   passiveKind: 6
   armor: 0
   passiveText: "Last Deed \u2014 Blood Oath: If this physical Hervor paid Tyrfing's Price's two-Power cost on her original deployment, then once per physical copy per match, when enemy-controlled damage defeats her while unsilenced, deal 2 Physical damage to up to one enemy in her death lane."
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Tyrfing''s Price: Pay 2 Power, then deal 4 Physical damage to up to one enemy in this lane, ignoring Armor. Draw the Cursed Blade: Pay 1 Power, give Hervor Ward, then deal 1 Physical damage to up to one enemy in this lane.'
   offense:
     displayName: Tyrfing's Price
     rulesText: Pay 2 Power, then deal 4 Physical damage to up to one enemy in this lane, ignoring Armor.

@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] AcceptedPayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[1];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[2];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool>
             {
@@ -65,6 +65,25 @@ namespace Yggdrasil.Protocol
             
             properties[0] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool>(options, info0);
 
+            var info1 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool?>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.AcceptedPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.AcceptedPayload)obj).Rematch,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.AcceptedPayload)obj).Rematch = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Rematch",
+                JsonPropertyName = null
+            };
+            
+            properties[1] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool?>(options, info1);
+
             return properties;
         }
 
@@ -81,6 +100,12 @@ namespace Yggdrasil.Protocol
             writer.WriteStartObject();
 
             writer.WriteBoolean(PropName_accepted, ((global::Yggdrasil.Protocol.AcceptedPayload)value).Accepted);
+            bool? __value_Rematch = ((global::Yggdrasil.Protocol.AcceptedPayload)value).Rematch;
+            if (__value_Rematch != null)
+            {
+                writer.WritePropertyName(PropName_rematch);
+                global::System.Text.Json.JsonSerializer.Serialize(writer, __value_Rematch, NullableBoolean);
+            }
 
             writer.WriteEndObject();
         }

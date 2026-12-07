@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] QueueMatchedPayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[5];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[9];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -103,7 +103,45 @@ namespace Yggdrasil.Protocol
             
             properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info2);
 
-            var info3 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.PlayerRef>
+            var info3 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.QueueMatchedPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).YourName,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).YourName = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "YourName",
+                JsonPropertyName = null
+            };
+            
+            properties[3] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info3);
+
+            var info4 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.QueueMatchedPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).OpponentName,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).OpponentName = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "OpponentName",
+                JsonPropertyName = null
+            };
+            
+            properties[4] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info4);
+
+            var info5 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.PlayerRef>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -120,9 +158,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[3] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.PlayerRef>(options, info3);
+            properties[5] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.PlayerRef>(options, info5);
 
-            var info4 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.PlayerRef>
+            var info6 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.PlayerRef>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -139,7 +177,45 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[4] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.PlayerRef>(options, info4);
+            properties[6] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.PlayerRef>(options, info6);
+
+            var info7 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool?>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.QueueMatchedPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).Rematch,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).Rematch = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Rematch",
+                JsonPropertyName = null
+            };
+            
+            properties[7] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool?>(options, info7);
+
+            var info8 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.QueueMatchedPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).PreviousMatchId,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.QueueMatchedPayload)obj).PreviousMatchId = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "PreviousMatchId",
+                JsonPropertyName = null
+            };
+            
+            properties[8] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info8);
 
             return properties;
         }
@@ -171,6 +247,16 @@ namespace Yggdrasil.Protocol
             {
                 writer.WriteString(PropName_yourSeat, __value_YourSeat);
             }
+            string __value_YourName = ((global::Yggdrasil.Protocol.QueueMatchedPayload)value).YourName;
+            if (__value_YourName != null)
+            {
+                writer.WriteString(PropName_yourName, __value_YourName);
+            }
+            string __value_OpponentName = ((global::Yggdrasil.Protocol.QueueMatchedPayload)value).OpponentName;
+            if (__value_OpponentName != null)
+            {
+                writer.WriteString(PropName_opponentName, __value_OpponentName);
+            }
             global::Yggdrasil.Protocol.PlayerRef __value_You = ((global::Yggdrasil.Protocol.QueueMatchedPayload)value).You;
             if (__value_You != null)
             {
@@ -182,6 +268,17 @@ namespace Yggdrasil.Protocol
             {
                 writer.WritePropertyName(PropName_opponent);
                 PlayerRefSerializeHandler(writer, __value_Opponent);
+            }
+            bool? __value_Rematch = ((global::Yggdrasil.Protocol.QueueMatchedPayload)value).Rematch;
+            if (__value_Rematch != null)
+            {
+                writer.WritePropertyName(PropName_rematch);
+                global::System.Text.Json.JsonSerializer.Serialize(writer, __value_Rematch, NullableBoolean);
+            }
+            string __value_PreviousMatchId = ((global::Yggdrasil.Protocol.QueueMatchedPayload)value).PreviousMatchId;
+            if (__value_PreviousMatchId != null)
+            {
+                writer.WriteString(PropName_previousMatchId, __value_PreviousMatchId);
             }
 
             writer.WriteEndObject();

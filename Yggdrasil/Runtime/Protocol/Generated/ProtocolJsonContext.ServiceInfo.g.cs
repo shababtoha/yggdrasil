@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] ServiceInfoPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[3];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[5];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -103,6 +103,44 @@ namespace Yggdrasil.Protocol
             
             properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info2);
 
+            var info3 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.ServiceInfo),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.ServiceInfo)obj).PublicBaseUrl,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.ServiceInfo)obj).PublicBaseUrl = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "PublicBaseUrl",
+                JsonPropertyName = null
+            };
+            
+            properties[3] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info3);
+
+            var info4 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.ServiceInfo),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.ServiceInfo)obj).WebsocketUrl,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.ServiceInfo)obj).WebsocketUrl = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "WebsocketUrl",
+                JsonPropertyName = null
+            };
+            
+            properties[4] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info4);
+
             return properties;
         }
 
@@ -128,6 +166,16 @@ namespace Yggdrasil.Protocol
             if (__value_Websocket != null)
             {
                 writer.WriteString(PropName_websocket, __value_Websocket);
+            }
+            string __value_PublicBaseUrl = ((global::Yggdrasil.Protocol.ServiceInfo)value).PublicBaseUrl;
+            if (__value_PublicBaseUrl != null)
+            {
+                writer.WriteString(PropName_publicBaseUrl, __value_PublicBaseUrl);
+            }
+            string __value_WebsocketUrl = ((global::Yggdrasil.Protocol.ServiceInfo)value).WebsocketUrl;
+            if (__value_WebsocketUrl != null)
+            {
+                writer.WriteString(PropName_websocketUrl, __value_WebsocketUrl);
             }
 
             writer.WriteEndObject();

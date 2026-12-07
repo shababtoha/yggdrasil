@@ -113,7 +113,7 @@ Delete the vendored copy and the projects that only existed to compile it:
 
 `StarterCatalog.cs` is already gone on `cursor/godwoven-game-server-479c`.
 
-Add the submodule and the three ProjectReferences from the README. Pin the submodule to tag `v0.1.0` once that tag exists.
+Add the submodule and the three ProjectReferences from the README. Pin the submodule to tag `v0.1.0` once that tag exists. Until that tag, myth-server pins the commit that adds the rematch, leave, concede, and seat-name fields on top of `3bbe32358ae4ad7be116d5d969429330ff725242`.
 
 Namespaces and types:
 

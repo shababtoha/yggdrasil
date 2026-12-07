@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] GameOverPayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[5];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[8];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -91,6 +91,25 @@ namespace Yggdrasil.Protocol
                 IsVirtual = false,
                 DeclaringType = typeof(global::Yggdrasil.Protocol.GameOverPayload),
                 Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.GameOverPayload)obj).WinnerName,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.GameOverPayload)obj).WinnerName = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "WinnerName",
+                JsonPropertyName = null
+            };
+            
+            properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info2);
+
+            var info3 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.GameOverPayload),
+                Converter = null,
                 Getter = static obj => ((global::Yggdrasil.Protocol.GameOverPayload)obj).Reason,
                 Setter = static (obj, value) => ((global::Yggdrasil.Protocol.GameOverPayload)obj).Reason = value!,
                 IgnoreCondition = null,
@@ -101,9 +120,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info2);
+            properties[3] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info3);
 
-            var info3 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            var info4 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -120,9 +139,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[3] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info3);
+            properties[4] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info4);
 
-            var info4 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            var info5 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -139,7 +158,45 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[4] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info4);
+            properties[5] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info5);
+
+            var info6 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.GameOverPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.GameOverPayload)obj).NameA,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.GameOverPayload)obj).NameA = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "NameA",
+                JsonPropertyName = null
+            };
+            
+            properties[6] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info6);
+
+            var info7 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.GameOverPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.GameOverPayload)obj).NameB,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.GameOverPayload)obj).NameB = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "NameB",
+                JsonPropertyName = null
+            };
+            
+            properties[7] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info7);
 
             return properties;
         }
@@ -166,6 +223,11 @@ namespace Yggdrasil.Protocol
             {
                 writer.WriteString(PropName_winnerSeat, __value_WinnerSeat);
             }
+            string __value_WinnerName = ((global::Yggdrasil.Protocol.GameOverPayload)value).WinnerName;
+            if (__value_WinnerName != null)
+            {
+                writer.WriteString(PropName_winnerName, __value_WinnerName);
+            }
             string __value_Reason = ((global::Yggdrasil.Protocol.GameOverPayload)value).Reason;
             if (__value_Reason != null)
             {
@@ -173,6 +235,16 @@ namespace Yggdrasil.Protocol
             }
             writer.WriteNumber(PropName_gloryA, ((global::Yggdrasil.Protocol.GameOverPayload)value).GloryA);
             writer.WriteNumber(PropName_gloryB, ((global::Yggdrasil.Protocol.GameOverPayload)value).GloryB);
+            string __value_NameA = ((global::Yggdrasil.Protocol.GameOverPayload)value).NameA;
+            if (__value_NameA != null)
+            {
+                writer.WriteString(PropName_nameA, __value_NameA);
+            }
+            string __value_NameB = ((global::Yggdrasil.Protocol.GameOverPayload)value).NameB;
+            if (__value_NameB != null)
+            {
+                writer.WriteString(PropName_nameB, __value_NameB);
+            }
 
             writer.WriteEndObject();
         }

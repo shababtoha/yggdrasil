@@ -26,6 +26,7 @@ namespace Yggdrasil.Protocol
         public int Protocol { get; set; }
         public int HeartbeatSeconds { get; set; }
         public string? MatchId { get; set; }
+        public string? RematchMatchId { get; set; }
         public string? RoomCode { get; set; }
         public string? Queued { get; set; }
     }
@@ -38,6 +39,7 @@ namespace Yggdrasil.Protocol
     public sealed class PongPayload
     {
         public string? Nonce { get; set; }
+        public bool? Ok { get; set; }
     }
 
     public sealed class ByePayload
@@ -77,14 +79,19 @@ namespace Yggdrasil.Protocol
         public string? MatchId { get; set; }
         public string? Mode { get; set; }
         public string? YourSeat { get; set; }
+        public string? YourName { get; set; }
+        public string? OpponentName { get; set; }
         public PlayerRef? You { get; set; }
         public PlayerRef? Opponent { get; set; }
+        public bool? Rematch { get; set; }
+        public string? PreviousMatchId { get; set; }
     }
 
     public sealed class PlayerRef
     {
         public string? PlayerId { get; set; }
         public string? DisplayName { get; set; }
+        public string? Name { get; set; }
     }
 
     public sealed class LeaveResult
@@ -155,6 +162,28 @@ namespace Yggdrasil.Protocol
     public sealed class AcceptedPayload
     {
         public bool Accepted { get; set; }
+        public bool? Rematch { get; set; }
+    }
+
+    public sealed class RematchAcceptResult
+    {
+        public bool Accepted { get; set; }
+        public bool Waiting { get; set; }
+        public bool? Matched { get; set; }
+        public string? MatchId { get; set; }
+        public string? PreviousMatchId { get; set; }
+        public string? ExpiresAt { get; set; }
+    }
+
+    public sealed class RematchNotice
+    {
+        public string? MatchId { get; set; }
+        public string? Reason { get; set; }
+        public string? Seat { get; set; }
+        public string? PlayerId { get; set; }
+        public string? DisplayName { get; set; }
+        public string? Name { get; set; }
+        public string? ExpiresAt { get; set; }
     }
 
     public class MatchView
@@ -170,6 +199,8 @@ namespace Yggdrasil.Protocol
         public int OpponentEnergy { get; set; }
         public int YourGlory { get; set; }
         public int OpponentGlory { get; set; }
+        public string? YourName { get; set; }
+        public string? OpponentName { get; set; }
         public HandCard[]? YourHand { get; set; }
         public int OpponentHandCount { get; set; }
         public UnitView[]? Units { get; set; }
@@ -239,6 +270,7 @@ namespace Yggdrasil.Protocol
     public sealed class CardPlayedPayload
     {
         public string? Seat { get; set; }
+        public string? PlayerName { get; set; }
         public string? CardId { get; set; }
         public string? Name { get; set; }
         public string? Tier { get; set; }
@@ -272,6 +304,7 @@ namespace Yggdrasil.Protocol
     public sealed class AbilityTriggeredPayload
     {
         public string? Seat { get; set; }
+        public string? Name { get; set; }
         public string? CardId { get; set; }
         public string? Ability { get; set; }
         public string? Detail { get; set; }
@@ -280,6 +313,7 @@ namespace Yggdrasil.Protocol
     public sealed class TurnPayload
     {
         public string? Seat { get; set; }
+        public string? Name { get; set; }
         public int Round { get; set; }
         public string? Reason { get; set; }
     }
@@ -297,26 +331,32 @@ namespace Yggdrasil.Protocol
     {
         public string? Outcome { get; set; }
         public string? WinnerSeat { get; set; }
+        public string? WinnerName { get; set; }
         public string? Reason { get; set; }
         public int GloryA { get; set; }
         public int GloryB { get; set; }
+        public string? NameA { get; set; }
+        public string? NameB { get; set; }
     }
 
     public sealed class MulliganResolvedPayload
     {
         public string? Seat { get; set; }
+        public string? Name { get; set; }
         public int Swapped { get; set; }
     }
 
     public sealed class OpponentDisconnectedPayload
     {
         public string? Seat { get; set; }
+        public string? Name { get; set; }
         public int GraceSeconds { get; set; }
     }
 
     public sealed class OpponentReconnectedPayload
     {
         public string? Seat { get; set; }
+        public string? Name { get; set; }
     }
 
     public sealed class GuestAuthRequest
@@ -337,6 +377,8 @@ namespace Yggdrasil.Protocol
         public string? Service { get; set; }
         public int Protocol { get; set; }
         public string? Websocket { get; set; }
+        public string? PublicBaseUrl { get; set; }
+        public string? WebsocketUrl { get; set; }
     }
 
     public sealed class HealthStatus

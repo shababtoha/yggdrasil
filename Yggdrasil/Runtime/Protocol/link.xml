@@ -1,0 +1,6 @@
+<linker>
+  <assembly fullname="Yggdrasil.Protocol" preserve="all" />
+  <assembly fullname="System.Text.Json" preserve="all" />
+  <assembly fullname="System.Text.Encodings.Web" preserve="all" />
+  <assembly fullname="Microsoft.Bcl.AsyncInterfaces" preserve="all" />
+</linker>

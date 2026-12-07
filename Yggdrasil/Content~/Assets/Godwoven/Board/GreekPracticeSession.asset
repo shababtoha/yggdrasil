@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a338b51c4e21a64b97d3135be97df83, type: 3}
+  m_Name: GreekPracticeSession
+  m_EditorClassIdentifier: Assembly-CSharp::Godwoven.CardPracticeSession
+  title: GREEK / HOPLITE
+  cards:
+  - {fileID: 11400000, guid: b81ebe6408c28104cab9a1553876f1c1, type: 2}
+  - {fileID: 11400000, guid: 434e78afd74b88146b928365feb0512e, type: 2}
+  - {fileID: 11400000, guid: 135c688904b5f234db03101e55b5e38b, type: 2}
+  - {fileID: 11400000, guid: 453488c5957448443a20e7fcc8172b32, type: 2}
+  - {fileID: 11400000, guid: 3929c61de2ad6ad4a8656e1810bb37e0, type: 2}
+  - {fileID: 11400000, guid: 3851b46320179dc4d9cb61d5f5694d3f, type: 2}
+  - {fileID: 11400000, guid: 7997ddcb4dde9c84ba8887aef6ce30b0, type: 2}
+  - {fileID: 11400000, guid: 053ef9f0b5df54942ab3c855b5d3cd9f, type: 2}
+  - {fileID: 11400000, guid: 32679ea6999eff14a88f3367f4999980, type: 2}
+  - {fileID: 11400000, guid: d8a62f0edb324b545ab2bf1cfeb6a486, type: 2}
+  - {fileID: 11400000, guid: 9654f1b368d210944b31eb7a068e286b, type: 2}
+  - {fileID: 11400000, guid: 91d582c8151a3cd41b858a1b5f800835, type: 2}
+  - {fileID: 11400000, guid: e6ecbcce0a6133441a31bfc8657ee104, type: 2}
+  - {fileID: 11400000, guid: 60eb8c380f4369843ac1d7dee6a19343, type: 2}
+  - {fileID: 11400000, guid: 6be6d71cd32e2504491ac8e8bffee009, type: 2}
+  - {fileID: 11400000, guid: b3a794ad88a6ef54bae21a10f6419208, type: 2}
+  - {fileID: 11400000, guid: badb2bbe9de560040b4598aeab4d881a, type: 2}
+  - {fileID: 11400000, guid: 8210b14cd83b1af4aa9f1f1617259024, type: 2}
+  - {fileID: 11400000, guid: 6b7c63d56b4d992489f335b064535f3f, type: 2}
+  - {fileID: 11400000, guid: 16fa1c3124b6cab41a14bd200eec28cc, type: 2}
+  opponentCards: []
+  startingSelectedCardId: 
+  openingHandSize: 0
+  useRoundEnergy: 1
+  randomOpponent: 1
+  practiceRoundLimit: 10
+  handLimit: 10

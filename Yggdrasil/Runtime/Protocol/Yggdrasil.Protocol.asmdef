@@ -1,0 +1,18 @@
+{
+  "name": "Yggdrasil.Protocol",
+  "rootNamespace": "Yggdrasil.Protocol",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Microsoft.Bcl.AsyncInterfaces.dll",
+    "System.Text.Encodings.Web.dll",
+    "System.Text.Json.dll"
+  ],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

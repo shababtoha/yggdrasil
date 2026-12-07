@@ -5,7 +5,7 @@
     <AssemblyName>Yggdrasil.Meta</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>9.0</LangVersion>
+    <LangVersion>9</LangVersion>
     <Description>Godwoven collection, chests, and the mock profile. No UnityEngine types.</Description>
     <PackageId>Yggdrasil.Meta</PackageId>
     <IsPackable>true</IsPackable>

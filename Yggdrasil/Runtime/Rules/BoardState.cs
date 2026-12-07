@@ -22,7 +22,7 @@ namespace Yggdrasil.Rules
         public CardRules Rules { get; private set; }
         public int Level => Rules.Level;
 
-        internal CardInHandState(CardRules rules)
+        public CardInHandState(CardRules rules)
             : this(rules.Id, rules.Name, rules.Faction, rules.Cost, rules.Power, rules.ClassTag,
                 rules.LightningImmune, rules.LightningResistance) { Rules = rules; }
 
@@ -447,8 +447,8 @@ namespace Yggdrasil.Rules
 
         private readonly List<int> supportedIds = new List<int>();
         private bool AlreadySupportedThisPlay(int id) { return supportedIds.Contains(id); }
-        internal int ActiveStrikeSourceId => activeAbility is IStrikeSourceAbility strike ? strike.StrikeSourceId(this) : activeSourceId;
-        internal DamageType ActiveStrikeDamageType => activeAbility.DamageType;
+        public int ActiveStrikeSourceId => activeAbility is IStrikeSourceAbility strike ? strike.StrikeSourceId(this) : activeSourceId;
+        public DamageType ActiveStrikeDamageType => activeAbility.DamageType;
         public UnitState AbilitySource => LastPlayedUnit ?? lastKnownAbilitySource;
         private UnitState LastPlayedUnit { get { return Units.Find(unit => unit.Id == activeSourceId); } }
 

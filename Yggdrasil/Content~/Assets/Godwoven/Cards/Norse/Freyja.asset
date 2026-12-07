@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 5
   basePower: 3
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
   passiveKind: 7
   armor: 0
   passiveText: 'Receive the Battle-Dead: After another allied Norse mortal in this lane is defeated, Boost Freyja by 1, at most once per round. Maximum 2 Power gained by this passive per match.'
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Lend the Falcon Cloak: Move up to one allied Hero from your other lane into this lane. If it moved, Boost it by 1. Return from Folkvangr: Revive up to one eligible friendly fallen Norse Hero at 2 Power into an empty space in Freyja''s lane.'
   offense:
     displayName: Lend the Falcon Cloak
     rulesText: Move up to one allied Hero from your other lane into this lane. If it moved, Boost it by 1.

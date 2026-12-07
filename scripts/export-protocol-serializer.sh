@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Refresh Yggdrasil/Runtime/Protocol/Generated from the System.Text.Json source generator.
-# Unity compiles that folder. The csproj ignores it and runs the generator itself.
+# The generator project lives outside the Unity package. Each committed file is wrapped in
+# `#if !UNITY_5_3_OR_NEWER` so Unity skips it and uses the editor's own generator.
+# dotnet does not define that symbol, so the server compiles this copy.
 # Pass --check to fail when the committed copy has drifted.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-project="$root/Yggdrasil/Runtime/Protocol/Yggdrasil.Protocol.csproj"
+project="$root/scripts/protocol-generator/Yggdrasil.Protocol.Generator.csproj"
 dest="$root/Yggdrasil/Runtime/Protocol/Generated"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
@@ -22,14 +24,20 @@ if [[ -z "$src" ]]; then
 fi
 
 normalize() {
-  # The generator writes a BOM and CRLF. The committed copy is UTF-8 LF.
+  # The generator writes a BOM and CRLF. The committed copy is UTF-8 LF and wrapped
+  # so Unity's preprocessor drops it. Generator output and an already wrapped file
+  # both come back in that committed shape.
   python3 - "$1" << 'PY'
 import pathlib, sys
 path = pathlib.Path(sys.argv[1])
 text = path.read_bytes().decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+start = "#if !UNITY_5_3_OR_NEWER\n"
+end = "#endif\n"
+if text.startswith(start) and text.endswith(end):
+    text = text[len(start):-len(end)]
 if not text.endswith("\n"):
     text += "\n"
-sys.stdout.write(text)
+sys.stdout.write(start + text + end)
 PY
 }
 
@@ -37,7 +45,16 @@ if [[ "${1:-}" == "--check" ]]; then
   status=0
   for file in "$src"/*.g.cs; do
     name="$(basename "$file")"
-    if [[ ! -f "$dest/$name" ]] || ! diff -q <(normalize "$file") <(normalize "$dest/$name") >/dev/null; then
+    if [[ ! -f "$dest/$name" ]]; then
+      echo "drift: $name" >&2
+      status=1
+      continue
+    fi
+    first="$(head -n 1 "$dest/$name" | tr -d '\r')"
+    if [[ "$first" != "#if !UNITY_5_3_OR_NEWER" ]]; then
+      echo "missing Unity guard: $name" >&2
+      status=1
+    elif ! diff -q <(normalize "$file") <(normalize "$dest/$name") >/dev/null; then
       echo "drift: $name" >&2
       status=1
     fi

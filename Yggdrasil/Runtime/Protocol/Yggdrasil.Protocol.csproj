@@ -5,18 +5,18 @@
     <AssemblyName>Yggdrasil.Protocol</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>9.0</LangVersion>
+    <LangVersion>12</LangVersion>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- dotnet compiles Runtime/Protocol/Generated. Unity defines UNITY_5_3_OR_NEWER, so those
+         files drop out and the editor's own System.Text.Json source generator emits the context.
+         This property keeps the NuGet analyzer from emitting a second copy on the dotnet build. -->
+    <DisableSystemTextJsonSourceGenerator>true</DisableSystemTextJsonSourceGenerator>
     <Description>Godwoven wire contract. Source-generated System.Text.Json, safe for Unity IL2CPP.</Description>
     <PackageId>Yggdrasil.Protocol</PackageId>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
-  </ItemGroup>
-  <!-- Unity compiles Generated/ itself. The dotnet build uses the source generator, so this copy stays out of the compile to avoid duplicate types. -->
-  <ItemGroup>
-    <Compile Remove="Generated/**" />
-    <None Include="Generated/**" />
   </ItemGroup>
 </Project>

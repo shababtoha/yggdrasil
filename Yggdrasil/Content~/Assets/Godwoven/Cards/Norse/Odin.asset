@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 5
   basePower: 5
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
   passiveKind: 0
   armor: 0
   passiveText: None.
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Gungnir and Foresight: Pay 2 Power, deal 3 Physical damage to up to one enemy in this lane ignoring Armor, then Forecast 2. Wisdom at a Price: Pay 2 Power. Draw two mortals, resolving the hand limit after each draw, then put one mortal from your hand on the bottom of your deck if any is present; this return is mandatory. Boost up to one other allied Hero in this lane by 1 independently.'
   offense:
     displayName: Gungnir and Foresight
     rulesText: Pay 2 Power, deal 3 Physical damage to up to one enemy in this lane ignoring Armor, then Forecast 2.

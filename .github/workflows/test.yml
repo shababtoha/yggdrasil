@@ -13,7 +13,22 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Unity package does not ship a Roslyn analyzer
+        run: python3 scripts/check-unity-analyzers.py
+      - name: Unity skips the committed serializer and does not vendor System.Text.Json
+        run: python3 scripts/check-unity-stj.py
+      - name: Unity package compiles as C# 12 on netstandard2.1
+        run: |
+          set -euo pipefail
+          for project in \
+            Yggdrasil/Runtime/Rules/Yggdrasil.Rules.csproj \
+            Yggdrasil/Runtime/Meta/Yggdrasil.Meta.csproj \
+            Yggdrasil/Runtime/Protocol/Yggdrasil.Protocol.csproj \
+            Yggdrasil/Runtime/Catalog/Yggdrasil.Catalog.csproj
+          do
+            dotnet build "$project" --configuration Release -p:TargetFramework=netstandard2.1 -p:LangVersion=12 --nologo
+          done
       - name: Test
         run: dotnet test Yggdrasil.sln --configuration Release
-      - name: Serializer sources match the committed Unity copy
+      - name: Serializer sources match the generator, with the Unity guard
         run: bash scripts/export-protocol-serializer.sh --check

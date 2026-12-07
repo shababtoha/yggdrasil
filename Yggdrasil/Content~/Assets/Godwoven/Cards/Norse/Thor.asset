@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 5
   basePower: 5
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 1
   waterResistance: 0
   waterImmune: 0
   passiveKind: 0
   armor: 0
   passiveText: Lightning Resistance 1.
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Mjolnir''s Strike: Deal 3 Lightning damage to up to one enemy in this lane; deal 5 instead if it has at least 6 current Power immediately before the hit. Defender of the Hall: Give Armor 1 through the end of next round to up to two different other allies in this lane. Give Thor Ward independently.'
   offense:
     displayName: Mjolnir's Strike
     rulesText: Deal 3 Lightning damage to up to one enemy in this lane; deal 5 instead if it has at least 6 current Power immediately before the hit.

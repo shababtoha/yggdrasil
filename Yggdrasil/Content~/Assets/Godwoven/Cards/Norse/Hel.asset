@@ -30,7 +30,7 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 5
   basePower: 4
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
@@ -38,7 +38,7 @@ MonoBehaviour:
   passiveKind: 0
   armor: 0
   passiveText: Arcane Resistance 1.
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'Close the Hall: Banish up to two different enemy mortals from the enemy fallen pile, then deal 1 Arcane damage to up to one enemy in this lane. These clauses are independent. Hall of the Departed: Revive up to two different eligible friendly fallen Humans at 2 Power each into empty friendly spaces in either lane, one at a time.'
   offense:
     displayName: Close the Hall
     rulesText: Banish up to two different enemy mortals from the enemy fallen pile, then deal 1 Arcane damage to up to one enemy in this lane. These clauses are independent.

@@ -17,15 +17,19 @@ The owner's local clone is `E:\Godwoven - Yggdrasil`.
 
 Card YAML lives in `Yggdrasil/Content~/Assets/Godwoven`. The `~` keeps Unity from importing those files as broken ScriptableObjects. The `.meta` guids inside `Content~` are the headless reference index.
 
+## Language
+
+The package is C# 12 on netstandard2.1. Unity 6000.6 reads the `csc.rsp` beside each runtime asmdef (`-langversion:12`) and compiles against .NET Standard 2.1, with no CoreCLR profile. Static abstract interface members and ref fields are not supported. CI builds the package projects with that same target and language version, so those features, `ModuleInitializer`, and `SkipLocalsInit` fail here the way they fail in Unity. Records, `init`, and `required` compile through internal polyfills in each assembly.
+
 ## Serializer
 
-`Yggdrasil.Protocol` uses source-generated System.Text.Json 8.0.5: camelCase, case-insensitive, nulls omitted. Call `Protocol.Serialize`, `Protocol.Deserialize`, and `Envelope.ReadPayload<T>()`. The context is `ProtocolJsonContext`. Reflection is off (`JsonSerializerIsReflectionEnabledByDefault=false`).
+`Yggdrasil.Protocol` uses source-generated System.Text.Json 8.0: camelCase, case-insensitive, nulls omitted. Call `Protocol.Serialize`, `Protocol.Deserialize`, and `Envelope.ReadPayload<T>()`. Every call passes a `JsonTypeInfo` from `ProtocolJsonContext`, so neither side uses the reflection overloads. Reflection is off for the dotnet host (`JsonSerializerIsReflectionEnabledByDefault=false`).
 
-Newtonsoft is the JSON library Unity ships, and it binds fields by reflection. IL2CPP strips that reflection unless every DTO is preserved by hand. `JsonNode` is the dynamic tree the server used, and it is the same class of problem. The source generator writes the read and write methods for a closed set of DTOs, which is what IL2CPP can keep.
+Newtonsoft is the JSON library Unity ships, and it binds fields by reflection. IL2CPP strips that reflection unless every DTO is preserved by hand. `JsonNode` is the same class of problem. The source generator writes the read and write methods for a closed set of DTOs, which is what IL2CPP can keep.
 
-Unity's .NET Standard profile does not include `System.Text.Json`. The package vendors the netstandard2.0 builds of `System.Text.Json` 8.0.5, `System.Text.Encodings.Web` 8.0.0, and `Microsoft.Bcl.AsyncInterfaces` 8.0.0 under `Yggdrasil/Runtime/Protocol/Plugins`. Their license is in that folder. Unity 6000 already supplies `System.Memory`, `System.Buffers`, `System.Runtime.CompilerServices.Unsafe`, `System.Threading.Tasks.Extensions`, and `System.Numerics.Vectors`. Those are not vendored, because a second copy fails the player build.
+Unity 6000.6 already ships System.Text.Json 8 in its netstandard2.1 targeting pack and injects that package's source generator into every assembly. The package does not vendor `System.Text.Json`, `System.Text.Encodings.Web`, or `Microsoft.Bcl.AsyncInterfaces`. `Yggdrasil.Protocol.asmdef` does not list them, so the player binds the editor BCL copy. A second copy of those assemblies collides by identity.
 
-`dotnet` runs the generator. Unity does not. The generated C# is committed in `Yggdrasil/Runtime/Protocol/Generated` so the player compiles it. After a DTO change, refresh that folder:
+`ProtocolJsonContext` stays in the Unity compile. Its `[JsonSerializable]` and `[JsonSourceGenerationOptions]` attributes are what the editor generator reads. The committed files under `Yggdrasil/Runtime/Protocol/Generated` are wrapped in `#if !UNITY_5_3_OR_NEWER`, so Unity skips them and does not compile a second context. `dotnet build` does not define that symbol, compiles those files, and references NuGet System.Text.Json 8.0.x with the NuGet generator turned off. After a DTO change, refresh the committed folder from `scripts/protocol-generator`, which sits outside the Unity package:
 
 ```bash
 bash scripts/export-protocol-serializer.sh
@@ -37,7 +41,7 @@ On Windows, from `E:\Godwoven - Yggdrasil`:
 ./scripts/export-protocol-serializer.ps1
 ```
 
-`link.xml` preserves the protocol assembly and the three plugins so IL2CPP does not strip the generated calls.
+`link.xml` preserves the protocol assembly and `System.Text.Json` so IL2CPP does not strip the generated calls. CI checks that every file under `Generated/` has the Unity guard and that the package contains no System.Text.Json DLL.
 
 ## Unity install
 

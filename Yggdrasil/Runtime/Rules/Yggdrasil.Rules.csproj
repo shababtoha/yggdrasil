@@ -5,7 +5,7 @@
     <AssemblyName>Yggdrasil.Rules</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>9.0</LangVersion>
+    <LangVersion>12</LangVersion>
     <Description>Godwoven match rules, card categories, and headless card definitions.</Description>
     <PackageId>Yggdrasil.Rules</PackageId>
     <IsPackable>true</IsPackable>

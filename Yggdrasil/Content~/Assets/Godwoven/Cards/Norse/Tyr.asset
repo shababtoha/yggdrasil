@@ -30,14 +30,14 @@ MonoBehaviour:
   motionProfile: {fileID: 11400000, guid: c738effc2f044a889b4c79cc138b90e3, type: 2}
   energyCost: 4
   basePower: 5
-  lightningImmune: 1
+  lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
   passiveKind: 0
   armor: 0
   passiveText: None.
-  abilityText: 'Choose one mode on play. Thunderbolt: Deal 4 Lightning damage to one enemy in this lane, then 2 to a different enemy remaining there. Stormguard: Give Ward to up to two other allies in this lane.'
+  abilityText: 'The Price of Binding: Pay 2 Power. Remove Ward from up to one enemy in this lane, then deal 2 Physical damage to that same target ignoring Armor. Keep the Oath: Pay 2 Power. Boost each of up to two different other allies in this lane by 1, give each Ward, and give each Anchor through the end of next round. Each Ward lasts until consumed or the target leaves play.'
   offense:
     displayName: The Price of Binding
     rulesText: Pay 2 Power. Remove Ward from up to one enemy in this lane, then deal 2 Physical damage to that same target ignoring Armor.

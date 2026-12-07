@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The Unity package compiles as C# 12 on netstandard2.1. Each runtime asmdef has a `csc.rsp`, and each assembly carries internal `init` and `required` polyfills. Static abstract interface members and ref fields stay unsupported.
+- `BoardState.ActiveStrikeSourceId`, `BoardState.ActiveStrikeDamageType`, and `CardInHandState(CardRules)` are public so the Unity client assembly can use them.
+- Unity skips the committed `Generated/*.g.cs` serializer (`#if !UNITY_5_3_OR_NEWER`) and uses the System.Text.Json generator built into the editor. The vendored System.Text.Json, Encodings.Web, and AsyncInterfaces plugins are removed so the player uses the BCL copy. dotnet still compiles the committed sources against NuGet System.Text.Json 8.0.x.
+- Norse cards no longer inherit Zeus's Lightning Immunity. Norse Thor's printed Lightning Resistance 1 now reduces lightning damage.
+- Aegean Sailor and the Norse cards that still showed the Thunderbolt summary now quote their own mode rules.
+- One board test per authored card checks the mode text against `Yggdrasil.Rules`. See `Docs/CARD-ABILITY-AUDIT.md`.
+
 ## 0.1.0
 
 First shared package.
@@ -9,4 +18,4 @@ First shared package.
 - Protocol JSON is source-generated System.Text.Json, with the generated C# committed for Unity IL2CPP.
 - The battle catalog is the Unity YAML under `Content~`. Grain Farmer, King Agamemnon, Loki, and Legionary stay out of the dealt decks.
 
-Create the git tag `v0.1.0` on the merge commit. This repository does not push that tag.
+Tagged `v0.1.0` on the merge commit.

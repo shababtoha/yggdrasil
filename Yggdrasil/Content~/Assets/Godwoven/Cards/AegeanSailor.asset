@@ -34,7 +34,7 @@ MonoBehaviour:
   lightningResistance: 0
   waterResistance: 1
   passiveText: Water Resistance 1
-  abilityText: Strengthen another mortal, or remove Silence and restore wounds.
+  abilityText: 'Flanking Voyage: Move up to one other allied mortal from this lane to your other lane. If it moved, Boost it by 1. Read the Currents: Give Water Resistance 1 to up to two different allies in this lane through the end of next round. Water Resistance uses the highest value, never adds.'
   offense:
     displayName: Flanking Voyage
     rulesText: Move up to one other allied mortal from this lane to your other lane. If it moved, Boost it by 1.

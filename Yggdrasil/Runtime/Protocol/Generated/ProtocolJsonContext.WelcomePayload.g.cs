@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] WelcomePayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[8];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[9];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -167,6 +167,25 @@ namespace Yggdrasil.Protocol
                 IsVirtual = false,
                 DeclaringType = typeof(global::Yggdrasil.Protocol.WelcomePayload),
                 Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.WelcomePayload)obj).RematchMatchId,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.WelcomePayload)obj).RematchMatchId = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "RematchMatchId",
+                JsonPropertyName = null
+            };
+            
+            properties[6] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info6);
+
+            var info7 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.WelcomePayload),
+                Converter = null,
                 Getter = static obj => ((global::Yggdrasil.Protocol.WelcomePayload)obj).RoomCode,
                 Setter = static (obj, value) => ((global::Yggdrasil.Protocol.WelcomePayload)obj).RoomCode = value!,
                 IgnoreCondition = null,
@@ -177,9 +196,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[6] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info6);
+            properties[7] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info7);
 
-            var info7 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info8 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -196,7 +215,7 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[7] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info7);
+            properties[8] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info8);
 
             return properties;
         }
@@ -230,6 +249,11 @@ namespace Yggdrasil.Protocol
             if (__value_MatchId != null)
             {
                 writer.WriteString(PropName_matchId, __value_MatchId);
+            }
+            string __value_RematchMatchId = ((global::Yggdrasil.Protocol.WelcomePayload)value).RematchMatchId;
+            if (__value_RematchMatchId != null)
+            {
+                writer.WriteString(PropName_rematchMatchId, __value_RematchMatchId);
             }
             string __value_RoomCode = ((global::Yggdrasil.Protocol.WelcomePayload)value).RoomCode;
             if (__value_RoomCode != null)

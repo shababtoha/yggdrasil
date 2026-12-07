@@ -17,5 +17,6 @@ First shared package.
 - Rules and meta tests moved here and run with `dotnet test`.
 - Protocol JSON is source-generated System.Text.Json, with the generated C# committed for Unity IL2CPP.
 - The battle catalog is the Unity YAML under `Content~`. Grain Farmer, King Agamemnon, Loki, and Legionary stay out of the dealt decks.
+- Protocol version stays 1. Additive wire fields cover rematch, leave, concede, seat names, and `DISPLAY_NAME`.
 
 Tagged `v0.1.0` on the merge commit.

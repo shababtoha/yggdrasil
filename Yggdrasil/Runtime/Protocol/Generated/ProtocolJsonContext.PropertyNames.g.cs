@@ -12,12 +12,14 @@ namespace Yggdrasil.Protocol
     public partial class ProtocolJsonContext
     {
         private static readonly global::System.Text.Json.JsonEncodedText PropName_seat = global::System.Text.Json.JsonEncodedText.Encode("seat");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_name = global::System.Text.Json.JsonEncodedText.Encode("name");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_cardId = global::System.Text.Json.JsonEncodedText.Encode("cardId");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_ability = global::System.Text.Json.JsonEncodedText.Encode("ability");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_detail = global::System.Text.Json.JsonEncodedText.Encode("detail");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_accepted = global::System.Text.Json.JsonEncodedText.Encode("accepted");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_rematch = global::System.Text.Json.JsonEncodedText.Encode("rematch");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_reason = global::System.Text.Json.JsonEncodedText.Encode("reason");
-        private static readonly global::System.Text.Json.JsonEncodedText PropName_name = global::System.Text.Json.JsonEncodedText.Encode("name");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_playerName = global::System.Text.Json.JsonEncodedText.Encode("playerName");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_tier = global::System.Text.Json.JsonEncodedText.Encode("tier");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_lane = global::System.Text.Json.JsonEncodedText.Encode("lane");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_slot = global::System.Text.Json.JsonEncodedText.Encode("slot");
@@ -41,8 +43,11 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_bottom = global::System.Text.Json.JsonEncodedText.Encode("bottom");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_outcome = global::System.Text.Json.JsonEncodedText.Encode("outcome");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_winnerSeat = global::System.Text.Json.JsonEncodedText.Encode("winnerSeat");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_winnerName = global::System.Text.Json.JsonEncodedText.Encode("winnerName");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_gloryA = global::System.Text.Json.JsonEncodedText.Encode("gloryA");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_gloryB = global::System.Text.Json.JsonEncodedText.Encode("gloryB");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_nameA = global::System.Text.Json.JsonEncodedText.Encode("nameA");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_nameB = global::System.Text.Json.JsonEncodedText.Encode("nameB");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_displayName = global::System.Text.Json.JsonEncodedText.Encode("displayName");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_accessToken = global::System.Text.Json.JsonEncodedText.Encode("accessToken");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_playerId = global::System.Text.Json.JsonEncodedText.Encode("playerId");
@@ -75,6 +80,8 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_opponentEnergy = global::System.Text.Json.JsonEncodedText.Encode("opponentEnergy");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_yourGlory = global::System.Text.Json.JsonEncodedText.Encode("yourGlory");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_opponentGlory = global::System.Text.Json.JsonEncodedText.Encode("opponentGlory");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_yourName = global::System.Text.Json.JsonEncodedText.Encode("yourName");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_opponentName = global::System.Text.Json.JsonEncodedText.Encode("opponentName");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_yourHand = global::System.Text.Json.JsonEncodedText.Encode("yourHand");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_opponentHandCount = global::System.Text.Json.JsonEncodedText.Encode("opponentHandCount");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_units = global::System.Text.Json.JsonEncodedText.Encode("units");
@@ -89,10 +96,13 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_swapped = global::System.Text.Json.JsonEncodedText.Encode("swapped");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_graceSeconds = global::System.Text.Json.JsonEncodedText.Encode("graceSeconds");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_nonce = global::System.Text.Json.JsonEncodedText.Encode("nonce");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_ok = global::System.Text.Json.JsonEncodedText.Encode("ok");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_you = global::System.Text.Json.JsonEncodedText.Encode("you");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_opponent = global::System.Text.Json.JsonEncodedText.Encode("opponent");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_previousMatchId = global::System.Text.Json.JsonEncodedText.Encode("previousMatchId");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_queued = global::System.Text.Json.JsonEncodedText.Encode("queued");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_matched = global::System.Text.Json.JsonEncodedText.Encode("matched");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_waiting = global::System.Text.Json.JsonEncodedText.Encode("waiting");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_afterSeq = global::System.Text.Json.JsonEncodedText.Encode("afterSeq");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_currentSeq = global::System.Text.Json.JsonEncodedText.Encode("currentSeq");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_snapshot = global::System.Text.Json.JsonEncodedText.Encode("snapshot");
@@ -107,6 +117,8 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_service = global::System.Text.Json.JsonEncodedText.Encode("service");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_protocol = global::System.Text.Json.JsonEncodedText.Encode("protocol");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_websocket = global::System.Text.Json.JsonEncodedText.Encode("websocket");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_publicBaseUrl = global::System.Text.Json.JsonEncodedText.Encode("publicBaseUrl");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_websocketUrl = global::System.Text.Json.JsonEncodedText.Encode("websocketUrl");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_fromLane = global::System.Text.Json.JsonEncodedText.Encode("fromLane");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_fromSlot = global::System.Text.Json.JsonEncodedText.Encode("fromSlot");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_toLane = global::System.Text.Json.JsonEncodedText.Encode("toLane");
@@ -119,6 +131,7 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_armor = global::System.Text.Json.JsonEncodedText.Encode("armor");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_rating = global::System.Text.Json.JsonEncodedText.Encode("rating");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_heartbeatSeconds = global::System.Text.Json.JsonEncodedText.Encode("heartbeatSeconds");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_rematchMatchId = global::System.Text.Json.JsonEncodedText.Encode("rematchMatchId");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_roomCode = global::System.Text.Json.JsonEncodedText.Encode("roomCode");
     }
 }

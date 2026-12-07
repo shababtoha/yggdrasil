@@ -34,6 +34,8 @@ namespace Yggdrasil.Protocol
     [JsonSerializable(typeof(ForecastPayload))]
     [JsonSerializable(typeof(DiscardPayload))]
     [JsonSerializable(typeof(AcceptedPayload))]
+    [JsonSerializable(typeof(RematchAcceptResult))]
+    [JsonSerializable(typeof(RematchNotice))]
     [JsonSerializable(typeof(MatchView))]
     [JsonSerializable(typeof(HandCard))]
     [JsonSerializable(typeof(UnitView))]

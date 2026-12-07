@@ -180,6 +180,14 @@ namespace Yggdrasil.Protocol
             {
                 return Create_QueueResult(options);
             }
+            if (type == typeof(global::Yggdrasil.Protocol.RematchAcceptResult))
+            {
+                return Create_RematchAcceptResult(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.RematchNotice))
+            {
+                return Create_RematchNotice(options);
+            }
             if (type == typeof(global::Yggdrasil.Protocol.ResumeCommand))
             {
                 return Create_ResumeCommand(options);

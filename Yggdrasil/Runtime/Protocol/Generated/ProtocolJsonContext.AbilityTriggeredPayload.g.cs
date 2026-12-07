@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] AbilityTriggeredPayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[4];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[5];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -72,6 +72,25 @@ namespace Yggdrasil.Protocol
                 IsVirtual = false,
                 DeclaringType = typeof(global::Yggdrasil.Protocol.AbilityTriggeredPayload),
                 Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.AbilityTriggeredPayload)obj).Name,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.AbilityTriggeredPayload)obj).Name = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Name",
+                JsonPropertyName = null
+            };
+            
+            properties[1] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info1);
+
+            var info2 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.AbilityTriggeredPayload),
+                Converter = null,
                 Getter = static obj => ((global::Yggdrasil.Protocol.AbilityTriggeredPayload)obj).CardId,
                 Setter = static (obj, value) => ((global::Yggdrasil.Protocol.AbilityTriggeredPayload)obj).CardId = value!,
                 IgnoreCondition = null,
@@ -82,9 +101,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[1] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info1);
+            properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info2);
 
-            var info2 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info3 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -101,9 +120,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info2);
+            properties[3] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info3);
 
-            var info3 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info4 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -120,7 +139,7 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[3] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info3);
+            properties[4] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info4);
 
             return properties;
         }
@@ -141,6 +160,11 @@ namespace Yggdrasil.Protocol
             if (__value_Seat != null)
             {
                 writer.WriteString(PropName_seat, __value_Seat);
+            }
+            string __value_Name = ((global::Yggdrasil.Protocol.AbilityTriggeredPayload)value).Name;
+            if (__value_Name != null)
+            {
+                writer.WriteString(PropName_name, __value_Name);
             }
             string __value_CardId = ((global::Yggdrasil.Protocol.AbilityTriggeredPayload)value).CardId;
             if (__value_CardId != null)

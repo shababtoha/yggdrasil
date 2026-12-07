@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] PongPayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[1];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[2];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -65,6 +65,25 @@ namespace Yggdrasil.Protocol
             
             properties[0] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info0);
 
+            var info1 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool?>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.PongPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.PongPayload)obj).Ok,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.PongPayload)obj).Ok = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Ok",
+                JsonPropertyName = null
+            };
+            
+            properties[1] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool?>(options, info1);
+
             return properties;
         }
 
@@ -84,6 +103,12 @@ namespace Yggdrasil.Protocol
             if (__value_Nonce != null)
             {
                 writer.WriteString(PropName_nonce, __value_Nonce);
+            }
+            bool? __value_Ok = ((global::Yggdrasil.Protocol.PongPayload)value).Ok;
+            if (__value_Ok != null)
+            {
+                writer.WritePropertyName(PropName_ok);
+                global::System.Text.Json.JsonSerializer.Serialize(writer, __value_Ok, NullableBoolean);
             }
 
             writer.WriteEndObject();

@@ -188,6 +188,25 @@ namespace Yggdrasil.Protocol.Tests
         }
 
         [Fact]
+        public void RematchAndSeatNamesRoundTrip()
+        {
+            const string json = "{\"v\":1,\"kind\":\"event\",\"type\":\"match.rematch_requested\",\"matchId\":\"ab12\",\"payload\":{\"matchId\":\"ab12\",\"seat\":\"a\",\"playerId\":\"p1\",\"displayName\":\"Aria\",\"name\":\"Aria\",\"expiresAt\":\"2026-12-07T00:00:00.0000000Z\"}}";
+            Envelope envelope = Required(json);
+            Assert.Equal(Msg.RematchRequested, envelope.Type);
+            RematchNotice? notice = envelope.ReadPayload<RematchNotice>();
+            Assert.NotNull(notice);
+            Assert.Equal("Aria", notice!.Name);
+            Assert.Equal("a", notice.Seat);
+            AssertSameShape(envelope, json);
+            Assert.Equal("match.rematch", Msg.MatchRematch);
+            Assert.Equal("match.leave", Msg.MatchLeave);
+            Assert.Equal("match.concede", Msg.MatchConcede);
+            Assert.Equal("match.rematch_declined", Msg.RematchDeclined);
+            Assert.Equal("match.rematch_timeout", Msg.RematchTimeout);
+            Assert.Equal("DISPLAY_NAME", Err.DisplayName);
+        }
+
+        [Fact]
         public void ErrorFactoryUsesTheDocumentedCodes()
         {
             Envelope envelope = Envelope.Error("8f1c", Err.NotYourTurn, "It is not your turn.");

@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] OpponentReconnectedPayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[1];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[2];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -65,6 +65,25 @@ namespace Yggdrasil.Protocol
             
             properties[0] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info0);
 
+            var info1 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.OpponentReconnectedPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.OpponentReconnectedPayload)obj).Name,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.OpponentReconnectedPayload)obj).Name = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Name",
+                JsonPropertyName = null
+            };
+            
+            properties[1] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info1);
+
             return properties;
         }
 
@@ -84,6 +103,11 @@ namespace Yggdrasil.Protocol
             if (__value_Seat != null)
             {
                 writer.WriteString(PropName_seat, __value_Seat);
+            }
+            string __value_Name = ((global::Yggdrasil.Protocol.OpponentReconnectedPayload)value).Name;
+            if (__value_Name != null)
+            {
+                writer.WriteString(PropName_name, __value_Name);
             }
 
             writer.WriteEndObject();

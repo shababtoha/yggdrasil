@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] PlayerRefPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[2];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[3];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -84,6 +84,25 @@ namespace Yggdrasil.Protocol
             
             properties[1] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info1);
 
+            var info2 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.PlayerRef),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.PlayerRef)obj).Name,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.PlayerRef)obj).Name = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Name",
+                JsonPropertyName = null
+            };
+            
+            properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info2);
+
             return properties;
         }
 
@@ -108,6 +127,11 @@ namespace Yggdrasil.Protocol
             if (__value_DisplayName != null)
             {
                 writer.WriteString(PropName_displayName, __value_DisplayName);
+            }
+            string __value_Name = ((global::Yggdrasil.Protocol.PlayerRef)value).Name;
+            if (__value_Name != null)
+            {
+                writer.WriteString(PropName_name, __value_Name);
             }
 
             writer.WriteEndObject();

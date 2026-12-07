@@ -70,7 +70,7 @@ Because those assets change combat (lightning against the fourteen Norse cards) 
 | RO13 | GAIUS MUCIUS SCAEVOLA | Pay a survivable wound for a precise hit or protect an ally. | Pass | Modes match the written rules. |
 | RO14 | CAMILLA | Mortal-focused precision strike and mobile rescue. | Pass | Modes match the written rules. |
 | RO15 | JUPITER | Choose one mode on play. Skybolt: Deal 3 Lightning damage to one enemy in the opposing lane paired with Jupiter's friendly lane. Oath of the Sky: Give Ward to up to two other allies in Jupiter's friendly lane. | Pass | Flagged duplicate RO15. Prototype, not in the battle catalog: cost 9, power 9, Lightning Resistance 2, Skybolt. Catalog Jupiter is Roman/Jupiter.asset. |
-| RO15 | JUPITER | Lightning and cross-faction father\u2013son synergy. | Pass | Catalog Jupiter. Same id RO15 as the root prototype, different text and numbers. |
+| RO15 | JUPITER | Lightning and cross-faction father–son synergy. | Pass | Catalog Jupiter. Same id RO15 as the root prototype, different text and numbers. |
 | RO16 | NEPTUNE | Bounded two-target removal or weather evacuation. | Pass | Modes match the written rules. |
 | RO17 | MARS | Founder-supported strike or reinforcement for one twin. | Pass | Modes match the written rules. |
 | RO18 | MINERVA | Mortal passive suppression or precise repair of a key investment. | Pass | Modes match the written rules. |

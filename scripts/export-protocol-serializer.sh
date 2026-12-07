@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Refresh Yggdrasil/Runtime/Protocol/Generated from the System.Text.Json source generator.
-# Unity compiles that folder. The csproj ignores it and runs the generator itself.
+# The generator project lives outside the Unity package. Unity compiles the committed
+# copy and must not load System.Text.Json.SourceGeneration.dll.
 # Pass --check to fail when the committed copy has drifted.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-project="$root/Yggdrasil/Runtime/Protocol/Yggdrasil.Protocol.csproj"
+project="$root/scripts/protocol-generator/Yggdrasil.Protocol.Generator.csproj"
 dest="$root/Yggdrasil/Runtime/Protocol/Generated"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT

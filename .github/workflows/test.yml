@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Unity package does not ship a Roslyn analyzer
+        run: python3 scripts/check-unity-analyzers.py
       - name: Test
         run: dotnet test Yggdrasil.sln --configuration Release
       - name: Serializer sources match the committed Unity copy

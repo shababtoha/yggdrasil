@@ -1,11 +1,12 @@
 # Refresh Yggdrasil/Runtime/Protocol/Generated from the System.Text.Json source generator.
-# Unity compiles that folder. The csproj ignores it and runs the generator itself.
+# The generator project lives outside the Unity package. Unity compiles the committed
+# copy and must not load System.Text.Json.SourceGeneration.dll.
 # Pass -Check to fail when the committed copy has drifted.
 param([switch]$Check)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$project = Join-Path $root "Yggdrasil/Runtime/Protocol/Yggdrasil.Protocol.csproj"
+$project = Join-Path $root "scripts/protocol-generator/Yggdrasil.Protocol.Generator.csproj"
 $dest = Join-Path $root "Yggdrasil/Runtime/Protocol/Generated"
 $out = Join-Path ([System.IO.Path]::GetTempPath()) ("stj-gen-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $out | Out-Null

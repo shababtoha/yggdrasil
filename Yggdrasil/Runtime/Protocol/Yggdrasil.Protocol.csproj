@@ -7,16 +7,29 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>9.0</LangVersion>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Unity compiles Generated/ and must not also run the System.Text.Json source generator.
+         DisableSystemTextJsonSourceGenerator is the NuGet switch, in case a host still imports that package. -->
+    <DisableSystemTextJsonSourceGenerator>true</DisableSystemTextJsonSourceGenerator>
     <Description>Godwoven wire contract. Source-generated System.Text.Json, safe for Unity IL2CPP.</Description>
     <PackageId>Yggdrasil.Protocol</PackageId>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
+
+  <!-- Runtime plugins only. A PackageReference to System.Text.Json would import
+       System.Text.Json.SourceGeneration.dll. Unity 6000 runs that analyzer beside the
+       committed Generated sources and the partials collide (CS0102, CS0111, CS8646). -->
   <ItemGroup>
-    <PackageReference Include="System.Text.Json" Version="8.0.5" />
-  </ItemGroup>
-  <!-- Unity compiles Generated/ itself. The dotnet build uses the source generator, so this copy stays out of the compile to avoid duplicate types. -->
-  <ItemGroup>
-    <Compile Remove="Generated/**" />
-    <None Include="Generated/**" />
+    <Reference Include="System.Text.Json">
+      <HintPath>Plugins/System.Text.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web">
+      <HintPath>Plugins/System.Text.Encodings.Web.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces">
+      <HintPath>Plugins/Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 </Project>

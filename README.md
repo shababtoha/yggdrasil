@@ -25,7 +25,9 @@ Newtonsoft is the JSON library Unity ships, and it binds fields by reflection. I
 
 Unity's .NET Standard profile does not include `System.Text.Json`. The package vendors the netstandard2.0 builds of `System.Text.Json` 8.0.5, `System.Text.Encodings.Web` 8.0.0, and `Microsoft.Bcl.AsyncInterfaces` 8.0.0 under `Yggdrasil/Runtime/Protocol/Plugins`. Their license is in that folder. Unity 6000 already supplies `System.Memory`, `System.Buffers`, `System.Runtime.CompilerServices.Unsafe`, `System.Threading.Tasks.Extensions`, and `System.Numerics.Vectors`. Those are not vendored, because a second copy fails the player build.
 
-`dotnet` runs the generator. Unity does not. The generated C# is committed in `Yggdrasil/Runtime/Protocol/Generated` so the player compiles it. After a DTO change, refresh that folder:
+Unity and `dotnet build` both compile the committed C# in `Yggdrasil/Runtime/Protocol/Generated`. That folder is the only copy. `Yggdrasil.Protocol.csproj` references the three vendored runtime plugins and does not reference the System.Text.Json NuGet package, so Unity 6000 does not load `System.Text.Json.SourceGeneration.dll` as a Roslyn analyzer beside those files. The plugin `.meta` files have no `RoslynAnalyzer` label, and `Yggdrasil.Protocol.asmdef` lists only the runtime DLLs. CI rejects an analyzer DLL or that label anywhere under `Yggdrasil/`.
+
+The committed sources stay in the package because that is what IL2CPP compiles. Unity documents a source generator only for System.Text.Json 6.0.0-preview, so the player does not run the 8.0.5 generator. After a DTO change, refresh the committed folder from `scripts/protocol-generator`, which sits outside the Unity package:
 
 ```bash
 bash scripts/export-protocol-serializer.sh

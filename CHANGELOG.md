@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Unity compiles only the committed protocol serializer. The package no longer references the System.Text.Json NuGet analyzer, so Unity 6000 does not emit a second copy of `Generated/*.g.cs` (CS0102, CS0111, CS8646).
 - Norse cards no longer inherit Zeus's Lightning Immunity. Norse Thor's printed Lightning Resistance 1 now reduces lightning damage.
 - Aegean Sailor and the Norse cards that still showed the Thunderbolt summary now quote their own mode rules.
 - One board test per authored card checks the mode text against `Yggdrasil.Rules`. See `Docs/CARD-ABILITY-AUDIT.md`.

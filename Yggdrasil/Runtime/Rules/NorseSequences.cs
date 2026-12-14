@@ -31,7 +31,8 @@ namespace Yggdrasil.Rules
         public override BattlePhase Phase=>BattlePhase.SupportTarget;
         public ChosenWardAbility(string name):base(name,CardTargetScope.SourceLaneAllies,0,1,true,false){}
         public bool CanTarget(BoardState board,UnitState target)=>board.WardPool.Contains(target.Id);
-        public bool CanFinish(BoardState board)=>board.SupportTargetsChosen>0||!board.Units.Exists(u=>u.Power>0&&board.WardPool.Contains(u.Id));
+        // "Up to one" includes zero. The cleanse stage may be skipped, and so may the Ward.
+        public bool CanFinish(BoardState board)=>true;
         public override int Resolve(BoardState board,UnitState target,int index){target.Ward=true;return 0;}
     }
     public sealed partial class BoardState

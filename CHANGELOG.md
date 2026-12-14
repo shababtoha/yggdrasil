@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Roman "is here" and "if the target is" checks count a silenced ally. Text that says "unsilenced" still rejects them. Janus boosts Aeneas only while he is unsilenced, then Aeneas still strikes.
+- Brynhildr's Ward after Cleanse is optional, matching "up to one."
 - The Unity package compiles as C# 12 on netstandard2.1. Each runtime asmdef has a `csc.rsp`, and each assembly carries internal `init` and `required` polyfills. Static abstract interface members and ref fields stay unsupported.
 - `BoardState.ActiveStrikeSourceId`, `BoardState.ActiveStrikeDamageType`, and `CardInHandState(CardRules)` are public so the Unity client assembly can use them.
 - Unity skips the committed `Generated/*.g.cs` serializer (`#if !UNITY_5_3_OR_NEWER`) and uses the System.Text.Json generator built into the editor. The vendored System.Text.Json, Encodings.Web, and AsyncInterfaces plugins are removed so the player uses the BCL copy. dotnet still compiles the committed sources against NuGet System.Text.Json 8.0.x.

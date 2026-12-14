@@ -160,9 +160,10 @@ namespace Godwoven.Editor
                 Check(b.ApplySupport(hero.Id)&&hero.Power==4&&b.FinishAbility(),"Brynhildr other Hero Boost");
                 b=Fresh(rules,player);hero=Hero(b,200,player,lane);hero.Silence(2);var source=Play(b,rules,PlayMode.Support,lane);source.Silence(2);
                 Check(b.ApplySupport(hero.Id)&&b.ApplySupport(source.Id)&&b.FinishAbility()&&!hero.IsSilenced&&!source.IsSilenced,"Cleanse two selected allies");
-                Check(!b.FinishAbility()&&b.CanTarget(hero)&&b.CanTarget(source),"Must choose one surviving selected ally for Ward");
-                var outside=Hero(b,201,player,lane,9);Check(!b.CanTarget(outside),"Ward cannot target outside selected pool");
+                var outside=Hero(b,201,player,lane,9);Check(b.CanTarget(hero)&&b.CanTarget(source)&&!b.CanTarget(outside),"Ward stays inside the cleansed set");
                 Check(b.ApplySupport(hero.Id)&&hero.Ward&&!source.Ward&&b.FinishAbility(),"Exactly one selected ally Warded");
+                b=Fresh(rules,player);hero=Hero(b,202,player,lane);hero.Silence(2);source=Play(b,rules,PlayMode.Support,lane);
+                Check(b.ApplySupport(hero.Id)&&b.FinishAbility()&&b.FinishAbility()&&!hero.IsSilenced&&!hero.Ward,"Up to one Ward after Cleanse can be skipped");
             }
         }
         private static void ValidateSigmund(CardRules rules)

@@ -2,7 +2,9 @@
 
 Each authored card has a board test in `tests/Yggdrasil.Rules.Tests/CardAbilityAudit*Tests.cs`. The test plays the card, triggers the ability, and checks power, energy, lane, targets, triggers, and duration against the mode rules.
 
-Rules code was not changed. Two card-data fixes were:
+A later pass changed two rules so they follow the printed text. A silenced ally still counts for "is here" and "if the target is" unless that sentence says unsilenced. Brynhildr may skip the Ward after Cleanse.
+
+Rules code was otherwise left as the mode text already described. Two card-data fixes were:
 
 - Fourteen Norse assets had inherited Zeus's default Lightning Immunity. Their printed passives do not grant it. The flag is now off, so lightning hits them. Norse Thor's printed Lightning Resistance 1 now reduces lightning instead of being skipped by immunity.
 - Aegean Sailor and those same Norse cards (except where noted) carried another card's ability summary. The summary now quotes the mode rules the engine already resolved. Mode behavior was left as written.

@@ -199,11 +199,13 @@ namespace Yggdrasil.Rules
                     return new SequenceAbility(name,
                         Escort(name + " / Open gate", RomanMortal, (board, unit) =>
                         {
-                            if (!Named(unit, "RO09")) return;
-                            Boost(unit);
+                            if (unit.CardId != "RO09") return;
+                            // The boost sentence is the only clause that requires Aeneas to be unsilenced.
+                            // "Aeneas then strikes" follows the move itself.
+                            if (!unit.IsSilenced) Boost(unit);
                             board.SetRomanStriker(unit);
                         }, pull: true),
-                        Strike(name + " / Aeneas strikes", 1, ordered: true));
+                        Strike(name + " / Aeneas strikes", 1, ordered: true, allowSilencedStriker: true));
                 case RomanAbilityKind.JanusDefense:
                     return new SequenceAbility(name,
                         Escort(name + " / Regroup", RomanMortal, (board, unit) => board.RomanEligibleUnits.Add(unit.Id), max: 2),
@@ -233,8 +235,12 @@ namespace Yggdrasil.Rules
         private static bool Mortal(UnitState unit) => unit.ClassTag == "Human" || unit.ClassTag == "Hero";
         private static bool RomanMortal(UnitState unit) => unit.Faction == "ROMAN" && Mortal(unit);
 
+        // Presence and printed identity. Silence suppresses that unit's own abilities,
+        // Armor, Resistance, and Immunity. It does not remove the unit from the lane,
+        // so "is here" and "if the target is" still match. Callers that print
+        // "unsilenced" check IsSilenced themselves, and Order() does the same.
         private static bool Named(UnitState unit, string id) =>
-            unit.Power > 0 && !unit.IsSilenced && unit.ClassTag != "Summon" && unit.CardId == id;
+            unit.Power > 0 && unit.ClassTag != "Summon" && unit.CardId == id;
 
         private static UnitState Partner(BoardState board, UnitState source, string id, int lane) =>
             board.Units.Find(unit => unit != source && unit.IsPlayer == source.IsPlayer && unit.Lane == lane && Named(unit, id));
@@ -313,7 +319,8 @@ namespace Yggdrasil.Rules
         private static RomanStage Strike(string name, int amount, DamageType type = DamageType.Physical,
             Func<BoardState, UnitState, bool> allows = null, Action<BoardState, UnitState> enter = null,
             bool ordered = false, int max = 1, bool pierce = false, bool retreat = false,
-            Action<BoardState, UnitState> beforeHit = null, Action<BoardState, UnitState> finish = null)
+            Action<BoardState, UnitState> beforeHit = null, Action<BoardState, UnitState> finish = null,
+            bool allowSilencedStriker = false)
         {
             UnitState Striker(BoardState board) => ordered ? board.RomanStriker : board.AbilitySource;
             return new RomanStage(name, BattlePhase.PrimaryTarget, CardTargetScope.SourceLaneEnemies, max, false,
@@ -321,7 +328,7 @@ namespace Yggdrasil.Rules
                 {
                     UnitState striker = Striker(board);
                     return striker != null && striker.Power > 0 && board.Units.Contains(striker) &&
-                        striker.Lane == target.Lane && (!ordered || !striker.IsSilenced) &&
+                        striker.Lane == target.Lane && (allowSilencedStriker || !ordered || !striker.IsSilenced) &&
                         (allows == null || allows(board, target));
                 },
                 (board, target) =>

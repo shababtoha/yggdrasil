@@ -276,6 +276,16 @@ namespace Yggdrasil.Rules.Tests
             Assert.That(ally.IsSilenced, Is.False);
             CardAudit.Aim(board, ally);
             Assert.That(ally.Ward, Is.True);
+
+            board = CardAudit.Open(false, "Norse/Brynhildr.asset");
+            ally = CardAudit.Unit(board, "ALLY", true, 0, 3, faction: "NORSE", slot: 1);
+            ally.Silence(2);
+            CardAudit.Play(board, "NO11", PlayMode.Support, 0);
+            CardAudit.Aim(board, ally);
+            CardAudit.Finish(board);
+            CardAudit.Finish(board);
+            Assert.That(ally.IsSilenced, Is.False);
+            Assert.That(ally.Ward, Is.False);
         }
 
         [Test]

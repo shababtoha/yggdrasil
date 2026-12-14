@@ -261,6 +261,10 @@ namespace Yggdrasil.Rules.Tests
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 5, faction: "GREEK");
             UnitState horatius = CardAudit.Play(board, "RO12", PlayMode.Offense, 0);
             Assert.That(horatius.ApplyDamage(1, DamageType.Physical), Is.EqualTo(0));
+            horatius.Silence(2);
+            Assert.That(horatius.Armor, Is.EqualTo(0));
+            horatius.Cleanse();
+            Assert.That(horatius.Armor, Is.EqualTo(1));
             Assert.That(horatius.Power, Is.EqualTo(5));
             CardAudit.Hit(board, enemy, 2);
             Assert.That(horatius.Anchor, Is.True);
@@ -328,7 +332,10 @@ namespace Yggdrasil.Rules.Tests
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "NORSE");
             UnitState jupiter = CardAudit.Play(board, "RO15", PlayMode.Offense, 0);
             Assert.That(jupiter.ApplyDamage(2, DamageType.Lightning), Is.EqualTo(1));
-            jupiter.Power += 1;
+            jupiter.Silence(1);
+            Assert.That(jupiter.ApplyDamage(1, DamageType.Lightning), Is.EqualTo(1));
+            jupiter.Cleanse();
+            jupiter.Power += 2;
             Assert.That(jupiter.Power, Is.EqualTo(6));
             CardAudit.Hit(board, enemy, 3);
 
@@ -349,6 +356,10 @@ namespace Yggdrasil.Rules.Tests
             UnitState second = CardAudit.Unit(board, "B", false, 0, 4, faction: "NORSE", slot: 1);
             UnitState neptune = CardAudit.Play(board, "RO16", PlayMode.Offense, 0);
             Assert.That(neptune.ApplyDamage(3, DamageType.Water), Is.EqualTo(0));
+            neptune.Silence(1);
+            Assert.That(neptune.ApplyDamage(1, DamageType.Water), Is.EqualTo(1));
+            neptune.Cleanse();
+            neptune.Power += 1;
             Assert.That(neptune.Power, Is.EqualTo(5));
             CardAudit.Hit(board, first, 2);
             CardAudit.Hit(board, second, 2);
@@ -427,6 +438,18 @@ namespace Yggdrasil.Rules.Tests
             CardAudit.Hit(board, enemy, 2);
 
             board = CardAudit.Open(false, "Roman/Janus.asset");
+            aeneas = Roman(board, "RO09", 1, 4, classTag: "Hero", slot: 0);
+            aeneas.Silence(2);
+            enemy = CardAudit.Unit(board, "FOE", false, 0, 4, faction: "GREEK");
+            CardAudit.Play(board, "RO19", PlayMode.Offense, 0);
+            CardAudit.Aim(board, aeneas);
+            Assert.That(aeneas.Lane, Is.EqualTo(0));
+            Assert.That(aeneas.Power, Is.EqualTo(4));
+            Assert.That(aeneas.IsSilenced, Is.True);
+            CardAudit.Finish(board);
+            CardAudit.Hit(board, enemy, 1);
+
+            board = CardAudit.Open(false, "Roman/Janus.asset");
             UnitState soldier = Roman(board, "RO01", 0, 3);
             Roman(board, "RO20", 1, 4, classTag: "God", slot: 0);
             CardAudit.Play(board, "RO19", PlayMode.Support, 0);
@@ -459,6 +482,80 @@ namespace Yggdrasil.Rules.Tests
             CardAudit.Aim(board, vestal);
             Assert.That(vestal.Ward, Is.True);
             Assert.That(other.Ward, Is.False);
+        }
+
+        [Test]
+        public void RomanHereCountsASilencedAllyUnlessTheTextSaysUnsilenced()
+        {
+            BoardState board = CardAudit.Open(false, "Roman/ScorpioCrew.asset");
+            UnitState legionary = Roman(board, "RO01", 0, 3);
+            UnitState velites = Roman(board, "RO02", 0, 2, slot: 2);
+            legionary.Silence(2);
+            velites.Silence(2);
+            UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "GREEK");
+            UnitState crew = CardAudit.Play(board, "RO03", PlayMode.Offense, 0);
+            Assert.That(crew.Power, Is.EqualTo(3));
+            CardAudit.Hit(board, enemy, 3);
+
+            board = CardAudit.Open(false, "Roman/ScorpioCrew.asset");
+            legionary = Roman(board, "RO01", 0, 3);
+            legionary.Silence(2);
+            CardAudit.Play(board, "RO03", PlayMode.Support, 0);
+            CardAudit.Aim(board, legionary);
+            Assert.That(legionary.Ward, Is.True);
+            Assert.That(legionary.IsSilenced, Is.True);
+
+            board = CardAudit.Open(false, "Roman/Romulus.asset");
+            UnitState remus = Roman(board, "RO11", 0, 3, classTag: "Hero");
+            remus.Silence(2);
+            enemy = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "GREEK");
+            UnitState romulus = CardAudit.Play(board, "RO10", PlayMode.Offense, 0);
+            Assert.That(romulus.Power, Is.EqualTo(4));
+            CardAudit.Hit(board, enemy, 3);
+
+            board = CardAudit.Open(false, "Roman/HoratiusCocles.asset");
+            UnitState mucius = Roman(board, "RO13", 0, 2, classTag: "Hero", maximum: 4);
+            mucius.Silence(2);
+            CardAudit.Play(board, "RO12", PlayMode.Support, 0);
+            CardAudit.Aim(board, mucius);
+            Assert.That(mucius.Ward, Is.True);
+            Assert.That(mucius.IsSilenced, Is.True);
+
+            board = CardAudit.Open(false, "Roman/Jupiter.asset");
+            UnitState heracles = CardAudit.Unit(board, "GR09", true, 0, 5, classTag: "Hero", faction: "GREEK", slot: 1);
+            heracles.Silence(2);
+            CardAudit.Play(board, "RO15", PlayMode.Support, 0);
+            CardAudit.Aim(board, heracles);
+            Assert.That(heracles.Ward, Is.True);
+            Assert.That(heracles.Power, Is.EqualTo(6));
+            Assert.That(heracles.IsSilenced, Is.True);
+
+            board = CardAudit.Open(false, "Roman/Aeneas.asset");
+            UnitState first = Roman(board, "RO01", 0, 3);
+            UnitState second = Roman(board, "RO02", 0, 2, slot: 2);
+            UnitState vesta = Roman(board, "RO20", 0, 4, classTag: "God", slot: 3);
+            vesta.Silence(2);
+            CardAudit.Play(board, "RO09", PlayMode.Support, 0);
+            CardAudit.Aim(board, first);
+            CardAudit.Aim(board, second);
+            Assert.That(first.Ward, Is.True);
+            Assert.That(second.Ward, Is.True);
+
+            board = CardAudit.Open(false, "Roman/Augur.asset");
+            UnitState numa = Roman(board, "RO08", 0, 3);
+            numa.Silence(2);
+            enemy = CardAudit.Unit(board, "FOE", false, 0, 4, faction: "GREEK");
+            UnitState augur = CardAudit.Play(board, "RO06", PlayMode.Offense, 0);
+            Assert.That(augur.Power, Is.EqualTo(2));
+            CardAudit.Hit(board, enemy, 2);
+
+            board = CardAudit.Open(false, "Roman/Velites.asset");
+            UnitState silencedLegionary = Roman(board, "RO01", 0, 3);
+            silencedLegionary.Silence(2);
+            enemy = CardAudit.Unit(board, "FOE", false, 0, 4, faction: "GREEK");
+            UnitState velitesStriker = CardAudit.Play(board, "RO02", PlayMode.Offense, 0);
+            Assert.That(velitesStriker.Power, Is.EqualTo(2));
+            CardAudit.Hit(board, enemy, 1);
         }
     }
 }

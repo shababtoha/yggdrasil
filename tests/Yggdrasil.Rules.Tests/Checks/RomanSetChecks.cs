@@ -598,6 +598,7 @@ namespace Godwoven.Editor
                 bool advanced;
                 if (board.Phase == BattlePhase.SelfMoveChoice) advanced = board.ChooseSelfMove(false, out _);
                 else if (board.Phase == BattlePhase.ForecastChoice) advanced = board.ChooseForecast(0, false);
+                else if (board.Phase == BattlePhase.LaneChoice) advanced = board.ChooseLane(0);
                 else advanced = board.FinishAbility();
                 Check(advanced, "Can complete or skip " + board.Phase);
             }

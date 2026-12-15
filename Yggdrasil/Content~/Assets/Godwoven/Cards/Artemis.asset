@@ -34,13 +34,13 @@ MonoBehaviour:
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
-  passiveKind: 0
+  passiveKind: 11
   armor: 0
-  passiveText: None.
-  abilityText: Choose a tactical arrival.
+  passiveText: 'Strategy: Whenever Artemis switches lanes, she triggers the ability she was played with for that lane.'
+  abilityText: Hunt a local enemy, or spawn two Artemis Hunters beside her.
   offense:
     displayName: Hunt the Wounded
-    rulesText: Deal 3 Physical to up to one local enemy; deal 5 instead if it is below its maximum Power immediately before the hit.
+    rulesText: Deal 3 Physical to up to one local enemy; destroy instead if it is below its maximum Power immediately before the hit.
     effect: 34
     targetScope: 0
     targetClass: 0
@@ -60,7 +60,7 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Sanctuary of the Wild
-    rulesText: Move up to one other allied mortal from either friendly lane to its other lane. Give it Ward only if it moved. Give Artemis Ward independently, even if the move is skipped or fails.
+    rulesText: Spawn 2 Artemis Hunters with 2 Power each, one on each side of Artemis. Whenever Artemis deals damage, each living hunter deals that same amount.
     effect: 35
     targetScope: 4
     targetClass: 2

@@ -81,8 +81,20 @@ namespace Yggdrasil.Rules
                 case CardEffectKind.Sanctuary: return new SanctuaryAbility(displayName);
                 case CardEffectKind.PiercingForecast: return new ForecastDamageAbility(displayName);
                 case CardEffectKind.HealingPaean: return new HealingPaeanAbility(displayName);
-                case CardEffectKind.BanishThenDamage: return new BanishDamageAbility(displayName);
-                case CardEffectKind.LocalRevival: return new ResurrectionCardAbility(displayName,3,false,true,true);
+                case CardEffectKind.BanishThenDamage: return new CloseTheGatesAbility(displayName);
+                case CardEffectKind.NoAbility: return new NoAbility(displayName);
+                case CardEffectKind.HealToFull: return new HealToFullAbility(displayName);
+                case CardEffectKind.DispelPositive: return new DispelPositiveAbility(displayName);
+                case CardEffectKind.DispelNegative: return new DispelNegativeAbility(displayName);
+                case CardEffectKind.MoveEnemies: return new MoveUnitsAbility(displayName, false);
+                case CardEffectKind.MoveAllies: return new MoveUnitsAbility(displayName, true);
+                case CardEffectKind.HighestPowerStrike: return new HighestPowerStrikeAbility(displayName);
+                case CardEffectKind.LaneLightning: return new LaneLightningAbility(displayName);
+                case CardEffectKind.BurnRow: return new BurnRowAbility(displayName);
+                case CardEffectKind.Duel: return new DuelAbility(displayName);
+                case CardEffectKind.StripShieldDamage: return new StripShieldDamageAbility(displayName, amount <= 0 ? 4 : amount);
+                case CardEffectKind.ArmIntercept: return new ArmInterceptAbility(displayName);
+                case CardEffectKind.LocalRevival: return new ResurrectionCardAbility(displayName, Math.Max(1, amount), false, true, true);
                 case CardEffectKind.StripWardThenDamage: return new StripWardDamageAbility(displayName,damageType);
                 case CardEffectKind.FloodDamage: return new FloodDamageAbility(displayName);
                 case CardEffectKind.PiercingDamage: return new PiercingDamageAbility(displayName,amount);
@@ -117,7 +129,7 @@ namespace Yggdrasil.Rules
                     if (targetScope != CardTargetScope.SourceLaneAllies || (targetClass != CardTargetClass.Human && targetClass != CardTargetClass.Mortal) || !targetsOtherAllies || minTargets != 0 || maxTargets != 1 || duration != CardEffectDuration.EndOfNextRound) throw new InvalidOperationException(displayName + ": unsupported standard guard.");
                     return new ProtectionCardAbility(displayName, targetScope, true, 0, 0, 1, true, true, targetClass, true);
                 case CardEffectKind.GrantWaterResistance:
-                    if (targetScope != CardTargetScope.SourceLaneAllies || minTargets != 0 || maxTargets != 2 || duration != CardEffectDuration.EndOfNextRound) throw new InvalidOperationException(displayName + ": unsupported Water protection policy.");
+                    if (targetScope != CardTargetScope.AnyAlly || minTargets != 0 || maxTargets != 2 || duration != CardEffectDuration.EndOfNextRound) throw new InvalidOperationException(displayName + ": unsupported Water protection policy.");
                     return new WaterProtectionAbility(displayName, amount);
                 case CardEffectKind.MoveMortalThenBoost:
                     if (targetScope != CardTargetScope.SourceLaneAllies || targetClass != CardTargetClass.Mortal || !targetsOtherAllies || minTargets != 0 || maxTargets != 1) throw new InvalidOperationException(displayName + ": unsupported mortal movement policy.");
@@ -178,6 +190,8 @@ namespace Yggdrasil.Rules
         public int waterResistance;
         public bool waterImmune;
         public int arcaneResistance;
+        public bool shield;
+        public bool fireImmune;
         public CardPassiveKind passiveKind;
         public int armor;
         public string passiveText = "Lightning Immunity";
@@ -214,7 +228,7 @@ namespace Yggdrasil.Rules
         {
             if (offense == null || support == null) throw new InvalidOperationException(displayName + " needs both play modes.");
             return new CardRules(cardId, displayName, faction, classTag, energyCost, basePower,
-                offense.CreateAbility(), support.CreateAbility(), lightningImmune, lightningResistance, Math.Max(1, cardLevel), waterResistance, passiveKind, armor, waterImmune, arcaneResistance);
+                offense.CreateAbility(), support.CreateAbility(), lightningImmune, lightningResistance, Math.Max(1, cardLevel), waterResistance, passiveKind, armor, waterImmune, arcaneResistance, shield, fireImmune);
         }
 
         // Compatibility with the original Zeus controller. Structured mode data owns values.

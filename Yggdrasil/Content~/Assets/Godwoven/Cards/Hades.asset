@@ -34,13 +34,13 @@ MonoBehaviour:
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
-  passiveKind: 0
+  passiveKind: 10
   armor: 0
-  passiveText: None.
-  abilityText: Choose a tactical arrival.
+  passiveText: If a mortal dies on the battlefield while Hades is present, Hades banishes it.
+  abilityText: Destroy and banish an enemy, or revive a fallen mortal at 1 Power.
   offense:
     displayName: Close the Gates
-    rulesText: Banish up to two different enemy mortals from the enemy fallen pile, then deal 2 Arcane to up to one local enemy. These clauses are independent.
+    rulesText: Destroy and banish an enemy unit. If it is a God, reduce its Power to 1 instead.
     effect: 30
     targetScope: 0
     targetClass: 0
@@ -60,7 +60,7 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: A Bargained Return
-    rulesText: Revive up to one eligible friendly fallen mortal at up to 3 printed Power in an empty space in Hades's lane. No arrival repeats, no Ward is granted, and a physical copy can be revived only once.
+    rulesText: Revive up to one eligible friendly fallen mortal at up to 1 printed Power in an empty space in Hades's lane. No arrival repeats, no Ward is granted, and a physical copy can be revived only once.
     effect: 31
     targetScope: 2
     targetClass: 0
@@ -69,7 +69,7 @@ MonoBehaviour:
     targetsOtherAllies: 0
     requiresDistinctTargets: 0
     damageType: 0
-    amount: 3
+    amount: 1
     secondaryAmount: 0
     bonusThreshold: 0
     bonusAmount: 0

@@ -16,6 +16,12 @@ namespace Yggdrasil.Rules
         public int PrintedPower;
         public int UnitId;
         public bool Ward;
+        public bool Shield;
+        public bool FireImmune;
+        public bool HalvePhysical;
+        public bool HalveAllDamage;
+        public bool InterceptArmed;
+        public int HunterMasterId;
         public bool God;
         public bool Playable;
         public bool Targeted;
@@ -38,6 +44,14 @@ namespace Yggdrasil.Rules
         public bool Ghost;
         public int GhostIndex;
         public readonly List<BattleCardView> Cards = new List<BattleCardView>();
+    }
+
+    public sealed class BattleLaneEffect
+    {
+        public int EngineLane;
+        public string Kind;
+        public int Remaining;
+        public int ExpiresAfterRound;
     }
 
     public sealed class BattleLogLine
@@ -92,6 +106,7 @@ namespace Yggdrasil.Rules
         public string Prompt;
         public BattleCardView Dragged;
         public readonly List<BattleLaneView> Lanes = new List<BattleLaneView>();
+        public readonly List<BattleLaneEffect> LaneEffects = new List<BattleLaneEffect>();
         public readonly List<BattleCardView> Hand = new List<BattleCardView>();
         public readonly List<BattleLogLine> Log = new List<BattleLogLine>();
 
@@ -240,6 +255,10 @@ namespace Yggdrasil.Rules
                     view.Cards.Add(CardFromUnit(state, units[u], nameOf, detailOf));
                 snap.Lanes.Add(view);
             }
+            foreach (BurnMark burn in state.Burns)
+                snap.LaneEffects.Add(new BattleLaneEffect { EngineLane = burn.Lane, Kind = "burn", Remaining = burn.TicksLeft });
+            foreach (LaneAura aura in state.LaneAuras)
+                snap.LaneEffects.Add(new BattleLaneEffect { EngineLane = aura.Lane, Kind = "lightningImmunity", ExpiresAfterRound = aura.ExpiresAfterRound });
             bool choosing = state.Phase == BattlePhase.Ready || state.Phase == BattlePhase.PlaceZeus;
             for (int i = 0; i < state.Hand.Count; i++)
             {
@@ -382,6 +401,7 @@ namespace Yggdrasil.Rules
                 case BattlePhase.ForecastChoice:
                 case BattlePhase.DeathChoiceTargets:
                 case BattlePhase.MortalHandChoice:
+                case BattlePhase.LaneChoice:
                 case BattlePhase.Complete:
                     return true;
                 default:
@@ -428,6 +448,12 @@ namespace Yggdrasil.Rules
                 PrintedPower = unit.PrintedPower,
                 UnitId = unit.Id,
                 Ward = unit.Ward,
+                Shield = unit.Shield,
+                FireImmune = unit.FireImmune,
+                HalvePhysical = unit.HalvePhysicalDamage,
+                HalveAllDamage = unit.HalveAllDamage,
+                InterceptArmed = unit.InterceptArmed,
+                HunterMasterId = unit.HunterMasterId,
                 God = unit.ClassTag == "God" || unit.IsZeus,
                 Targeted = state.CanTarget(unit),
                 Tone = ToneFor(unit.Power, unit.PrintedPower > 0 ? unit.PrintedPower : unit.MaximumPower),

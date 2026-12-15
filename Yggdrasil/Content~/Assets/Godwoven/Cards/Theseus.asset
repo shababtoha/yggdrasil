@@ -59,7 +59,7 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Lead Them Out
-    rulesText: Move up to one other allied mortal from here to your other lane. If it moved, heal it for 1.
+    rulesText: Move up to one other allied mortal from here to your other lane. If it moved, heal it for 5.
     effect: 23
     targetScope: 1
     targetClass: 2
@@ -68,7 +68,7 @@ MonoBehaviour:
     targetsOtherAllies: 1
     requiresDistinctTargets: 0
     damageType: 0
-    amount: 1
+    amount: 5
     secondaryAmount: 0
     bonusThreshold: 0
     bonusAmount: 0

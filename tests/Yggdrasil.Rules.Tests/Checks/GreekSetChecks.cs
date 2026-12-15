@@ -35,10 +35,10 @@ namespace Godwoven.Editor
         }
         private static void Odysseus(CardRules r,bool p,int lane)
         {
-            var b=Fresh(r,p); var enemy=Unit(b,200,!p,lane,4); Deploy(b,r,PlayMode.Offense,lane);
-            enemy.Power=5; Check(!b.CanTarget(enemy),"Current power cap"); enemy.Power=4; enemy.Protection.Add(1,true,2);
-            Check(b.ResolveStrike(enemy.Id,out int hit,out _) && hit==0 && enemy.Lane==lane,"Anchor prevents move and hit");
-            b=Fresh(r,p); enemy=Unit(b,200,!p,lane,4); Deploy(b,r,PlayMode.Offense,lane); Check(b.ResolveStrike(enemy.Id,out hit,out _) && hit==1 && enemy.Lane==1-lane && enemy.Power==3,"Displace then damage in new lane");
+            var b=Fresh(r,p); var enemy=Unit(b,200,!p,lane,6,"God"); enemy.Protection.Add(0,true,2);
+            Deploy(b,r,PlayMode.Offense,lane);
+            Check(b.ResolveStrike(enemy.Id,out int hit,out _) && hit==2 && enemy.Lane==lane && enemy.Power==4,"Anchor blocks the move and the hit still lands");
+            b=Fresh(r,p); enemy=Unit(b,200,!p,1-lane,6); Deploy(b,r,PlayMode.Offense,lane); Check(b.ResolveStrike(enemy.Id,out hit,out _) && hit==2 && enemy.Lane==lane && enemy.Power==4,"Any enemy moves to the other lane, then takes 2");
             b=Fresh(r,p); var a=Unit(b,200,p,lane); var c=Unit(b,201,p,1-lane,4,"Hero"); var source=Deploy(b,r,PlayMode.Support,lane);
             Check(b.ApplySupport(a.Id) && a.Lane==lane,"First selection has no partial swap"); Check(b.FinishAbility(),"Single selection can skip whole swap");
             b=Fresh(r,p); a=Unit(b,200,p,lane); c=Unit(b,201,p,1-lane,4,"Hero"); source=Deploy(b,r,PlayMode.Support,lane);

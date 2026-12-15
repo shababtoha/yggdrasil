@@ -10,16 +10,21 @@ namespace Godwoven.Editor
         }
         private static void Hades(CardRules r,bool p,int lane)
         {
-            var b=Fresh(r,p);var a=FallenUnit(b,200,!p);var c=FallenUnit(b,201,!p,"Hero");var god=FallenUnit(b,202,!p,"God");var own=FallenUnit(b,203,p);var enemy=Unit(b,210,!p,lane);
-            Deploy(b,r,PlayMode.Offense,lane);Check(b.Phase==BattlePhase.BanishTarget&&!b.CanBanish(own)&&!b.CanBanish(god),"Only enemy fallen mortals");
-            Check(b.Banish(a.Id)&&!b.Banish(a.Id)&&b.Banish(c.Id)&&b.Banished.Count==2&&b.Phase==BattlePhase.PrimaryTarget,"Two distinct banishments then damage");
-            Check(b.ResolveStrike(enemy.Id,out int hit,out _)&&hit==2,"Independent Arcane hit");
-            b=Fresh(r,p);enemy=Unit(b,210,!p,lane);Deploy(b,r,PlayMode.Offense,lane);Check(b.Phase==BattlePhase.PrimaryTarget&&b.ResolveStrike(enemy.Id,out hit,out _)&&hit==2,"No fallen still permits damage");
-            b=Fresh(r,p);a=FallenUnit(b,200,!p);Deploy(b,r,PlayMode.Offense,lane);Check(b.Banish(a.Id)&&b.Banished.Contains(a),"No living enemy still permits banishment");
-            b=Fresh(r,p);a=FallenUnit(b,200,p);god=FallenUnit(b,201,p,"God");c=FallenUnit(b,202,p,"Summon");var used=FallenUnit(b,203,p);used.HasBeenResurrected=true;
-            Deploy(b,r,PlayMode.Support,lane);Check(b.IsEligibleFallen(a)&&!b.IsEligibleFallen(god)&&!b.IsEligibleFallen(c)&&!b.IsEligibleFallen(used),"Revival exact eligibility");
+            var b=Fresh(r,p);var mortal=Unit(b,210,!p,lane,2);var ally=Unit(b,211,p,lane,2,"Hero",1);var god=Unit(b,212,!p,lane,4,"God",2);
+            var hades=Deploy(b,r,PlayMode.Support,lane);
+            Check(b.ApplyDamage(mortal.Id,9,DamageType.Arcane,out _,out _,sourceId:hades.Id)&&b.Banished.Contains(mortal)&&!b.Fallen.Contains(mortal),"An enemy mortal is banished");
+            Check(b.ApplyDamage(ally.Id,9,DamageType.Arcane,out _,out _)&&b.Banished.Contains(ally),"An allied mortal is banished too");
+            Check(b.ApplyDamage(god.Id,9,DamageType.Arcane,out _,out _)&&b.Fallen.Contains(god)&&!b.Banished.Contains(god),"Gods are not banished by the passive");
+            b=Fresh(r,p);hades=Deploy(b,r,PlayMode.Support,lane);b.FinishAbility();hades.Silence(2);mortal=Unit(b,210,!p,lane,2);
+            Check(b.ApplyDamage(mortal.Id,9,DamageType.Arcane,out _,out _)&&b.Fallen.Contains(mortal)&&!b.Banished.Contains(mortal),"Silence suppresses the passive");
+            b=Fresh(r,p);var foe=Unit(b,210,!p,lane,4);Deploy(b,r,PlayMode.Offense,lane);
+            Check(b.ResolveStrike(foe.Id,out _,out _)&&b.Banished.Contains(foe)&&!b.Fallen.Contains(foe),"Close the Gates destroys and banishes");
+            b=Fresh(r,p);var deity=Unit(b,211,!p,lane,6,"God");Deploy(b,r,PlayMode.Offense,lane);
+            Check(b.ResolveStrike(deity.Id,out _,out _)&&deity.Power==1&&deity.MaximumPower==6&&b.Units.Contains(deity),"A God is reduced to 1 Power and stays");
+            b=Fresh(r,p);var a=FallenUnit(b,200,p);god=FallenUnit(b,201,p,"God");var summon=FallenUnit(b,202,p,"Summon");var used=FallenUnit(b,203,p);used.HasBeenResurrected=true;
+            Deploy(b,r,PlayMode.Support,lane);Check(b.IsEligibleFallen(a)&&!b.IsEligibleFallen(god)&&!b.IsEligibleFallen(summon)&&!b.IsEligibleFallen(used),"Revival exact eligibility");
             Check(!b.CanResurrect(a.Id,1-lane,0)&&b.CanResurrect(a.Id,lane,0),"Only source lane");
-            Check(b.Resurrect(a.Id,lane,0)&&a.Power==3&&a.MaximumPower==5&&!a.Ward&&!a.IsSilenced&&a.Armor==1&&a.MusteredPowerGained==2&&a.HasBeenResurrected,"Printed cap, status cleanup and spent flag preservation without Ward");
+            Check(b.Resurrect(a.Id,lane,0)&&a.Power==1&&a.MaximumPower==5&&!a.Ward&&!a.IsSilenced&&a.Armor==1&&a.MusteredPowerGained==2&&a.HasBeenResurrected,"Up to 1 printed Power, status cleanup and spent flag preservation without Ward");
             b=Fresh(r,p);a=FallenUnit(b,200,p);for(int slot=0;slot<9;slot++)Unit(b,300+slot,p,lane,1,"Human",slot);
             Check(b.SelectCard(r.Id)&&b.SelectMode(PlayMode.Support)&&b.DeployInserted(lane,0,out _)&&b.Fallen.Contains(a),"Full after source enters: body legal, optional revival skipped");
         }

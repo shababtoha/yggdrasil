@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Yggdrasil.Rules
 {
     // Preserve the original values 0-4: the current controller indexes its phase labels with them.
-    public enum BattlePhase { Ready, PlaceZeus, PrimaryTarget, SecondaryTarget, Complete, SupportTarget, ResurrectionTarget, SelfMoveChoice, FloodMarkTargets, BanishTarget, ForecastChoice, DeathChoiceTargets, MortalHandChoice }
+    public enum BattlePhase { Ready, PlaceZeus, PrimaryTarget, SecondaryTarget, Complete, SupportTarget, ResurrectionTarget, SelfMoveChoice, FloodMarkTargets, BanishTarget, ForecastChoice, DeathChoiceTargets, MortalHandChoice, LaneChoice }
     public enum DamageType { Physical, Lightning, Water, Fire, Arcane }
     public enum PlayMode { Offense, Support }
 
@@ -73,6 +73,16 @@ namespace Yggdrasil.Rules
         public int WaterResistance;
         public int ArcaneResistance;
         public bool WaterImmune;
+        public bool FireImmune;
+        public bool Shield;
+        public bool PrintedShield;
+        public bool HalvePhysicalDamage;
+        public bool HalveAllDamage;
+        public bool InterceptArmed;
+        public PlayMode DeployedMode;
+        public int HunterMasterId;
+        public bool PendingHunterSpawn;
+        public BoardState Board;
         public int EffectiveWaterResistance => IsSilenced ? 0 : Math.Max(WaterResistance, Protection.WaterResistance);
         public bool Ward;
         public readonly TimedProtection Protection = new TimedProtection();
@@ -102,11 +112,20 @@ namespace Yggdrasil.Rules
             if (type == DamageType.Physical) remaining = PhysicalImmune && !IsSilenced ? 0 : Math.Max(0, remaining - (ignoreArmor ? 0 : Armor));
             if (type == DamageType.Lightning)
             {
-                if (LightningImmune && !IsSilenced) remaining = 0;
+                bool laneImmune = Board != null && Board.LaneGrantsLightningImmunity(Lane);
+                if ((LightningImmune && !IsSilenced) || laneImmune) remaining = 0;
                 else remaining = Math.Max(0, remaining - (IsSilenced ? 0 : Math.Max(0, LightningResistance)));
             }
             if (type == DamageType.Water) remaining = WaterImmune && !IsSilenced ? 0 : Math.Max(0, remaining - EffectiveWaterResistance);
+            if (type == DamageType.Fire && FireImmune && !IsSilenced) remaining = 0;
             if(type==DamageType.Arcane)remaining=Math.Max(0,remaining-(IsSilenced?0:ArcaneResistance));
+            if (remaining > 0 && !IsSilenced && (HalveAllDamage || (HalvePhysicalDamage && type == DamageType.Physical)))
+                remaining /= 2;
+            if (remaining > 0 && Shield && !IsSilenced)
+            {
+                Shield = false;
+                return 0;
+            }
             if (remaining > 0 && Ward)
             {
                 Ward = false;
@@ -241,6 +260,7 @@ namespace Yggdrasil.Rules
             PlayerDeck.Clear(); OpponentDeck.Clear(); forecast = null; afterForecast = null;
             ClearMatchFlow();
             Banished.Clear(); banishesChosen = 0;
+            ClearGreekState();
             nextUnitId = 100; PracticeEnded = false; Floods.Clear();FloodTicks.Clear();
             Round = 1;
             Energy = UsesRoundEnergy ? 5 : 10;
@@ -369,6 +389,12 @@ namespace Yggdrasil.Rules
                 ClassTag = card.ClassTag, IsPlayer = ActingPlayer, Lane = lane, Slot = slot, Power = card.PrintedPower,
                 MaximumPower = card.PrintedPower, PrintedPower = card.PrintedPower, LightningImmune = card.LightningImmune,
                 LightningResistance = card.LightningResistance, WaterResistance = card.Rules.WaterResistance, ArcaneResistance=card.Rules.ArcaneResistance, WaterImmune = card.Rules.WaterImmune, PassiveKind = card.Rules.PassiveKind, Armor = card.Rules.Armor, PrintedArmor = card.Rules.Armor, Level = card.Level, IsZeus = card.CardId == "GR15" };
+            played.Shield = played.PrintedShield = card.Rules.Shield;
+            played.FireImmune = card.Rules.FireImmune;
+            played.HalvePhysicalDamage = card.Rules.PassiveKind == CardPassiveKind.NemeanHide;
+            played.HalveAllDamage = card.Rules.PassiveKind == CardPassiveKind.Aegis;
+            played.DeployedMode = SelectedMode.Value;
+            played.Board = this;
             Units.Add(played); ActingEnergy -= card.Cost; ActingHand.Remove(card);
             ResolveHeroEntry(played);
             LastPlayedIsPlayer = ActingPlayer;
@@ -422,6 +448,7 @@ namespace Yggdrasil.Rules
             foreach(var unit in linked)unit.Slot=-1;
             foreach(var unit in linked)unit.Slot=FreeSlot(unit.IsPlayer,unit.Lane);
             placedSlot = destination;
+            SettlePendingHunters();
             return true;
         }
 
@@ -462,10 +489,12 @@ namespace Yggdrasil.Rules
             int strikeSourceId = ActiveStrikeSourceId;
 
             // Validation above is complete before the first state mutation.
+            BindUnits();
             damage = activeAbility.Resolve(this, target, supportedIds.Count);
             supportedIds.Add(target.Id);
             defeated = target.Power == 0;
             if (defeated) RemoveDefeated(target, DefeatCause.Damage, strikeSourceId, ActingPlayer, type);
+            MaybeIntercept(target, strikeSourceId, damage);
             if (primary)
             {
                 PrimaryTargetLane = target.Lane; PrimaryTargetId = target.Id;
@@ -583,6 +612,7 @@ namespace Yggdrasil.Rules
                         u.ClassTag == "Human" && string.Equals(u.Faction, "GREEK", StringComparison.OrdinalIgnoreCase)).Count >= 2)
                 { source.Power++; source.MaximumPower++; source.MusteredPowerGained++; }
             foreach (UnitState unit in Units) unit.EndRound(Round);
+            ExpireLaneAuras();
             AwardCheckpointGlory(Round);
             if (Round == PracticeRoundLimit)
             {
@@ -597,6 +627,7 @@ namespace Yggdrasil.Rules
             playerActedThisRound = opponentActedThisRound = false;
             Message = "Round " + Round + ". Timed protection updated; Energy refreshed.";
             ResolveFloodRoundStart();
+            ResolveBurnRoundStart();
             PauseForDeathEffects(RefreshAvailablePlays);
             EnsureOpeningSeat();
         }
@@ -612,6 +643,7 @@ namespace Yggdrasil.Rules
                     (slot < 0 || Math.Abs(i - (LaneCapacity - 1) * .5f) < Math.Abs(slot - (LaneCapacity - 1) * .5f))) slot = i;
             if (slot < 0) return false;
             unit.Lane = destinationLane; unit.Slot = slot;
+            OnLaneChanged(unit);
             return true;
         }
 
@@ -620,6 +652,8 @@ namespace Yggdrasil.Rules
             UnitState a = Units.Find(u => u.Id == firstId), b = Units.Find(u => u.Id == secondId);
             if (a == null || b == null || a == b || a.Power <= 0 || b.Power <= 0 || a.IsPlayer != b.IsPlayer || a.Lane == b.Lane) return false;
             int lane = a.Lane, slot = a.Slot; a.Lane = b.Lane; a.Slot = b.Slot; b.Lane = lane; b.Slot = slot;
+            OnLaneChanged(a);
+            OnLaneChanged(b);
             return true;
         }
 
@@ -661,8 +695,10 @@ namespace Yggdrasil.Rules
             applied = 0; defeated = false;
             UnitState unit = Units.Find(candidate => candidate.Id == unitId);
             if (deathResolutionPaused || !CanReceiveDamage(unit, amount, type)) return false;
+            unit.Board = this;
             applied = unit.ApplyDamage(amount, type); defeated = unit.Power == 0;
             if (defeated) RemoveDefeated(unit, DefeatCause.Damage, sourceId, controller, type);
+            MaybeIntercept(unit, sourceId, applied);
             PauseForDeathEffects();
             return true;
         }

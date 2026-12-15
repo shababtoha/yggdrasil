@@ -1,17 +1,23 @@
-#nullable disable // Ported from the Unity client. Field layout matches the authored assets.
+#nullable disable
 namespace Yggdrasil.Rules
 {
     public sealed class WoundedDamageAbility : DamageCardAbility
     {
-        public WoundedDamageAbility(string name):base(name,CardTargetScope.SourceLaneEnemies,DamageType.Physical,3,minTargets:0) {}
-        public override int Resolve(BoardState board,UnitState target,int index) => target.ApplyDamage(target.Power<target.MaximumPower?5:3,DamageType.Physical);
+        public WoundedDamageAbility(string name) : base(name, CardTargetScope.SourceLaneEnemies, DamageType.Physical, 3, minTargets: 0) { }
+        public override int Resolve(BoardState board, UnitState target, int index) => board.ApplyArtemisHit(board.AbilitySource, target);
     }
+
     public sealed class SanctuaryAbility : TargetedCardAbility, IDeploymentAbility
     {
         public override BattlePhase Phase => BattlePhase.SupportTarget;
-        public SanctuaryAbility(string name):base(name,CardTargetScope.AnyAlly,0,1,true,true,CardTargetClass.Mortal) {}
-        public void OnDeployed(BoardState board,UnitState source) { source.Ward=true; }
-        public override int Resolve(BoardState board,UnitState target,int index)
-        { if(board.TryMoveUnit(target.Id,1-target.Lane,false))target.Ward=true;return 0; }
+        public SanctuaryAbility(string name) : base(name, CardTargetScope.SourceLaneAllies, 0, 1, true, false) { }
+        public override bool CanTarget(UnitState source, UnitState target) => false;
+        public void OnDeployed(BoardState board, UnitState source)
+        {
+            if (board.Units.Exists(unit => unit != source && unit.IsPlayer == source.IsPlayer && unit.Lane == source.Lane && unit.Slot < 0))
+                source.PendingHunterSpawn = true;
+            else board.SpawnHunters(source);
+        }
+        public override int Resolve(BoardState board, UnitState target, int index) => 0;
     }
 }

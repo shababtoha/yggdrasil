@@ -5,10 +5,10 @@ using System.Collections.Generic;
 namespace Yggdrasil.Rules
 {
     // Stable serialized values. Rules and abilities have no dependency on Unity or UI.
-    public enum CardEffectKind { Damage, ChainDamage, GrantWard, GrantArmor, ResurrectThenWard, GrantArmorAndAnchor, MoveThenBoost, DamageThenSelfMove, BoostMortal, CleanseThenHealMortal, BoostHuman, HealHuman, SilenceMortal, MoveMortalThenBoost, GrantWaterResistance, BoostGreekHumans, GrantWardAndAnchor, CleanseHealThenArmor, FormationStrike, LendArmor, SilenceThenDamage, MoveThenWard, PullHumanThenBoost, MoveMortalThenHeal, DisplaceThenDamage, SwapThenWard, PiercingDamage, WardThenSelfMove, FloodDamage, StripWardThenDamage, BanishThenDamage, LocalRevival, PiercingForecast, HealingPaean, WoundedDamage, Sanctuary, SacrificeThenBoost, RescueWoundedMortal, ChallengeBoost, WoundedOnlyDamage, DamageThenHealHuman, BoostHero, CleanseWardHero, PullMortalThenBoost, ClearFloodThenHeal, NorseKit, SynergyStrike, RomanKit }
+    public enum CardEffectKind { Damage, ChainDamage, GrantWard, GrantArmor, ResurrectThenWard, GrantArmorAndAnchor, MoveThenBoost, DamageThenSelfMove, BoostMortal, CleanseThenHealMortal, BoostHuman, HealHuman, SilenceMortal, MoveMortalThenBoost, GrantWaterResistance, BoostGreekHumans, GrantWardAndAnchor, CleanseHealThenArmor, FormationStrike, LendArmor, SilenceThenDamage, MoveThenWard, PullHumanThenBoost, MoveMortalThenHeal, DisplaceThenDamage, SwapThenWard, PiercingDamage, WardThenSelfMove, FloodDamage, StripWardThenDamage, BanishThenDamage, LocalRevival, PiercingForecast, HealingPaean, WoundedDamage, Sanctuary, SacrificeThenBoost, RescueWoundedMortal, ChallengeBoost, WoundedOnlyDamage, DamageThenHealHuman, BoostHero, CleanseWardHero, PullMortalThenBoost, ClearFloodThenHeal, NorseKit, SynergyStrike, RomanKit, NoAbility = 48, HealToFull, DispelPositive, DispelNegative, MoveEnemies, MoveAllies, HighestPowerStrike, LaneLightning, BurnRow, Duel, StripShieldDamage, ArmIntercept }
     public enum CardTargetScope { SourceLaneEnemies, SourceLaneAllies, OwnerFallenHumanOrHero, AnyEnemy, AnyAlly }
     public enum ResurrectionDestination { None, AnyFriendlyLane }
-    public enum CardPassiveKind { None, MusteredHost, Skald, Berserker, Jarl, Sigmund, Hervor, Freyja }
+    public enum CardPassiveKind { None, MusteredHost, Skald, Berserker, Jarl, Sigmund, Hervor, Freyja, NemeanHide, Aegis, Underworld, ArtemisStrategy }
     public enum CardTargetClass { Any, Human, Mortal, Hero }
     public enum CardEffectDuration { Immediate, UntilConsumed, EndOfNextRound }
 
@@ -175,7 +175,7 @@ namespace Yggdrasil.Rules
         {
             int printed = target.PrintedPower > 0 ? target.PrintedPower : target.MaximumPower;
             target.MaximumPower = printed; target.Power = Math.Min(power, printed);
-            target.Ward = ward; target.ClearArmorSuspension(); target.Armor = target.PrintedArmor; target.Protection.Clear(); target.Cleanse(); target.HasBeenResurrected = true;
+            target.Ward = ward; target.Shield = target.PrintedShield; target.ClearArmorSuspension(); target.Armor = target.PrintedArmor; target.Protection.Clear(); target.Cleanse(); target.HasBeenResurrected = true;
             return 0;
         }
     }
@@ -196,11 +196,13 @@ namespace Yggdrasil.Rules
         public int ArcaneResistance {get;}
         public CardPassiveKind PassiveKind { get; }
         public int Armor { get; }
+        public bool Shield { get; }
+        public bool FireImmune { get; }
         public ICardAbility Offense { get; }
         public ICardAbility Defense { get; }
 
         public CardRules(string id, string name, string faction, string classTag, int cost, int power,
-            ICardAbility offense, ICardAbility defense, bool immune = false, int resistance = 0, int level = 1, int waterResistance = 0, CardPassiveKind passiveKind = CardPassiveKind.None, int armor = 0, bool waterImmune = false, int arcaneResistance = 0)
+            ICardAbility offense, ICardAbility defense, bool immune = false, int resistance = 0, int level = 1, int waterResistance = 0, CardPassiveKind passiveKind = CardPassiveKind.None, int armor = 0, bool waterImmune = false, int arcaneResistance = 0, bool shield = false, bool fireImmune = false)
         {
             if (string.IsNullOrWhiteSpace(id) || cost < 0 || power < 1 || resistance < 0 || level < 1 || waterResistance < 0 || armor < 0 || arcaneResistance < 0)
                 throw new ArgumentException("Invalid card identity, stats or level.");
@@ -208,6 +210,7 @@ namespace Yggdrasil.Rules
             Offense = offense ?? throw new ArgumentNullException(nameof(offense));
             Defense = defense ?? throw new ArgumentNullException(nameof(defense));
             LightningImmune = immune; LightningResistance = resistance; WaterResistance = waterResistance; PassiveKind = passiveKind; Armor = armor; WaterImmune = waterImmune;ArcaneResistance=arcaneResistance;
+            Shield = shield; FireImmune = fireImmune;
         }
 
         public ICardAbility Ability(PlayMode mode)

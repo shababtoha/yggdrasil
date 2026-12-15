@@ -57,9 +57,9 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Read the Currents
-    rulesText: Give Water Resistance 1 to up to two different allies in this lane through the end of next round. Water Resistance uses the highest value, never adds.
+    rulesText: Give Water Resistance 1 to up to two allies. Water Resistance uses the highest value, never adds, and lasts through the end of next round.
     effect: 14
-    targetScope: 1
+    targetScope: 4
     targetClass: 0
     minTargets: 0
     maxTargets: 2

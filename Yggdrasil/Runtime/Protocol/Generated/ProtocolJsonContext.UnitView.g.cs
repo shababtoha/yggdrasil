@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] UnitViewPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[14];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[20];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
             {
@@ -312,6 +312,120 @@ namespace Yggdrasil.Protocol
             
             properties[13] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info13);
 
+            var info14 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.UnitView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.UnitView)obj).Shield,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.UnitView)obj).Shield = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Shield",
+                JsonPropertyName = null
+            };
+            
+            properties[14] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool>(options, info14);
+
+            var info15 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.UnitView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.UnitView)obj).FireImmune,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.UnitView)obj).FireImmune = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "FireImmune",
+                JsonPropertyName = null
+            };
+            
+            properties[15] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool>(options, info15);
+
+            var info16 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.UnitView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.UnitView)obj).HalvePhysical,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.UnitView)obj).HalvePhysical = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "HalvePhysical",
+                JsonPropertyName = null
+            };
+            
+            properties[16] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool>(options, info16);
+
+            var info17 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.UnitView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.UnitView)obj).HalveAllDamage,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.UnitView)obj).HalveAllDamage = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "HalveAllDamage",
+                JsonPropertyName = null
+            };
+            
+            properties[17] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool>(options, info17);
+
+            var info18 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<bool>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.UnitView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.UnitView)obj).InterceptArmed,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.UnitView)obj).InterceptArmed = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "InterceptArmed",
+                JsonPropertyName = null
+            };
+            
+            properties[18] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<bool>(options, info18);
+
+            var info19 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int?>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.UnitView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.UnitView)obj).HunterMasterId,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.UnitView)obj).HunterMasterId = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "HunterMasterId",
+                JsonPropertyName = null
+            };
+            
+            properties[19] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int?>(options, info19);
+
             return properties;
         }
 
@@ -365,6 +479,17 @@ namespace Yggdrasil.Protocol
             }
             writer.WriteBoolean(PropName_ward, ((global::Yggdrasil.Protocol.UnitView)value).Ward);
             writer.WriteNumber(PropName_armor, ((global::Yggdrasil.Protocol.UnitView)value).Armor);
+            writer.WriteBoolean(PropName_shield, ((global::Yggdrasil.Protocol.UnitView)value).Shield);
+            writer.WriteBoolean(PropName_fireImmune, ((global::Yggdrasil.Protocol.UnitView)value).FireImmune);
+            writer.WriteBoolean(PropName_halvePhysical, ((global::Yggdrasil.Protocol.UnitView)value).HalvePhysical);
+            writer.WriteBoolean(PropName_halveAllDamage, ((global::Yggdrasil.Protocol.UnitView)value).HalveAllDamage);
+            writer.WriteBoolean(PropName_interceptArmed, ((global::Yggdrasil.Protocol.UnitView)value).InterceptArmed);
+            int? __value_HunterMasterId = ((global::Yggdrasil.Protocol.UnitView)value).HunterMasterId;
+            if (__value_HunterMasterId != null)
+            {
+                writer.WritePropertyName(PropName_hunterMasterId);
+                global::System.Text.Json.JsonSerializer.Serialize(writer, __value_HunterMasterId, NullableInt32);
+            }
 
             writer.WriteEndObject();
         }

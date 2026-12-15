@@ -112,6 +112,14 @@ namespace Yggdrasil.Protocol
             {
                 return Create_HelloPayload(options);
             }
+            if (type == typeof(global::Yggdrasil.Protocol.LaneEffectView))
+            {
+                return Create_LaneEffectView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.LaneEffectView[]))
+            {
+                return Create_LaneEffectViewArray(options);
+            }
             if (type == typeof(global::Yggdrasil.Protocol.LaneInfo))
             {
                 return Create_LaneInfo(options);
@@ -119,6 +127,10 @@ namespace Yggdrasil.Protocol
             if (type == typeof(global::Yggdrasil.Protocol.LaneInfo[]))
             {
                 return Create_LaneInfoArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.LanePayload))
+            {
+                return Create_LanePayload(options);
             }
             if (type == typeof(global::Yggdrasil.Protocol.LeaveResult))
             {
@@ -247,6 +259,10 @@ namespace Yggdrasil.Protocol
             if (type == typeof(int))
             {
                 return Create_Int32(options);
+            }
+            if (type == typeof(int?))
+            {
+                return Create_NullableInt32(options);
             }
             if (type == typeof(int[]))
             {

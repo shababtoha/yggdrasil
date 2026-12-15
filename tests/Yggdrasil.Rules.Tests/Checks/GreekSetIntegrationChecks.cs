@@ -24,6 +24,7 @@ namespace Godwoven.Editor
                 {
                     if(b.Phase==BattlePhase.FloodMarkTargets)Check(b.ChooseFloodMark(b.Units.Find(b.CanTarget).Id),"Mandatory mark choice");
                     else if(b.Phase==BattlePhase.SelfMoveChoice)Check(b.ChooseSelfMove(false,out _),"Optional self move can stay");
+                    else if(b.Phase==BattlePhase.LaneChoice)Check(b.ChooseLane(lane),"A lane must be chosen");
                     else Check(b.FinishAbility(),"Optional empty arrival can finish");
                 }
                 Check(player?b.OpponentResponsePending:b.ActingPlayer,"Exactly one resolution returns priority");

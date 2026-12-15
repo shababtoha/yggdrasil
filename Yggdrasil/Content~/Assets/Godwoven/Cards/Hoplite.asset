@@ -32,13 +32,14 @@ MonoBehaviour:
   basePower: 3
   lightningImmune: 0
   lightningResistance: 0
-  passiveText: None
+  armor: 1
+  passiveText: Armor 1
   abilityText: A measured spear thrust or a steadfast shield. Choose one mode on deployment.
   offense:
     displayName: Measured Thrust
-    rulesText: Deal 1 Physical damage to up to one enemy in this lane.
+    rulesText: Deal 1 Physical damage to an enemy.
     effect: 0
-    targetScope: 0
+    targetScope: 3
     targetClass: 0
     minTargets: 0
     maxTargets: 1
@@ -56,8 +57,8 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Hold the Line
-    rulesText: Give up to one allied Human in this lane Armor 1 and Anchor through the end of next round. Armor reduces Physical hits. Anchor prevents enemy movement; your own movement remains allowed.
-    effect: 5
+    rulesText: Give up to one allied Human in this lane Armor 1.
+    effect: 3
     targetScope: 1
     targetClass: 1
     minTargets: 0

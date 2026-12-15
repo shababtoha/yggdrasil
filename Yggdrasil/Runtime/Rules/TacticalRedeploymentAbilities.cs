@@ -1,20 +1,20 @@
-#nullable disable // Ported from the Unity client. Field layout matches the authored assets.
+#nullable disable
 namespace Yggdrasil.Rules
 {
     public sealed class DisplaceDamageAbility : DamageCardAbility
     {
-        public DisplaceDamageAbility(string name) : base(name,CardTargetScope.SourceLaneEnemies,DamageType.Physical,1,minTargets:0) { }
-        public override bool CanTarget(UnitState source, UnitState target) => base.CanTarget(source,target) && target.ClassTag == "Human" && target.Power <= 4;
+        public DisplaceDamageAbility(string name) : base(name, CardTargetScope.AnyEnemy, DamageType.Physical, 2, minTargets: 0) { }
         public override int Resolve(BoardState board, UnitState target, int targetIndex)
         {
-            if (target.Power > 4 || !board.TryMoveUnit(target.Id,1-target.Lane,true)) return 0;
-            return base.Resolve(board,target,targetIndex);
+            board.TryMoveUnit(target.Id, 1 - target.Lane, true);
+            return base.Resolve(board, target, targetIndex);
         }
     }
+
     public sealed class SwapWardAbility : TargetedCardAbility, IBoardTargetingAbility
     {
         public override BattlePhase Phase => BattlePhase.SupportTarget;
-        public SwapWardAbility(string name) : base(name,CardTargetScope.AnyAlly,0,3,false,false,CardTargetClass.Mortal) { }
+        public SwapWardAbility(string name) : base(name, CardTargetScope.AnyAlly, 0, 3, false, false, CardTargetClass.Mortal) { }
         public bool CanFinish(BoardState board) => board.AbilityTargets.Count != 2;
         public bool CanTarget(BoardState board, UnitState target)
         {
@@ -23,10 +23,10 @@ namespace Yggdrasil.Rules
             if (ids.Count == 1) return board.Units.Find(u => u.Id == ids[0]).Lane != target.Lane;
             return ids.Count == 2 && (target.Id == ids[0] || target.Id == ids[1]);
         }
-        public override int Resolve(BoardState board,UnitState target,int index)
+        public override int Resolve(BoardState board, UnitState target, int index)
         {
-            if(index == 1) board.TrySwapUnits(board.AbilityTargets[0],target.Id);
-            if(index == 2) target.Ward = true;
+            if (index == 1) board.TrySwapUnits(board.AbilityTargets[0], target.Id);
+            if (index == 2) target.Ward = true;
             return 0;
         }
     }

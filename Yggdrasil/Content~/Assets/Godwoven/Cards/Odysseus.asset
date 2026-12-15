@@ -39,16 +39,16 @@ MonoBehaviour:
   abilityText: Choose a tactical arrival.
   offense:
     displayName: Divide the Host
-    rulesText: Move up to one local enemy Human with 4 or less current Power to its owner's other lane. If moved, deal 1 Physical damage there.
+    rulesText: Move an enemy unit to the other lane and deal 2 Physical damage to it.
     effect: 24
-    targetScope: 0
+    targetScope: 3
     targetClass: 0
     minTargets: 0
     maxTargets: 1
     targetsOtherAllies: 0
     requiresDistinctTargets: 0
     damageType: 0
-    amount: 1
+    amount: 2
     secondaryAmount: 0
     bonusThreshold: 0
     bonusAmount: 0

@@ -24,18 +24,19 @@ namespace Godwoven.Editor
                 check(b.CanTarget(source) == (mode == PlayMode.Support), "Self targeting");
                 foreach (string tag in new[] { "God", "Summon" }) { target.ClassTag = tag; check(!b.CanTarget(target), "Reject " + tag); }
                 target.ClassTag = "Hero"; check(b.CanTarget(target), "Heroes allowed");
-                target.Protection.Add(1, true, 2); int power = target.Power;
+                target.Protection.Add(1, true, 2); target.Ward = true; int power = target.Power;
                 if (mode == PlayMode.Offense)
                 {
-                    target.Ward = true; check(b.ResolveStrike(target.Id, out int damage, out _) && damage == 0, "Silence has no damage");
-                    check(target.IsSilenced && target.Armor == 0 && !target.Anchor && target.Ward && target.Power == power, "Suppress protection, preserve Ward/Power");
-                    check(b.AdvanceRound() && !target.IsSilenced && target.Armor == 1 && target.Anchor, "This-round Silence expires; next-round grant survives");
+                    target.MaximumPower = target.PrintedPower + 2; target.Power = target.MaximumPower;
+                    check(b.ResolveStrike(target.Id, out int damage, out _) && damage == 0, "Dispel deals no damage");
+                    check(!target.IsSilenced && target.Armor == 0 && !target.Anchor && !target.Ward && !target.Shield && target.MaximumPower == target.PrintedPower && target.Power == target.PrintedPower, "Positive effects leave; printed stats stay");
                 }
                 else
                 {
-                    check(b.ApplySupport(target.Id) && target.Ward && target.Power == power, "Ward without Boost"); b.FinishAbility();
-                    check(target.ApplyDamage(1, DamageType.Physical) == 0 && target.Ward, "Armor zero preserves Ward");
-                    check(target.ApplyDamage(2, DamageType.Physical) == 0 && !target.Ward, "Ward blocks positive hit");
+                    target.Silence(2); target.SuspendPrintedArmor(3);
+                    check(b.CanTarget(b.Units.Find(u => !u.IsPlayer && u.ClassTag == "Human")), "A mortal on the other side is legal");
+                    check(b.ApplySupport(target.Id) && !target.IsSilenced && target.PrintedArmorSuspendedThroughRound == 0 && target.Ward && target.Power == power, "Negative effects leave; Ward stays");
+                    b.FinishAbility();
                 }
             }
             var empty = new BoardState(new[] { rules }, 2, 10, true); empty.Units.Clear(); empty.SelectCard(rules.Id); empty.SelectMode(PlayMode.Offense); empty.DeployInserted(0, 0, out _);

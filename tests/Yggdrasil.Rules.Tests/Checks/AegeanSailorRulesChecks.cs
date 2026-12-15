@@ -23,6 +23,8 @@ namespace Godwoven.Editor
                 source.Silence(2); check(source.ApplyDamage(1, DamageType.Water) == 1, "Silence suppresses passive"); source.Cleanse();
                 b.Reset(); b.SelectCard(rules.Id); b.SelectMode(PlayMode.Support); b.DeployInserted(lane, 0, out _);
                 source = b.Units.Find(u => u.CardId == rules.Id); target = b.Units.Find(u => u.Id == (lane == 0 ? 90 : 92)); target.ClassTag = "God";
+                var otherLane = b.Units.Find(u => u.IsPlayer && u.Lane != lane && u.Id != source.Id);
+                check(otherLane != null && b.CanTarget(otherLane), "Water resistance reaches an ally in the other lane");
                 check(b.ApplySupport(source.Id) && !b.ApplySupport(source.Id) && b.ApplySupport(target.Id), "Distinct targets including self and God");
                 check(!b.ApplySupport(target.Id) && b.FinishAbility(), "Two targets maximum");
                 target.Ward = true; check(target.ApplyDamage(1, DamageType.Water) == 0 && target.Ward, "Mitigation before Ward");

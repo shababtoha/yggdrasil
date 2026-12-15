@@ -72,6 +72,7 @@ namespace Yggdrasil.Protocol
         public const string MatchMove = "match.move";
         public const string MatchResurrect = "match.resurrect";
         public const string MatchForecast = "match.forecast";
+        public const string MatchLane = "match.lane";
         public const string MatchDiscard = "match.discard";
         public const string MatchSkip = "match.skip";
         public const string MatchPass = "match.pass";

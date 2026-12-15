@@ -14,13 +14,15 @@ namespace Godwoven.Editor
             check(asset != null && asset.artwork != null, "Asset and art"); var r = asset.CreateRules(); check(r.Cost == 4 && r.Power == 3 && r.ClassTag == "Hero", "Stats");
             foreach(int lane in new[] {0,1})
             {
-                var b = new BoardState(new[] {r},2,10,true); var enemy = b.Units.Find(u => !u.IsPlayer && u.Lane == lane); enemy.ClassTag = "God"; enemy.Ward = true; enemy.LightningImmune = true;
-                b.SelectCard(r.Id); b.SelectMode(PlayMode.Offense); b.DeployInserted(lane,0,out _); int power = enemy.Power;
-                check(b.ResolveStrike(enemy.Id,out int damage,out _) && damage == 0 && !enemy.Ward && enemy.IsSilenced && enemy.Power == power, "God silenced before Ward blocks Arcane");
-                check(b.AdvanceRound() && enemy.IsSilenced && b.AdvanceRound() && !enemy.IsSilenced, "Suppression through next round");
-                b.Reset(); enemy = b.Units.Find(u => !u.IsPlayer && u.Lane == lane); enemy.Power = 2; enemy.Armor = 4;
+                var b = new BoardState(new[] {r},2,10,true); var enemy = b.Units.Find(u => !u.IsPlayer && u.Lane == lane); enemy.Shield = true; enemy.Ward = true;
                 b.SelectCard(r.Id); b.SelectMode(PlayMode.Offense); b.DeployInserted(lane,0,out _);
-                check(b.ResolveStrike(enemy.Id,out damage,out bool defeated) && damage == 2 && defeated && b.Fallen.Contains(enemy), "Single lethal Arcane hit ignores Armor");
+                var perseus = b.Units.Find(u => u.CardId == r.Id);
+                check(perseus.Shield, "Printed Shield");
+                int power = enemy.Power;
+                check(b.ResolveStrike(enemy.Id,out int damage,out _) && damage == 0 && !enemy.Shield && !enemy.Ward && !enemy.IsSilenced && enemy.Power == power, "Shield is removed, then Ward stops the Physical hit");
+                b.Reset(); enemy = b.Units.Find(u => !u.IsPlayer && u.Lane == lane); enemy.Power = 2; enemy.Armor = 0;
+                b.SelectCard(r.Id); b.SelectMode(PlayMode.Offense); b.DeployInserted(lane,0,out _);
+                check(b.ResolveStrike(enemy.Id,out damage,out bool defeated) && damage == 2 && defeated && b.Fallen.Contains(enemy), "Four Physical damage defeats a wounded target");
                 foreach(string kind in new[] {"Human","Hero","God","Summon"})
                 {
                     b.Reset(); var ally = b.Units.Find(u => u.IsPlayer && u.Lane == lane); ally.ClassTag = kind; ally.MusteredPowerGained = 2;

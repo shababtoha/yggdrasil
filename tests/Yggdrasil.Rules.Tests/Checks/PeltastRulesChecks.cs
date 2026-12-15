@@ -15,7 +15,7 @@ namespace Godwoven.Editor
             var asset = AssetDatabase.LoadAssetAtPath<CardDefinition>("Assets/Godwoven/Cards/Peltast.asset");
             check(asset != null && asset.artwork != null, "Definition and portrait");
             CardRules rules = asset.CreateRules();
-            check(rules.Cost == 2 && rules.Power == 2 && rules.Id == "GR02", "Exact v0 stats");
+            check(rules.Cost == 2 && rules.Power == 2 && rules.Id == "GR02" && rules.Armor == 1, "Exact stats and Armor 1");
             Func<BoardState> fresh = () => new BoardState(new[] { rules }, 2, 10, true);
             Action<BoardState, PlayMode, int> play = (b, m, l) => check(b.SelectCard("GR02") && b.SelectMode(m) && b.DeployInserted(l, 0, out _), "Valid deployment");
             foreach (int lane in new[] { 0, 1 })

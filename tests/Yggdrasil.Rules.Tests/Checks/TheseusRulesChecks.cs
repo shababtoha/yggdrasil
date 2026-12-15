@@ -17,7 +17,7 @@ namespace Godwoven.Editor
                 b.SelectCard(r.Id); b.SelectMode(mode); check(b.DeployInserted(lane,0,out _),"Deploy");
                 check(!b.CanTarget(b.AbilitySource) && b.CanTarget(target),"Directed range self exclusion; mixed factions legal"); target.ClassTag = "Hero";
                 check(b.CanTarget(target) == (mode == PlayMode.Support),"Hero only in defense"); target.ClassTag = "Human";
-                check(b.ApplySupport(target.Id) && target.Lane == (mode == PlayMode.Offense ? lane : 1-lane) && target.Power == 3 && target.MaximumPower == (mode == PlayMode.Offense ? 6 : 5) && target.IsSilenced && b.FinishAbility(),"Friendly move ignores Anchor; correct boost or heal without Cleanse");
+                check(b.ApplySupport(target.Id) && target.Lane == (mode == PlayMode.Offense ? lane : 1-lane) && target.Power == (mode == PlayMode.Offense ? 3 : 5) && target.MaximumPower == (mode == PlayMode.Offense ? 6 : 5) && target.IsSilenced && b.FinishAbility(),"Friendly move ignores Anchor; offense boosts and defense heals 5 without Cleanse");
                 b.Reset(); target = b.Units.Find(u => u.IsPlayer && u.Lane == (mode == PlayMode.Offense ? 1-lane : lane));
                 // Nine units in entry lane: source takes tenth, so pull cannot fit.
                 int destination = mode == PlayMode.Offense ? lane : 1-lane;

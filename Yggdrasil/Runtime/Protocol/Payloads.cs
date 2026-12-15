@@ -209,6 +209,8 @@ namespace Yggdrasil.Protocol
         public bool CanFinish { get; set; }
         public bool CanSkip { get; set; }
         public int ForecastChoices { get; set; }
+        public LaneEffectView[]? LaneEffects { get; set; }
+        public int[]? BanishedUnitIds { get; set; }
         public bool GameOver { get; set; }
         public string? Outcome { get; set; }
         public string? WinnerSeat { get; set; }
@@ -247,6 +249,25 @@ namespace Yggdrasil.Protocol
         public string? Tier { get; set; }
         public bool Ward { get; set; }
         public int Armor { get; set; }
+        public bool Shield { get; set; }
+        public bool FireImmune { get; set; }
+        public bool HalvePhysical { get; set; }
+        public bool HalveAllDamage { get; set; }
+        public bool InterceptArmed { get; set; }
+        public int? HunterMasterId { get; set; }
+    }
+
+    public sealed class LaneEffectView
+    {
+        public int EngineLane { get; set; }
+        public string? Kind { get; set; }
+        public int Remaining { get; set; }
+        public int ExpiresAfterRound { get; set; }
+    }
+
+    public sealed class LanePayload
+    {
+        public int EngineLane { get; set; }
     }
 
     public sealed class MatchStartedPayload : MatchView

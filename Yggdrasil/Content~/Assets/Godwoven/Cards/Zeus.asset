@@ -36,12 +36,12 @@ MonoBehaviour:
   passiveKind: 0
   armor: 0
   passiveText: Lightning Immunity
-  abilityText: Choose split Lightning removal or protect two companions.
+  abilityText: Thunderbolt strikes the strongest enemy. Stormguard gives a lane Lightning Immunity.
   offense:
     displayName: Thunderbolt
-    rulesText: Deal 3 Lightning to up to one local enemy, then 1 Lightning to up to one different local enemy. A first target is required before the second.
-    effect: 1
-    targetScope: 0
+    rulesText: Deal 5 Lightning damage to the enemy with the highest Power. Ties may be chosen. Searches every lane.
+    effect: 54
+    targetScope: 3
     targetClass: 0
     minTargets: 0
     maxTargets: 2
@@ -59,8 +59,8 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Stormguard
-    rulesText: Give Ward to up to two different other local allies.
-    effect: 2
+    rulesText: Give a chosen lane Lightning Immunity for both sides through the end of next round. Units that enter that lane are immune while the aura lasts.
+    effect: 55
     targetScope: 1
     targetClass: 0
     minTargets: 0

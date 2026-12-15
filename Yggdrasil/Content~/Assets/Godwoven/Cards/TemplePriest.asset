@@ -33,12 +33,12 @@ MonoBehaviour:
   lightningImmune: 0
   lightningResistance: 0
   passiveText: None
-  abilityText: Suppress an enemy mortal for this round, or shelter an allied mortal.
+  abilityText: Break the Enchantment removes positive effects from an enemy mortal. Prayer for Shelter removes negative effects from a mortal.
   offense:
     displayName: Break the Enchantment
-    rulesText: Silence up to one enemy mortal in this lane for this round. Silence suppresses Armor, Anchor and passive protection; Ward remains.
-    effect: 12
-    targetScope: 0
+    rulesText: Remove all positive effects from an enemy mortal.
+    effect: 50
+    targetScope: 3
     targetClass: 2
     minTargets: 0
     maxTargets: 1
@@ -56,9 +56,9 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Prayer for Shelter
-    rulesText: Give Ward to up to one allied mortal in this lane. Ward stops one positive hit after mitigation.
-    effect: 2
-    targetScope: 1
+    rulesText: Remove all negative effects from a mortal.
+    effect: 51
+    targetScope: 4
     targetClass: 2
     minTargets: 0
     maxTargets: 1

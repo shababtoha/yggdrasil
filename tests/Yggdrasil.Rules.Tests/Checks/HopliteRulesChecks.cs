@@ -15,7 +15,7 @@ namespace Godwoven.Editor
             CardDefinition card = AssetDatabase.LoadAssetAtPath<CardDefinition>("Assets/Godwoven/Cards/Hoplite.asset");
             check(card != null && card.artwork != null, "Authored card and portrait exist");
             CardRules rules = card.CreateRules();
-            check(rules.Id == "GR01" && rules.Cost == 2 && rules.Power == 3 && rules.ClassTag == "Human", "Exact v0 identity and stats");
+            check(rules.Id == "GR01" && rules.Cost == 2 && rules.Power == 3 && rules.ClassTag == "Human" && rules.Armor == 1, "Exact stats and Armor 1");
             Func<BoardState> fresh = () => new BoardState(new[] { rules }, 2, 10, true);
             Action<BoardState, PlayMode, int> play = (b, mode, lane) =>
                 check(b.SelectCard("GR01") && b.SelectMode(mode) && b.DeployInserted(lane, 0, out _), "Deploy in chosen lane/mode");
@@ -25,10 +25,12 @@ namespace Godwoven.Editor
                 BoardState b = fresh(); play(b, PlayMode.Offense, lane);
                 check(b.Energy == 3 && b.Hand.Count == 0, "Pay once without practice refill");
                 int enemy = lane == 0 ? 1 : 3;
-                int oldPower = b.Units.Find(u => u.Id == enemy).Power;
-                check(!b.ResolveStrike(lane == 0 ? 3 : 1, out _, out _), "Reject other lane without mutation");
-                check(b.ResolveStrike(enemy, out int damage, out bool defeated) && damage == 1 && !defeated, "One Physical hit");
-                check(b.Units.Find(u => u.Id == enemy).Power == oldPower - 1 && !b.ResolveStrike(enemy, out _, out _), "No repeat hit");
+                int other = lane == 0 ? 3 : 1;
+                int oldPower = b.Units.Find(u => u.Id == other).Power;
+                UnitState hopliteBody = b.Units.Find(u => u.CardId == "GR01");
+                check(hopliteBody.Armor == 1, "Printed Armor 1");
+                check(b.ResolveStrike(other, out int damage, out bool defeated) && damage == 1 && !defeated, "One Physical hit in either lane");
+                check(b.Units.Find(u => u.Id == other).Power == oldPower - 1 && !b.ResolveStrike(enemy, out _, out _), "No repeat hit");
                 b = fresh(); b.Units.RemoveAll(u => !u.IsPlayer); play(b, PlayMode.Offense, lane);
                 check(b.Phase == BattlePhase.Complete && b.Energy == 3, "Empty enemy lane automatically completes optional attack");
                 b = fresh(); play(b, PlayMode.Offense, lane);
@@ -48,20 +50,20 @@ namespace Godwoven.Editor
             { guard.ClassTag = tag; check(!board.CanTarget(guard), "Reject class " + tag); }
             guard.ClassTag = "Human";
             check(!board.CanTarget(board.Units.Find(u => u.Id == 92)), "Defense local to source lane");
-            check(board.ApplySupport(guard.Id) && guard.Armor == 1 && guard.Anchor, "Both effects on same Human");
+            check(board.ApplySupport(guard.Id) && guard.Protection.Armor == 1 && !guard.Anchor, "Armor 1 without Anchor");
             check(!board.ApplySupport(hoplite.Id) && board.FinishAbility(), "One target maximum");
             guard.Ward = true;
             check(guard.ApplyDamage(1, DamageType.Physical) == 0 && guard.Ward, "Zero after Armor preserves Ward");
             check(guard.ApplyDamage(2, DamageType.Physical) == 0 && !guard.Ward, "Positive damage consumes Ward");
             check(guard.ApplyDamage(1, DamageType.Arcane) == 1, "Armor does not stop Arcane");
-            check(!board.TryMoveUnit(guard.Id, 1, true), "Anchor stops enemy movement");
-            check(board.TryMoveUnit(guard.Id, 1, false) && guard.Anchor, "Owner movement retains grant");
-            check(board.ApplyDamage(hoplite.Id, 99, DamageType.Arcane, out _, out _) && guard.Anchor, "Grant survives source defeat");
-            check(board.AdvanceRound() && board.Round == 2 && board.Energy == 7 && guard.Anchor, "Survives first cleanup; saves max two");
-            guard.Silence(3); check(guard.Armor == 0 && !guard.Anchor, "Silence suppresses timed grants");
-            guard.Cleanse(); check(guard.Armor == 1 && guard.Anchor, "Cleanse restores unexpired grants");
+            check(board.TryMoveUnit(guard.Id, 1, true) && guard.Lane == 1 && !guard.Anchor, "Enemy movement is allowed");
+            check(board.TryMoveUnit(guard.Id, 0, false) && guard.Lane == 0, "Owner movement is allowed");
+            check(board.ApplyDamage(hoplite.Id, 99, DamageType.Arcane, out _, out _) && guard.Protection.Armor == 1, "Grant survives source defeat");
+            check(board.AdvanceRound() && board.Round == 2 && board.Energy == 7 && guard.Protection.Armor == 1, "Survives first cleanup");
+            guard.Silence(3); check(guard.Armor == 0, "Silence suppresses timed grants");
+            guard.Cleanse(); check(guard.Armor == 1, "Cleanse restores unexpired grants");
             guard.Silence(3); check(board.AdvanceRound() && board.Round == 3, "Second cleanup executes");
-            guard.Cleanse(); check(guard.Armor == 0 && !guard.Anchor, "Expired effects do not return after Cleanse");
+            guard.Cleanse(); check(guard.Armor == 0, "Expired effects do not return after Cleanse");
 
             guard.Protection.Add(1, true, 5); guard.Protection.Add(1, true, 6);
             guard.Protection.Add(2, false, 4);

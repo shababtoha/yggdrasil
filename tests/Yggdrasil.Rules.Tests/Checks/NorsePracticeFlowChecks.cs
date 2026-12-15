@@ -50,6 +50,7 @@ namespace Godwoven.Editor
             if(b.Phase==BattlePhase.ResurrectionTarget){var fallen=b.Fallen.Find(b.IsEligibleFallen);bool done=false;if(fallen!=null)for(int l=0;l<2&&!done;l++)for(int s=0;s<10&&!done;s++)if(b.CanResurrect(fallen.Id,l,s))done=b.Resurrect(fallen.Id,l,s);if(!done)b.FinishAbility();return;}
             if(b.Phase==BattlePhase.MortalHandChoice){b.ChooseMortalHand(random.Next(b.MortalHandOptions.Count));return;}
             if(b.Phase==BattlePhase.ForecastChoice){b.ChooseForecast(0,random.Next(2)==0);return;}
+            if(b.Phase==BattlePhase.LaneChoice){b.ChooseLane(random.Next(b.LaneTotal));return;}
             if(b.Phase==BattlePhase.DeathChoiceTargets){var choices=b.Units.FindAll(b.CanTarget);b.ChooseDeathTarget(choices.Count>0?(int?)choices[random.Next(choices.Count)].Id:null);return;}
             var targets=b.Units.FindAll(b.CanTarget);
             if(targets.Count==0){if(!b.FinishAbility())throw new Exception("Unfinishable Norse stage");return;}

@@ -23,14 +23,12 @@ namespace Yggdrasil.Rules.Tests
             CardAudit.Play(board, "GR01", PlayMode.Support, 0);
             CardAudit.Aim(board, ally);
             Assert.That(ally.Armor, Is.EqualTo(1));
-            Assert.That(ally.Anchor, Is.True);
+            Assert.That(ally.Anchor, Is.False);
             CardAudit.Finish(board);
             CardAudit.NextRound(board);
             Assert.That(ally.Armor, Is.EqualTo(1));
-            Assert.That(ally.Anchor, Is.True);
             CardAudit.NextRound(board);
             Assert.That(ally.Armor, Is.EqualTo(0));
-            Assert.That(ally.Anchor, Is.False);
         }
 
         [Test]
@@ -39,7 +37,8 @@ namespace Yggdrasil.Rules.Tests
             BoardState board = CardAudit.Open(false, "Peltast.asset");
             UnitState first = CardAudit.Unit(board, "A", false, 0, 4, faction: "NORSE");
             UnitState second = CardAudit.Unit(board, "B", false, 0, 4, faction: "NORSE", slot: 1);
-            CardAudit.Play(board, "GR02", PlayMode.Offense, 0);
+            UnitState peltast = CardAudit.Play(board, "GR02", PlayMode.Offense, 0);
+            Assert.That(peltast.Armor, Is.EqualTo(1));
             CardAudit.Hit(board, first, 1);
             CardAudit.Hit(board, second, 1);
             Assert.That(first.Power, Is.EqualTo(3));
@@ -67,13 +66,10 @@ namespace Yggdrasil.Rules.Tests
             board = CardAudit.Open(false, "GreekArcher.asset");
             enemy = CardAudit.Unit(board, "FOE", false, 0, 4, faction: "NORSE");
             UnitState archer = CardAudit.Play(board, "GR03", PlayMode.Support, 0);
-            CardAudit.Hit(board, enemy, 1);
-            Assert.That(enemy.Power, Is.EqualTo(3));
-            CardAudit.Retreat(board, archer, 0);
-
-            board = CardAudit.Open(false, "GreekArcher.asset");
-            archer = CardAudit.Play(board, "GR03", PlayMode.Support, 0);
-            CardAudit.Retreat(board, archer, 0);
+            Assert.That(board.Phase, Is.Not.EqualTo(BattlePhase.SelfMoveChoice));
+            Assert.That(board.Phase, Is.Not.EqualTo(BattlePhase.PrimaryTarget));
+            Assert.That(archer.Lane, Is.EqualTo(0));
+            Assert.That(enemy.Power, Is.EqualTo(4));
         }
 
         [Test]
@@ -91,8 +87,8 @@ namespace Yggdrasil.Rules.Tests
             ally.Silence(1);
             CardAudit.Play(board, "GR04", PlayMode.Support, 0);
             CardAudit.Aim(board, ally);
-            Assert.That(ally.IsSilenced, Is.False);
-            Assert.That(ally.Power, Is.EqualTo(3));
+            Assert.That(ally.IsSilenced, Is.True);
+            Assert.That(ally.Power, Is.EqualTo(4));
         }
 
         [Test]
@@ -120,23 +116,26 @@ namespace Yggdrasil.Rules.Tests
         {
             BoardState board = CardAudit.Open(true, "TemplePriest.asset");
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 4, classTag: "Hero", faction: "NORSE");
-            enemy.Armor = 2;
+            enemy.Protection.Add(2, true, 4);
             enemy.Ward = true;
+            enemy.Shield = true;
+            enemy.MaximumPower = enemy.PrintedPower + 2;
+            enemy.Power = enemy.MaximumPower;
             CardAudit.Play(board, "GR06", PlayMode.Offense, 0);
             CardAudit.Hit(board, enemy, 0);
-            Assert.That(enemy.IsSilenced, Is.True);
-            Assert.That(enemy.Armor, Is.EqualTo(0));
-            Assert.That(enemy.Ward, Is.True);
-            Assert.That(enemy.Power, Is.EqualTo(4));
-            CardAudit.NextRound(board);
             Assert.That(enemy.IsSilenced, Is.False);
-            Assert.That(enemy.Armor, Is.EqualTo(2));
+            Assert.That(enemy.Armor, Is.EqualTo(0));
+            Assert.That(enemy.Ward, Is.False);
+            Assert.That(enemy.Shield, Is.False);
+            Assert.That(enemy.MaximumPower, Is.EqualTo(enemy.PrintedPower));
 
             board = CardAudit.Open(false, "TemplePriest.asset");
             UnitState ally = CardAudit.Unit(board, "ALLY", true, 0, 3, classTag: "Hero", faction: "GREEK", slot: 1);
+            ally.Silence(2);
             CardAudit.Play(board, "GR06", PlayMode.Support, 0);
             CardAudit.Aim(board, ally);
-            Assert.That(ally.Ward, Is.True);
+            Assert.That(ally.IsSilenced, Is.False);
+            Assert.That(ally.Ward, Is.False);
         }
 
         [Test]
@@ -221,12 +220,13 @@ namespace Yggdrasil.Rules.Tests
             ally.Silence(4);
             CardAudit.Play(board, "GR09", PlayMode.Support, 0);
             CardAudit.Aim(board, ally);
-            Assert.That(ally.IsSilenced, Is.False);
-            Assert.That(ally.Power, Is.EqualTo(3));
-            Assert.That(ally.Armor, Is.EqualTo(1));
+            Assert.That(ally.IsSilenced, Is.True);
+            Assert.That(ally.Power, Is.EqualTo(1));
+            Assert.That(ally.Protection.Armor, Is.EqualTo(3));
             CardAudit.Finish(board);
             CardAudit.NextRound(board);
             CardAudit.NextRound(board);
+            ally.Cleanse();
             Assert.That(ally.Armor, Is.EqualTo(0));
         }
 
@@ -236,28 +236,21 @@ namespace Yggdrasil.Rules.Tests
             BoardState board = CardAudit.Open(false, "Achilles.asset");
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "NORSE");
             UnitState achilles = CardAudit.Play(board, "GR10", PlayMode.Offense, 0);
+            Assert.That(achilles.Shield, Is.True);
             Assert.That(achilles.ApplyDamage(1, DamageType.Physical), Is.EqualTo(0));
-            CardAudit.Hit(board, enemy, 2);
-
-            board = CardAudit.Open(false, "Achilles.asset");
-            CardAudit.Unit(board, "HOP", true, 0, 3, faction: "GREEK", slot: 1);
-            enemy = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "NORSE");
-            CardAudit.Play(board, "GR10", PlayMode.Offense, 0);
-            CardAudit.Hit(board, enemy, 3);
+            Assert.That(achilles.Shield, Is.False);
+            CardAudit.Hit(board, enemy, 4);
+            Assert.That(enemy.Power, Is.EqualTo(2));
 
             board = CardAudit.Open(true, "Achilles.asset");
-            UnitState ally = CardAudit.Unit(board, "ALLY", true, 0, 3, classTag: "Hero", faction: "GREEK", slot: 1);
+            UnitState ally = CardAudit.Unit(board, "ALLY", true, 0, 4, classTag: "Hero", faction: "GREEK", slot: 1);
+            UnitState attacker = CardAudit.Unit(board, "FOE", false, 0, 3, faction: "NORSE");
             achilles = CardAudit.Play(board, "GR10", PlayMode.Support, 0);
-            CardAudit.Aim(board, ally);
-            Assert.That(ally.Armor, Is.EqualTo(2));
-            Assert.That(achilles.Armor, Is.EqualTo(0));
-            CardAudit.Finish(board);
-            ally.Cleanse();
-            Assert.That(achilles.Armor, Is.EqualTo(0));
-            CardAudit.NextRound(board);
-            CardAudit.NextRound(board);
-            Assert.That(ally.Armor, Is.EqualTo(0));
-            Assert.That(achilles.Armor, Is.EqualTo(1));
+            Assert.That(achilles.InterceptArmed, Is.True);
+            Assert.That(board.ApplyDamage(ally.Id, 1, DamageType.Physical, out _, out _, sourceId: attacker.Id), Is.True);
+            Assert.That(achilles.InterceptArmed, Is.False);
+            Assert.That(board.Duels.Count, Is.EqualTo(1));
+            Assert.That(attacker.Power, Is.EqualTo(0));
         }
 
         [Test]
@@ -266,12 +259,10 @@ namespace Yggdrasil.Rules.Tests
             BoardState board = CardAudit.Open(true, "Perseus.asset");
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 5, classTag: "Hero", faction: "NORSE");
             CardAudit.Play(board, "GR11", PlayMode.Offense, 0);
-            CardAudit.Hit(board, enemy, 2);
-            Assert.That(enemy.Power, Is.EqualTo(3));
-            Assert.That(enemy.IsSilenced, Is.True);
-            CardAudit.NextRound(board);
-            Assert.That(enemy.IsSilenced, Is.True);
-            CardAudit.NextRound(board);
+            enemy.Shield = true;
+            CardAudit.Hit(board, enemy, 4);
+            Assert.That(enemy.Power, Is.EqualTo(1));
+            Assert.That(enemy.Shield, Is.False);
             Assert.That(enemy.IsSilenced, Is.False);
 
             board = CardAudit.Open(false, "Perseus.asset");
@@ -298,7 +289,7 @@ namespace Yggdrasil.Rules.Tests
             CardAudit.Play(board, "GR12", PlayMode.Support, 0);
             CardAudit.Aim(board, ally);
             Assert.That(ally.Lane, Is.EqualTo(1));
-            Assert.That(ally.Power, Is.EqualTo(3));
+            Assert.That(ally.Power, Is.EqualTo(5));
         }
 
         [Test]
@@ -307,9 +298,9 @@ namespace Yggdrasil.Rules.Tests
             BoardState board = CardAudit.Open(false, "Odysseus.asset");
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 4, faction: "NORSE");
             CardAudit.Play(board, "GR13", PlayMode.Offense, 0);
-            CardAudit.Hit(board, enemy, 1);
+            CardAudit.Hit(board, enemy, 2);
             Assert.That(enemy.Lane, Is.EqualTo(1));
-            Assert.That(enemy.Power, Is.EqualTo(3));
+            Assert.That(enemy.Power, Is.EqualTo(2));
 
             board = CardAudit.Open(false, "Odysseus.asset");
             UnitState left = CardAudit.Unit(board, "A", true, 0, 3, faction: "GREEK", slot: 1);
@@ -344,23 +335,23 @@ namespace Yggdrasil.Rules.Tests
         public void GR15_Zeus_ChainLightningAndWards()
         {
             BoardState board = CardAudit.Open(false, "Zeus.asset");
-            UnitState first = CardAudit.Unit(board, "A", false, 0, 6, faction: "NORSE");
-            UnitState second = CardAudit.Unit(board, "B", false, 0, 6, faction: "NORSE", slot: 1);
+            UnitState first = CardAudit.Unit(board, "A", false, 0, 4, faction: "NORSE");
+            UnitState second = CardAudit.Unit(board, "B", false, 0, 5, faction: "NORSE", slot: 1);
             UnitState otherLane = CardAudit.Unit(board, "C", false, 1, 6, faction: "NORSE");
             UnitState zeus = CardAudit.Play(board, "GR15", PlayMode.Offense, 0);
             Assert.That(zeus.ApplyDamage(4, DamageType.Lightning), Is.EqualTo(0));
-            CardAudit.Hit(board, first, 3);
-            Assert.That(board.ResolveStrike(otherLane.Id, out _, out _), Is.False);
-            CardAudit.Hit(board, second, 1);
-            Assert.That(first.Power, Is.EqualTo(3));
-            Assert.That(second.Power, Is.EqualTo(5));
+            Assert.That(board.ResolveStrike(first.Id, out _, out _), Is.False);
+            CardAudit.Hit(board, otherLane, 5);
+            Assert.That(otherLane.Power, Is.EqualTo(1));
+            Assert.That(first.Power, Is.EqualTo(4));
 
             board = CardAudit.Open(false, "Zeus.asset");
             UnitState ally = CardAudit.Unit(board, "ALLY", true, 0, 3, faction: "GREEK", slot: 1);
             zeus = CardAudit.Play(board, "GR15", PlayMode.Support, 0);
-            Assert.That(board.ApplySupport(zeus.Id), Is.False);
-            CardAudit.Aim(board, ally);
-            Assert.That(ally.Ward, Is.True);
+            Assert.That(board.Phase, Is.EqualTo(BattlePhase.LaneChoice));
+            Assert.That(board.ChooseLane(0), Is.True);
+            ally.Board = board;
+            Assert.That(ally.ApplyDamage(4, DamageType.Lightning), Is.EqualTo(0));
         }
 
         [Test]
@@ -396,51 +387,54 @@ namespace Yggdrasil.Rules.Tests
         {
             BoardState board = CardAudit.Open(false, "Athena.asset");
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 4, faction: "NORSE");
-            enemy.Ward = true;
             CardAudit.Play(board, "GR17", PlayMode.Offense, 0);
-            CardAudit.Hit(board, enemy, 1);
-            Assert.That(enemy.Ward, Is.False);
-            Assert.That(enemy.Power, Is.EqualTo(3));
+            Assert.That(board.ResolveStrike(enemy.Id, out _, out _), Is.True);
+            Assert.That(enemy.Lane, Is.EqualTo(1));
+            Assert.That(enemy.Power, Is.EqualTo(4));
 
             board = CardAudit.Open(false, "Athena.asset");
             UnitState athena = CardAudit.Play(board, "GR17", PlayMode.Support, 0);
+            Assert.That(athena.ApplyDamage(4, DamageType.Physical), Is.EqualTo(2));
             CardAudit.Aim(board, athena);
-            Assert.That(athena.Ward, Is.True);
+            Assert.That(athena.Lane, Is.EqualTo(1));
         }
 
         [Test]
         public void GR18_Hades_BanishThenArcaneOrLocalRevival()
         {
             BoardState board = CardAudit.Open(false, "Hades.asset");
-            UnitState buried = CardAudit.Grave(board, "FOE", false, "Human", "NORSE", 3);
             UnitState enemy = CardAudit.Unit(board, "LIVE", false, 0, 5, faction: "NORSE");
+            UnitState god = CardAudit.Unit(board, "GOD", false, 0, 6, classTag: "God", faction: "NORSE", slot: 1);
             CardAudit.Play(board, "GR18", PlayMode.Offense, 0);
-            Assert.That(board.Banish(buried.Id), Is.True);
-            Assert.That(board.Banished.Contains(buried), Is.True);
-            CardAudit.Hit(board, enemy, 2);
-            Assert.That(enemy.Power, Is.EqualTo(3));
+            Assert.That(board.ResolveStrike(enemy.Id, out _, out _), Is.True);
+            Assert.That(board.Banished.Contains(enemy), Is.True);
+            Assert.That(board.Fallen.Contains(enemy), Is.False);
+
+            board = CardAudit.Open(false, "Hades.asset");
+            god = CardAudit.Unit(board, "GOD", false, 0, 6, classTag: "God", faction: "NORSE");
+            CardAudit.Play(board, "GR18", PlayMode.Offense, 0);
+            Assert.That(board.ResolveStrike(god.Id, out _, out _), Is.True);
+            Assert.That(god.Power, Is.EqualTo(1));
+            Assert.That(board.Units.Contains(god), Is.True);
 
             board = CardAudit.Open(false, "Hades.asset");
             UnitState fallen = CardAudit.Grave(board, "ALLY", true, "Human", "GREEK", 4);
             UnitState hades = CardAudit.Play(board, "GR18", PlayMode.Support, 0);
-            CardAudit.Revive(board, fallen, hades.Lane, 3, false);
+            CardAudit.Revive(board, fallen, hades.Lane, 1, false);
         }
 
         [Test]
         public void GR19_Apollo_PiercingForecastAndHealingPaean()
         {
-            BoardState board = CardAudit.Open(false, "Apollo.asset", "GrainFarmer.asset", "Hoplite.asset");
+            BoardState board = CardAudit.Open(true, "Apollo.asset", "GrainFarmer.asset", "Hoplite.asset");
             CardAudit.Deck(board, "GrainFarmer.asset", "Hoplite.asset");
             UnitState enemy = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "NORSE");
-            enemy.Armor = 5;
             CardAudit.Play(board, "GR19", PlayMode.Offense, 0);
-            CardAudit.Hit(board, enemy, 2);
-            Assert.That(enemy.Power, Is.EqualTo(4));
-            Assert.That(board.Phase, Is.EqualTo(BattlePhase.ForecastChoice));
-            Assert.That(board.ChooseForecast(0, true), Is.True);
-            Assert.That(board.ChooseForecast(0, false), Is.True);
-            Assert.That(board.PlayerDeck[0].Id, Is.EqualTo("GR01"));
-            Assert.That(board.PlayerDeck[board.PlayerDeck.Count - 1].Id, Is.EqualTo("GR05"));
+            Assert.That(board.Phase, Is.EqualTo(BattlePhase.LaneChoice));
+            Assert.That(board.ChooseLane(0), Is.True);
+            CardAudit.NextRound(board);
+            Assert.That(enemy.Power, Is.EqualTo(5));
+            Assert.That(board.Burns.Count, Is.EqualTo(1));
 
             board = CardAudit.Open(false, "Apollo.asset");
             UnitState wounded = CardAudit.Unit(board, "A", true, 0, 1, faction: "GREEK", maximum: 4, slot: 1);
@@ -462,8 +456,9 @@ namespace Yggdrasil.Rules.Tests
             BoardState board = CardAudit.Open(false, "Artemis.asset");
             UnitState wounded = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "NORSE", maximum: 8);
             CardAudit.Play(board, "GR20", PlayMode.Offense, 0);
-            CardAudit.Hit(board, wounded, 5);
-            Assert.That(wounded.Power, Is.EqualTo(1));
+            CardAudit.Hit(board, wounded, 0);
+            Assert.That(wounded.Power, Is.EqualTo(0));
+            Assert.That(board.Fallen.Contains(wounded), Is.True);
 
             board = CardAudit.Open(false, "Artemis.asset");
             UnitState healthy = CardAudit.Unit(board, "FOE", false, 0, 6, faction: "NORSE");
@@ -471,12 +466,9 @@ namespace Yggdrasil.Rules.Tests
             CardAudit.Hit(board, healthy, 3);
 
             board = CardAudit.Open(false, "Artemis.asset");
-            UnitState ally = CardAudit.Unit(board, "ALLY", true, 0, 3, classTag: "Hero", faction: "GREEK", slot: 1);
             UnitState artemis = CardAudit.Play(board, "GR20", PlayMode.Support, 0);
-            Assert.That(artemis.Ward, Is.True);
-            CardAudit.Aim(board, ally);
-            Assert.That(ally.Lane, Is.EqualTo(1));
-            Assert.That(ally.Ward, Is.True);
+            Assert.That(board.Units.FindAll(unit => unit.CardId == "GR20H" && unit.HunterMasterId == artemis.Id).Count, Is.EqualTo(2));
+            Assert.That(artemis.Ward, Is.False);
         }
 
         [Test]

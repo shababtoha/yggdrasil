@@ -34,14 +34,14 @@ MonoBehaviour:
   lightningResistance: 0
   waterResistance: 0
   waterImmune: 0
-  passiveKind: 0
+  passiveKind: 9
   armor: 0
-  passiveText: None.
-  abilityText: Choose a tactical arrival.
+  passiveText: 'Aegis: Reduce all damage taken to half.'
+  abilityText: Move enemy units, or move selected allies to the other row.
   offense:
     displayName: Read Their Defense
-    rulesText: Remove Ward from up to one local enemy, then deal 1 Physical damage to it.
-    effect: 29
+    rulesText: Move enemy units to their other lane. Anchor blocks enemy movement.
+    effect: 52
     targetScope: 0
     targetClass: 0
     minTargets: 0
@@ -60,8 +60,8 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Aegis Preparation
-    rulesText: Give Ward to up to two different local allies, including Athena.
-    effect: 2
+    rulesText: Move the selected allies to the other row.
+    effect: 53
     targetScope: 1
     targetClass: 0
     minTargets: 0

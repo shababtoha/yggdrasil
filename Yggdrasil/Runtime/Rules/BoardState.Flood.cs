@@ -44,6 +44,12 @@ namespace Yggdrasil.Rules
         public bool IsFloodMarked(UnitState unit)=>unit!=null&&Units.Contains(unit)&&Floods.Exists(f=>f.Lane==unit.Lane&&f.ControllerIsPlayer!=unit.IsPlayer);
         private void ResolveFloodRoundStart()
         {
+            BeginDeathWave();
+            try { ResolveFloodRoundStartCore(); }
+            finally { EndDeathWave(); }
+        }
+        private void ResolveFloodRoundStartCore()
+        {
             var dead=new Dictionary<UnitState,MarkedFlood>();
             foreach(var flood in Floods)
             {

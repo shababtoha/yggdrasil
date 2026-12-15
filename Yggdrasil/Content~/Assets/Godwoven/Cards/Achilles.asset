@@ -34,13 +34,14 @@ MonoBehaviour:
   lightningResistance: 0
   waterResistance: 0
   passiveKind: 0
-  armor: 1
-  passiveText: Armor 1, except while suspended by Lend the Armor.
-  abilityText: Charge beside Greek Humans, or lend your protection to a mortal.
+  armor: 0
+  shield: 1
+  passiveText: Shield
+  abilityText: Duel an enemy, or protect teammates with Over My Dead Body.
   offense:
     displayName: Champion's Charge
-    rulesText: Deal 2 Physical damage to up to one enemy in this lane; deal 3 instead if another allied Greek Human is here immediately before the hit.
-    effect: 18
+    rulesText: Duel with an enemy unit. Both units simultaneously deal Physical damage equal to their current Power.
+    effect: 57
     targetScope: 0
     targetClass: 0
     minTargets: 0
@@ -58,9 +59,9 @@ MonoBehaviour:
     triggerOnPlayOnRevival: 0
     resurrectionsPerCopy: 0
   support:
-    displayName: Lend the Armor
-    rulesText: Give Armor 2 through the end of next round to up to one other allied mortal here. If selected, suspend Achilles's printed Armor through that same expiry. Cleanse cannot remove this suspension.
-    effect: 19
+    displayName: Over My Dead Body
+    rulesText: The next time his team takes direct damage from an enemy after he enters, Achilles duels that enemy.
+    effect: 59
     targetScope: 1
     targetClass: 2
     minTargets: 0

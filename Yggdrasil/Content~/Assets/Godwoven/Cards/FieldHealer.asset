@@ -33,7 +33,7 @@ MonoBehaviour:
   lightningImmune: 0
   lightningResistance: 0
   passiveText: None
-  abilityText: Strengthen another mortal, or remove Silence and restore wounds.
+  abilityText: Rally the Host boosts another mortal. Defense heals an allied unit.
   offense:
     displayName: Rally the Host
     rulesText: Boost up to one other allied mortal in this lane by 1. Boost raises current and maximum Power.
@@ -55,11 +55,11 @@ MonoBehaviour:
     triggerOnPlayOnRevival: 0
     resurrectionsPerCopy: 0
   support:
-    displayName: Battlefield Care
-    rulesText: Cleanse up to one allied mortal in this lane, then heal that same target for 2. Cleanse removes Silence. Healing cannot exceed maximum Power.
-    effect: 9
-    targetScope: 1
-    targetClass: 2
+    displayName: Heal
+    rulesText: Heal an allied unit.
+    effect: 49
+    targetScope: 4
+    targetClass: 0
     minTargets: 0
     maxTargets: 1
     targetsOtherAllies: 0

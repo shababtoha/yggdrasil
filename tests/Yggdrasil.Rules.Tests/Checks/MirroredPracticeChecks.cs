@@ -44,22 +44,22 @@ namespace Godwoven.Editor
                 else if (card.Id == "GR11")
                 {
                     var target = board.Units.Find(u => u.Id == (mode == PlayMode.Offense ? 91 : 90));
-                    if (mode == PlayMode.Offense) { target.ClassTag = "God"; target.Ward = true; board.ResolveStrike(target.Id, out int dealt, out _); check(dealt == 0 && target.IsSilenced && !target.Ward, "Opponent suppresses God through Ward"); }
+                    if (mode == PlayMode.Offense) { target.ClassTag = "God"; target.Shield = true; target.Ward = true; board.ResolveStrike(target.Id, out int dealt, out _); check(dealt == 0 && !target.Shield && !target.Ward && !target.IsSilenced, "Opponent removes Shield and Ward stops the hit"); }
                     else { board.ApplySupport(target.Id); board.FinishAbility(); check(target.Lane == 1 && target.Ward, "Opponent rescue with Ward"); }
                 }
                 else if (card.Id == "GR10")
                 {
                     var target = board.Units.Find(u => u.Id == (mode == PlayMode.Offense ? 91 : 90));
-                    if (mode == PlayMode.Offense) { board.ResolveStrike(target.Id, out int dealt, out _); check(dealt == 3, "Opponent Greek formation charge"); }
-                    else { board.ApplySupport(target.Id); board.FinishAbility(); check(target.Armor == 2 && source.Armor == 0, "Opponent lends Armor and exposes self"); }
+                    if (mode == PlayMode.Offense) { board.ResolveStrike(target.Id, out int dealt, out _); check(dealt == 4 && board.Duels.Count == 1, "Opponent duels"); }
+                    else { check(source.Shield && source.InterceptArmed, "Opponent enters with Shield and an armed intercept"); }
                 }
                 else if (card.Id == "GR09")
                 {
-                    check(source.Armor == 1, "Opponent printed Armor");
+                    check(source.HalvePhysicalDamage && source.Armor == 0, "Opponent halves Physical damage");
                     if (mode == PlayMode.Offense)
                     { var target = board.Units.Find(u => u.Id == 91); board.ResolveStrike(target.Id, out int dealt, out _); check(dealt == 3 && target.Power == 1, "Opponent Heracles strike"); }
                     else
-                    { var target = board.Units.Find(u => u.Id == 90); target.ClassTag = "God"; target.Silence(2); board.ApplySupport(target.Id); board.FinishAbility(); check(target.Power == 4 && !target.IsSilenced && target.Armor == 1, "Opponent recovery on God"); }
+                    { var target = board.Units.Find(u => u.Id == 90); target.ClassTag = "God"; target.Silence(2); check(board.ApplySupport(target.Id) && board.FinishAbility() && target.Power == 3 && target.IsSilenced && target.Protection.Armor == 3, "Opponent grants Armor 3"); }
                 }
                 else if (card.Id == "GR08")
                 {
@@ -86,7 +86,7 @@ namespace Godwoven.Editor
                     check(board.CanTarget(target), "Priest owner targeting");
                     if (mode == PlayMode.Offense) board.ResolveStrike(target.Id, out _, out _);
                     else { board.ApplySupport(target.Id); if (board.SupportTargetsChosen >= board.TargetLimit || !board.Units.Exists(board.CanTarget)) board.FinishAbility(); }
-                    check(mode == PlayMode.Offense ? target.IsSilenced && target.Armor == 0 && target.Ward : target.Ward && !target.IsSilenced, "Opponent Priest ability");
+                    check(mode == PlayMode.Offense ? !target.IsSilenced && target.Armor == 0 && !target.Ward && !target.Anchor : target.Ward && !target.IsSilenced, "Opponent Priest ability");
                 }
                 else if (card.Id == "GR04" || card.Id == "GR05")
                 {
@@ -96,9 +96,13 @@ namespace Godwoven.Editor
                     check(board.CanTarget(target) && !board.CanTarget(board.Units.Find(u => u.Id == 91)), "Opponent Healer targets own mortal");
                     board.ApplySupport(target.Id); board.FinishAbility();
                     check(mode == PlayMode.Offense ? target.Power == before + 1 && target.MaximumPower == 5 && target.IsSilenced :
-                        target.Power == 4 && target.MaximumPower == 4 && target.IsSilenced == (card.Id == "GR05"), "Opponent Healer real Boost or Cleanse/heal");
+                        target.Power == 4 && target.MaximumPower == 4 && target.IsSilenced, "Opponent Boost, or heal that leaves Silence");
                 }
-                else if (mode == PlayMode.Offense || card.Id == "GR03")
+                else if (card.Id == "GR03" && mode == PlayMode.Support)
+                {
+                    check(source.Lane == 0 && source.Power == 3 && board.Phase != BattlePhase.SelfMoveChoice, "Opponent Archer defense is only the body");
+                }
+                else if (mode == PlayMode.Offense)
                 {
                     UnitState target = board.Units.Find(u => u.Id == 91); int before = target.Power;
                     check(board.CanTarget(target) && !board.CanTarget(board.Units.Find(u => u.Id == 90)), "Opponent damage targets player only");
@@ -111,7 +115,7 @@ namespace Godwoven.Editor
                 {
                     check(board.CanTarget(source) && !board.CanTarget(board.Units.Find(u => u.Id == 91)), "Opponent protection ownership");
                     board.ApplySupport(source.Id); board.FinishAbility();
-                    check(source.Armor == 1 && source.Anchor, "Opponent Hoplite ability executes");
+                    check(source.Protection.Armor == 1 && !source.Anchor, "Opponent Hoplite grants Armor without Anchor");
                 }
                 else
                 {
@@ -141,6 +145,7 @@ namespace Godwoven.Editor
                     board.SelectCard(card.CardId); board.SelectMode(PlayMode.Offense);
                     int lane = board.Units.FindAll(u => u.IsPlayer && u.Lane == 0).Count < board.LaneCapacity ? 0 : 1;
                     check(board.DeployInserted(lane, 0, out _), "Human legal deployment across both lanes");
+                    if (board.Phase==BattlePhase.LaneChoice) board.ChooseLane(lane);
                     if (board.Phase==BattlePhase.BanishTarget) board.FinishBanish();
                     if (!board.OpponentResponsePending) board.FinishAbility();
                     while(board.Phase==BattlePhase.FloodMarkTargets) {var mark=board.Units.Find(board.CanTarget); board.ChooseFloodMark(mark.Id); }
@@ -153,7 +158,8 @@ namespace Godwoven.Editor
                         board.SelectCard(play.CardId); board.SelectMode(play.Mode); board.DeployInserted(play.Lane, 0, out _);
                         for (int step = 0; !board.ActingPlayer && step < 16; step++)
                         {
-                            if(board.Phase==BattlePhase.ForecastChoice) board.ChooseForecast(0,policy.ChooseRetreat());
+                            if(board.Phase==BattlePhase.LaneChoice) board.ChooseLane(0);
+                            else if(board.Phase==BattlePhase.ForecastChoice) board.ChooseForecast(0,policy.ChooseRetreat());
                             else if(board.Phase==BattlePhase.BanishTarget) {var f=policy.ChooseFallen(board,true);if(f==null)board.FinishBanish();else board.Banish(f.Id);}
                             else if(board.Phase==BattlePhase.ResurrectionTarget) {var f=policy.ChooseFallen(board,false);bool revived=false;if(f!=null)for(int l=0;l<2&&!revived;l++)for(int s=0;s<10&&!revived;s++)if(board.CanResurrect(f.Id,l,s))revived=board.Resurrect(f.Id,l,s);if(!revived)board.FinishAbility();}
                             else if (board.Phase == BattlePhase.FloodMarkTargets) board.ChooseFloodMark(board.Units.Find(board.CanTarget).Id);

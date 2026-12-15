@@ -33,12 +33,12 @@ MonoBehaviour:
   lightningImmune: 0
   lightningResistance: 0
   passiveText: None
-  abilityText: Choose a stronger shot or a covered retreat. The shot resolves before movement.
+  abilityText: Aimed Shot deals 2 Physical damage to up to one enemy. Defense has no effect.
   offense:
     displayName: Aimed Shot
-    rulesText: Deal 2 Physical damage to up to one enemy in this lane.
+    rulesText: Deal 2 Physical damage to up to one enemy.
     effect: 0
-    targetScope: 0
+    targetScope: 3
     targetClass: 0
     minTargets: 0
     maxTargets: 1
@@ -55,9 +55,9 @@ MonoBehaviour:
     triggerOnPlayOnRevival: 0
     resurrectionsPerCopy: 0
   support:
-    displayName: Retreating Shot
-    rulesText: Deal 1 Physical damage to up to one enemy in this lane, then you may move this Archer to your other lane. A blocked or skipped shot still allows retreat.
-    effect: 7
+    displayName: None
+    rulesText: None.
+    effect: 48
     targetScope: 0
     targetClass: 0
     minTargets: 0

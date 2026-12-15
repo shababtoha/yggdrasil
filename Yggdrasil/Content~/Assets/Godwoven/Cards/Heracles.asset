@@ -33,15 +33,15 @@ MonoBehaviour:
   lightningImmune: 0
   lightningResistance: 0
   waterResistance: 0
-  passiveKind: 0
-  armor: 1
-  passiveText: Armor 1.
-  abilityText: Strike with heroic strength, or cleanse, heal and protect an ally.
+  passiveKind: 8
+  armor: 0
+  passiveText: 'Nemean Lion Armor: Reduce all Physical damage to half.'
+  abilityText: Strike with heroic strength, or give Armor 3 to an ally.
   offense:
     displayName: Lion-Breaker's Strength
-    rulesText: Deal 3 Physical damage to up to one enemy in this lane.
+    rulesText: Deal 3 Physical damage to up to one enemy.
     effect: 0
-    targetScope: 0
+    targetScope: 3
     targetClass: 0
     minTargets: 0
     maxTargets: 1
@@ -59,17 +59,17 @@ MonoBehaviour:
     resurrectionsPerCopy: 0
   support:
     displayName: Bear the Burden
-    rulesText: Cleanse up to one ally in this lane, heal that target for 2, then give it Armor 1 through the end of next round.
-    effect: 17
-    targetScope: 1
+    rulesText: Give Armor 3 to an allied unit through the end of next round.
+    effect: 3
+    targetScope: 4
     targetClass: 0
     minTargets: 0
     maxTargets: 1
     targetsOtherAllies: 0
     requiresDistinctTargets: 0
     damageType: 0
-    amount: 2
-    secondaryAmount: 1
+    amount: 3
+    secondaryAmount: 0
     bonusThreshold: 0
     bonusAmount: 0
     duration: 2

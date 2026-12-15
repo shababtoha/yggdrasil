@@ -32,7 +32,8 @@ MonoBehaviour:
   basePower: 2
   lightningImmune: 0
   lightningResistance: 0
-  passiveText: None
+  armor: 1
+  passiveText: Armor 1
   abilityText: Split your javelins between enemies or cover another Human's retreat.
   offense:
     displayName: Scattered Javelins

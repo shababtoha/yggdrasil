@@ -38,6 +38,7 @@ namespace Yggdrasil.Rules
             RemoveLinkedIllusions(unit.Id);
             if(unit.ClassTag!="Summon")Fallen.Add(unit);
             RememberGraveyard(unit);
+            ApplyDeathBanish(unit, sourceId);
             defeats.Add(record);
             ResolveDefeatListeners(record);
             return true;

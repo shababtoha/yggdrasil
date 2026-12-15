@@ -36,12 +36,13 @@ MonoBehaviour:
   waterImmune: 0
   passiveKind: 0
   armor: 0
-  passiveText: None.
-  abilityText: Choose a tactical arrival.
+  fireImmune: 1
+  passiveText: Fire Immunity
+  abilityText: Burn a lane, or cleanse and heal allies.
   offense:
-    displayName: The Far-Shooter
-    rulesText: Deal 2 Physical to up to one local enemy, ignoring Armor, then Forecast 2 independently. Forecast draws nothing and has no effect with an empty deck.
-    effect: 32
+    displayName: Power of the Sun
+    rulesText: Burn an entire lane for 3 round starts. At the beginning of each of those rounds, deal 1 Fire damage to all units in that lane, allies included. A new Burn replaces the old Burn in that lane.
+    effect: 56
     targetScope: 0
     targetClass: 0
     minTargets: 0

@@ -35,20 +35,21 @@ MonoBehaviour:
   waterResistance: 0
   passiveKind: 0
   armor: 0
-  passiveText: None.
-  abilityText: Suppress a dangerous enemy, or rescue and shield a mortal.
+  shield: 1
+  passiveText: Shield
+  abilityText: Remove an enemy's Shield and deal 4, or rescue a mortal.
   offense:
     displayName: Gorgon's Gaze
-    rulesText: Silence up to one enemy here through the end of next round, then deal 2 Arcane damage to that same target.
-    effect: 20
-    targetScope: 0
+    rulesText: Remove Shield from an enemy, then deal 4 Physical damage to that enemy.
+    effect: 58
+    targetScope: 3
     targetClass: 0
     minTargets: 0
     maxTargets: 1
     targetsOtherAllies: 0
     requiresDistinctTargets: 0
-    damageType: 4
-    amount: 2
+    damageType: 0
+    amount: 4
     secondaryAmount: 0
     bonusThreshold: 0
     bonusAmount: 0

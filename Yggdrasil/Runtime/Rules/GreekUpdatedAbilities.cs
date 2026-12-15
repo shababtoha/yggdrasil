@@ -232,6 +232,8 @@ namespace Yggdrasil.Rules
         public readonly List<LaneAura> LaneAuras = new List<LaneAura>();
         private readonly HashSet<int> forceBanish = new HashSet<int>();
         private bool resolvingDuel;
+        private int deathWaveDepth;
+        private bool deathWaveHades;
 
         public void BindUnits()
         {
@@ -267,15 +269,24 @@ namespace Yggdrasil.Rules
             if (first == null || second == null || first == second || first.Power <= 0 || second.Power <= 0) return 0;
             int firstPower = first.Power, secondPower = second.Power;
             first.Board = this; second.Board = this;
-            resolvingDuel = true;
-            int toSecond = second.ApplyDamage(firstPower, DamageType.Physical);
-            int toFirst = first.ApplyDamage(secondPower, DamageType.Physical);
-            resolvingDuel = false;
-            Duels.Add(new DuelRecord { FirstId = first.Id, SecondId = second.Id, DamageToFirst = toFirst, DamageToSecond = toSecond });
-            Notices.Add(new RulesNotice { Kind = "Duel", SourceId = first.Id, TargetId = second.Id, Amount = toSecond, Detail = toFirst.ToString() });
-            if (second.Power == 0 && Units.Contains(second)) RemoveDefeated(second, DefeatCause.Damage, first.Id, first.IsPlayer, DamageType.Physical);
-            if (first.Power == 0 && Units.Contains(first)) RemoveDefeated(first, DefeatCause.Damage, second.Id, second.IsPlayer, DamageType.Physical);
-            return toSecond;
+            BeginDeathWave();
+            try
+            {
+                resolvingDuel = true;
+                int toSecond = second.ApplyDamage(firstPower, DamageType.Physical);
+                int toFirst = first.ApplyDamage(secondPower, DamageType.Physical);
+                resolvingDuel = false;
+                Duels.Add(new DuelRecord { FirstId = first.Id, SecondId = second.Id, DamageToFirst = toFirst, DamageToSecond = toSecond });
+                Notices.Add(new RulesNotice { Kind = "Duel", SourceId = first.Id, TargetId = second.Id, Amount = toSecond, Detail = toFirst.ToString() });
+                if (second.Power == 0 && Units.Contains(second)) RemoveDefeated(second, DefeatCause.Damage, first.Id, first.IsPlayer, DamageType.Physical);
+                if (first.Power == 0 && Units.Contains(first)) RemoveDefeated(first, DefeatCause.Damage, second.Id, second.IsPlayer, DamageType.Physical);
+                return toSecond;
+            }
+            finally
+            {
+                resolvingDuel = false;
+                EndDeathWave();
+            }
         }
 
         public int ApplyArtemisHit(UnitState artemis, UnitState target)
@@ -370,10 +381,24 @@ namespace Yggdrasil.Rules
             Duel(guard, source);
         }
 
+        private void BeginDeathWave()
+        {
+            if (deathWaveDepth == 0)
+                deathWaveHades = Units.Exists(candidate => candidate.Power > 0 && !candidate.IsSilenced && candidate.PassiveKind == CardPassiveKind.Underworld);
+            deathWaveDepth++;
+        }
+
+        private void EndDeathWave()
+        {
+            if (deathWaveDepth == 0) return;
+            deathWaveDepth--;
+            if (deathWaveDepth == 0) deathWaveHades = false;
+        }
+
         private void ApplyDeathBanish(UnitState unit, int sourceId)
         {
             bool mortal = unit.ClassTag == "Human" || unit.ClassTag == "Hero";
-            bool hadesPresent = Units.Exists(candidate => candidate.Power > 0 && !candidate.IsSilenced && candidate.PassiveKind == CardPassiveKind.Underworld);
+            bool hadesPresent = deathWaveHades || Units.Exists(candidate => candidate.Power > 0 && !candidate.IsSilenced && candidate.PassiveKind == CardPassiveKind.Underworld);
             bool forced = forceBanish.Remove(unit.Id);
             if ((!mortal || !hadesPresent) && !forced) return;
             Fallen.Remove(unit);
@@ -388,6 +413,13 @@ namespace Yggdrasil.Rules
         }
 
         private void ResolveBurnRoundStart()
+        {
+            BeginDeathWave();
+            try { ResolveBurnRoundStartCore(); }
+            finally { EndDeathWave(); }
+        }
+
+        private void ResolveBurnRoundStartCore()
         {
             var dead = new Dictionary<UnitState, BurnMark>();
             foreach (BurnMark burn in Burns)
@@ -418,6 +450,8 @@ namespace Yggdrasil.Rules
             LaneAuras.Clear();
             forceBanish.Clear();
             resolvingDuel = false;
+            deathWaveDepth = 0;
+            deathWaveHades = false;
         }
     }
 }

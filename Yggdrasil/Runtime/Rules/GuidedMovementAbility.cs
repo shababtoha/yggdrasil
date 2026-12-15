@@ -17,6 +17,7 @@ namespace Yggdrasil.Rules
         public override int Resolve(BoardState board, UnitState target, int targetIndex)
         {
             if (!board.TryMoveUnit(target.Id, pull ? board.AbilitySource.Lane : 1-target.Lane, false)) return 0;
+            if (target.Power <= 0 || !board.Units.Contains(target)) return 0;
             int gained = pull ? amount : Math.Min(amount, Math.Max(0,target.MaximumPower-target.Power));
             if (pull) target.MaximumPower += gained;
             target.Power += gained;

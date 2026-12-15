@@ -490,11 +490,13 @@ namespace Yggdrasil.Rules
 
             // Validation above is complete before the first state mutation.
             BindUnits();
+            bool duelStrike = activeAbility is DuelAbility;
             damage = activeAbility.Resolve(this, target, supportedIds.Count);
             supportedIds.Add(target.Id);
             defeated = target.Power == 0;
             if (defeated) RemoveDefeated(target, DefeatCause.Damage, strikeSourceId, ActingPlayer, type);
-            MaybeIntercept(target, strikeSourceId, damage);
+            // The duel itself is the answer. Its damage must not arm another intercept.
+            if (!duelStrike) MaybeIntercept(target, strikeSourceId, damage);
             if (primary)
             {
                 PrimaryTargetLane = target.Lane; PrimaryTargetId = target.Id;

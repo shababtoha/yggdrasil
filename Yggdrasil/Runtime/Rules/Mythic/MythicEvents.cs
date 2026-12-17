@@ -75,7 +75,7 @@ namespace Yggdrasil.Rules.Mythic
         public string Ability;
         public List<string> CardIds;
         public List<int> CardInstanceIds;
-        public int[] LaneScores; // RoundEnded and LaneLeadChanged: seat 0 lane 0, seat 1 lane 0, seat 0 lane 1, seat 1 lane 1
+        public int[] LaneScores; // RoundEnded: [seat * 2 + lane], same as snapshots. LaneLeadChanged: [seat 0, seat 1] for Lane.
         public int Winner = -1;
         public int VisibleTo = -1;
         public string Text;

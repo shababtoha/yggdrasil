@@ -23,6 +23,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yggdrasil.Meta.Tests", "tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yggdrasil.Protocol.Tests", "tests\Yggdrasil.Protocol.Tests\Yggdrasil.Protocol.Tests.csproj", "{9EEF3DF8-F3D8-42EC-8CAC-796188F4089A}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Runtime", "Runtime", "{BB71B9B8-3CFE-49B7-ABEA-180E18F44721}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yggdrasil.Protocol.Mythic", "Yggdrasil\Runtime\ProtocolMythic\Yggdrasil.Protocol.Mythic.csproj", "{C2739AC3-926F-4E89-B40F-9BEF2DC324AE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -60,6 +64,10 @@ Global
 		{9EEF3DF8-F3D8-42EC-8CAC-796188F4089A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9EEF3DF8-F3D8-42EC-8CAC-796188F4089A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9EEF3DF8-F3D8-42EC-8CAC-796188F4089A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2739AC3-926F-4E89-B40F-9BEF2DC324AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2739AC3-926F-4E89-B40F-9BEF2DC324AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2739AC3-926F-4E89-B40F-9BEF2DC324AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2739AC3-926F-4E89-B40F-9BEF2DC324AE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{6B8392CA-E965-4378-B8D1-E18D9CB347E5} = {2EAA372F-B7F5-43E2-A605-45A4109C7E39}
@@ -70,5 +78,6 @@ Global
 		{B445A6AC-0CE0-47E8-810C-6736403740BD} = {A1242FDD-6FB1-4653-A97F-F9D2A5B30A9C}
 		{F535B0E8-3173-4A5A-BEC3-C1BBEAF3F8CE} = {A1242FDD-6FB1-4653-A97F-F9D2A5B30A9C}
 		{9EEF3DF8-F3D8-42EC-8CAC-796188F4089A} = {A1242FDD-6FB1-4653-A97F-F9D2A5B30A9C}
+		{C2739AC3-926F-4E89-B40F-9BEF2DC324AE} = {BB71B9B8-3CFE-49B7-ABEA-180E18F44721}
 	EndGlobalSection
 EndGlobal

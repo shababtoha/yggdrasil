@@ -121,7 +121,7 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> MoveRomansOutThenWardOne(AbilityContext c)
         {
-            yield return c.AskAlly("Choose up to two Romans here to move to your other lane.", "Move", u => u.IsRoman && c.CanMoveToOther(u), max: 2, min: 0);
+            yield return c.AskAlly("Choose two Romans here to move to your other lane.", "Move", u => u.IsRoman && c.CanMoveToOther(u), max: 2);
             var moved = new List<MythicUnit>();
             foreach (MythicUnit roman in c.Picked)
                 if (c.M.Move(roman, 1 - roman.Lane, c.Me, c.Ability)) moved.Add(roman);

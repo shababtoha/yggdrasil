@@ -1,0 +1,17 @@
+{
+  "name": "Yggdrasil.Protocol.Mythic",
+  "rootNamespace": "Yggdrasil.Protocol",
+  "references": [
+    "Yggdrasil.Rules",
+    "Yggdrasil.Protocol"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

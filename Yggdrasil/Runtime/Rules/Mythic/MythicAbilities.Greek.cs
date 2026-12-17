@@ -224,8 +224,10 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> OdysseusD(AbilityContext c)
         {
-            yield return c.AskAlly("\"Nobody\": choose an ally in Lane I to swap.", "Swap", u => !u.IsAnchored, lane: 0);
-            MythicUnit a = c.First;
+            bool canSwap = c.Allies(0).Any(u => u.OnBoard && !u.IsAnchored) && c.Allies(1).Any(u => u.OnBoard && !u.IsAnchored);
+            if (canSwap) yield return c.AskAlly("\"Nobody\": choose an ally in Lane I to swap.", "Swap", u => !u.IsAnchored, lane: 0);
+            else c.NoTarget(null, "pair of allies to swap");
+            MythicUnit a = canSwap ? c.First : null;
             if (a != null)
             {
                 yield return c.AskAlly("Choose an ally in Lane II to swap with " + a.Name + ".", "Swap", u => !u.IsAnchored, lane: 1);

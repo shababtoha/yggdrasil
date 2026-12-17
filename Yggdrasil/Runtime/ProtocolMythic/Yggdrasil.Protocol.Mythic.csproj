@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Yggdrasil.Protocol</RootNamespace>
+    <AssemblyName>Yggdrasil.Protocol.Mythic</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <Description>Maps the v0.3 rules engine (Yggdrasil.Rules.Mythic) to Yggdrasil.Protocol v3 DTOs, per seat.</Description>
+    <PackageId>Yggdrasil.Protocol.Mythic</PackageId>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rules\Yggdrasil.Rules.csproj" />
+    <ProjectReference Include="..\Protocol\Yggdrasil.Protocol.csproj" />
+  </ItemGroup>
+</Project>

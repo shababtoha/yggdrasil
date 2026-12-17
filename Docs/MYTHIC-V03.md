@@ -18,7 +18,7 @@ match.Pass(seat);  match.TimeOut(seat);
 * A match is deterministic from its setup, seed and action log: `MythicMatch.Replay(setup, actions)` rebuilds it (reconnects, server authority) and `Fork()` gives a throwaway copy (previews).
 * `MythicSnapshot.For(match, seat)` is the seat-filtered view. Events with `VisibleTo` set are private to that seat (draws, revealed hands).
 * `MythicRandomAI` plays a uniformly random legal, affordable card and random legal picks. It never makes an illegal move.
-* Protocol: `match.v3.play` / `match.v3.choose` / `match.v3.pass` commands, `match.v3.resolved` (events of the input in order, then the new state) and `match.v3.state`. `MythicProtocol` maps the engine to these DTOs per seat.
+* Protocol: `match.v3.play` / `match.v3.choose` / `match.v3.pass` commands, `match.v3.resolved` (events of the input in order, then the new state) and `match.v3.state`. `MythicProtocol` (assembly `Yggdrasil.Protocol.Mythic`) maps the engine to these DTOs per seat and rejects a stance other than Offense or Defense. Lane scores are always `[seat * 2 + lane]`.
 
 ## Match rules
 
@@ -42,6 +42,8 @@ match.Pass(seat);  match.TimeOut(seat);
 * Hades banishes every other unit defeated while he is on the board.
 * Destroy hits mortals only. Loki's Mistletoe is the exception against Invulnerable and Unchanging.
 * "Two targets" asks are mandatory up to the number available. "Up to" asks allow fewer (Neptune's Storm needs at least one).
+* Artemis's Hunters and Loki's Illusions are tokens, not Humans or mortals.
+* Neptune's Fair Winds and Janus's Gates Closed move two Romans when two can move.
 * Starter decks: two of each Human and one of each Hero (22 cards). A deck needs 2 different Gods, at least 5 mortals, at most 2 copies of a Human and 1 of a Hero.
 
 ## For the balance team

@@ -156,11 +156,12 @@ namespace Yggdrasil.Rules.Mythic
                 remaining += 1;
                 MythMoment("Ragnarok Foretold", source, "the hit deals 1 extra.");
             }
+            bool parisArrow = false;
             if (target.Has(Passive.InvulnerableExceptRanged))
             {
                 if (!ranged) return Immune(source, sourceSeat, target, ability, target.Name + " is Invulnerable except to Ranged damage.");
                 remaining += 1;
-                MythMoment("Paris's Arrow", target, "a Ranged hit finds Achilles's heel and deals 1 extra.");
+                parisArrow = true;
             }
             if (target.IsUnchanging) return Immune(source, sourceSeat, target, ability, target.Name + " is Unchanging; nothing can harm him.");
             if (kind == DamageKind.Lightning && target.Card.LightningImmune && !target.IsSilenced) return Immune(source, sourceSeat, target, ability, target.Name + " is immune to Lightning.");
@@ -191,6 +192,7 @@ namespace Yggdrasil.Rules.Mythic
                 remaining = target.Power - 1;
                 Emit(new MythicEvent { Kind = MythicEventKind.StatusRemoved, Seat = target.Seat, TargetUnitId = target.Id, Status = "Unbroken", Text = target.Name + " is Unbroken and survives at 1." });
             }
+            if (parisArrow) MythMoment("Paris's Arrow", target, "a Ranged hit finds Achilles's heel and deals 1 extra.");
             int powerBefore = target.Power;
             int applied = Math.Min(target.Power, remaining);
             target.Damage += applied;

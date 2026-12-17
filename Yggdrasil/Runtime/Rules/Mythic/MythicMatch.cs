@@ -505,7 +505,7 @@ namespace Yggdrasil.Rules.Mythic
             Emit(new MythicEvent
             {
                 Kind = MythicEventKind.RoundEnded, Winner = record.Winner, Seat = record.Winner,
-                LaneScores = new[] { record.Scores[0, 0], record.Scores[1, 0], record.Scores[0, 1], record.Scores[1, 1] },
+                LaneScores = new[] { record.Scores[0, 0], record.Scores[0, 1], record.Scores[1, 0], record.Scores[1, 1] },
                 Before = Seats[0].RoundWins, After = Seats[1].RoundWins, Status = record.Reason,
                 Text = record.Winner < 0 ? "Round " + Round + " is a tie; nobody scores." :
                     Seats[record.Winner].Name + " wins Round " + Round + " (" + record.Reason + "). Score " + Seats[0].RoundWins + "-" + Seats[1].RoundWins + "."

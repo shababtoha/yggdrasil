@@ -95,6 +95,13 @@ namespace Yggdrasil.Protocol
         public const string RematchRequested = "match.rematch_requested";
         public const string RematchDeclined = "match.rematch_declined";
         public const string RematchTimeout = "match.rematch_timeout";
+
+        // v0.3 match (see MythicPayloads.cs and Yggdrasil.Rules.Mythic).
+        public const string V3Play = "match.v3.play";
+        public const string V3Choose = "match.v3.choose";
+        public const string V3Pass = "match.v3.pass";
+        public const string V3State = "match.v3.state";
+        public const string V3Resolved = "match.v3.resolved";
     }
 
     public static class Err

@@ -1,0 +1,51 @@
+# v0.3 match engine (`Yggdrasil.Rules.Mythic`)
+
+The v0.3 card set (60 cards plus Baldr) runs on a new engine beside the old `BoardState`. The old engine and its tests are unchanged, so the current client keeps working until it moves over.
+
+## Using it
+
+```csharp
+var setup = MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, seed: 42); // or your own MythicSetup
+var match = new MythicMatch(setup);
+
+match.LegalPlays(seat);                       // every affordable card × lane × stance with room
+MythicResult r = match.Play(seat, cardInstanceId, lane, PlayStance.Offense);
+// r.Events: ordered MythicEvent list for this input (Damaged, Blocked, Moved, Defeated, Summoned, RoundEnded ...)
+if (match.Pending != null) r = match.Choose(match.Pending.Seat, picks); // targets, yes/no, cards
+match.Pass(seat);  match.TimeOut(seat);
+```
+
+* A match is deterministic from its setup, seed and action log: `MythicMatch.Replay(setup, actions)` rebuilds it (reconnects, server authority) and `Fork()` gives a throwaway copy (previews).
+* `MythicSnapshot.For(match, seat)` is the seat-filtered view. Events with `VisibleTo` set are private to that seat (draws, revealed hands).
+* `MythicRandomAI` plays a uniformly random legal, affordable card and random legal picks. It never makes an illegal move.
+* Protocol: `match.v3.play` / `match.v3.choose` / `match.v3.pass` commands, `match.v3.resolved` (events of the input in order, then the new state) and `match.v3.state`. `MythicProtocol` maps the engine to these DTOs per seat.
+
+## Match rules
+
+* Two lanes. Each round both players get 5 energy, can save up to 2, and alternate one card at a time, up to two plays each (Gods count). No free moves, no mulligan.
+* Opening hand 5, with at least two cards costing 3 or less. One card is drawn each round from round 2.
+* Every round scores. The player who wins more lanes wins the round; a 1-1 split goes to the higher total power; a full tie scores no one. First to 5 round wins, at most 9 rounds; after round 9 the most wins takes it, otherwise a draw.
+* The round winner opens the next round. After a full tie the opener alternates.
+* Rally: a player who lost the previous round (ties do not count) gets the Rally bonus on Hoplite, Legionary and Jarl.
+* Up to 10 units per side per lane.
+* Turn timer is the server's job. A timeout passes the turn; two in a row pass the round; a timeout during a choice takes the first allowed options.
+
+## Rule calls made where the spec was open
+
+* Armor reduces physical damage only, stacks, caps at 3. Ward blocks the next damage or Destroy. Gungnir ignores Ward and Armor.
+* Silence turns off printed passives and Last Deed, but not granted Ward, Armor or Anchor. Cleanse removes Silence, Petrify, Bound, enemy Anchor and stripped armor.
+* "Through next round" ends at the end of the following round.
+* Baldr's Oath and Horatius's Bridge make aimed damage in that lane hit the taunter, and redirect "highest power" hits. Area damage and non-damage effects ignore them.
+* Numa's Pax Numae stops every unit in that lane dealing damage this round. A ranged shot from the other lane still lands.
+* Last Deed is armed only when played in Offense, and fires only when an enemy causes the defeat.
+* Revived units come back as fresh units with 2 power and no play triggers.
+* Hades banishes every other unit defeated while he is on the board.
+* Destroy hits mortals only. Loki's Mistletoe is the exception against Invulnerable and Unchanging.
+* "Two targets" asks are mandatory up to the number available. "Up to" asks allow fewer (Neptune's Storm needs at least one).
+* Starter decks: two of each Human and one of each Hero (22 cards). A deck needs 2 different Gods, at least 5 mortals, at most 2 copies of a Human and 1 of a Hero.
+
+## For the balance team
+
+* Sigmund's Bloodied checks after he pays power, so it never triggers when he enters.
+* Berserker pays power then deals, so it effectively always deals 4.
+* Heracles's halving rounds 1 damage down to 0.

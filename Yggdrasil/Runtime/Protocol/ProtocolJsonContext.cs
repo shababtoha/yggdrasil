@@ -57,6 +57,20 @@ namespace Yggdrasil.Protocol
     [JsonSerializable(typeof(GuestAuthResponse))]
     [JsonSerializable(typeof(ServiceInfo))]
     [JsonSerializable(typeof(HealthStatus))]
+    [JsonSerializable(typeof(V3PlayPayload))]
+    [JsonSerializable(typeof(V3ChoosePayload))]
+    [JsonSerializable(typeof(V3EventView))]
+    [JsonSerializable(typeof(V3ResolvedPayload))]
+    [JsonSerializable(typeof(V3StateView))]
+    [JsonSerializable(typeof(V3SeatView))]
+    [JsonSerializable(typeof(V3CardView))]
+    [JsonSerializable(typeof(V3FallenView))]
+    [JsonSerializable(typeof(V3UnitView))]
+    [JsonSerializable(typeof(V3StatusView))]
+    [JsonSerializable(typeof(V3LaneEffectView))]
+    [JsonSerializable(typeof(V3RoundView))]
+    [JsonSerializable(typeof(V3ChoiceView))]
+    [JsonSerializable(typeof(V3PlayOptionView))]
     public partial class ProtocolJsonContext : JsonSerializerContext
     {
     }

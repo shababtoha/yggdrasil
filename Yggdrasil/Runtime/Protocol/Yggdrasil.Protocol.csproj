@@ -19,4 +19,9 @@
   <ItemGroup>
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Mapping/ converts the v0.3 rules engine to wire DTOs. The serializer generator compiles only the top folder. -->
+    <ProjectReference Include="..\Rules\Yggdrasil.Rules.csproj" />
+  </ItemGroup>
 </Project>

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New v0.3 engine in `Yggdrasil.Rules.Mythic`: all 60 v0.3 cards plus Baldr, two lanes, best-of-9 scoring where every round counts, round winner opens, Rally, ordered per-input event lists, deterministic replay, and a random AI that only plays legal, affordable cards. The old `BoardState` engine is unchanged. See `Docs/MYTHIC-V03.md`.
+- Protocol adds `match.v3.play`, `match.v3.choose`, `match.v3.pass`, `match.v3.state` and `match.v3.resolved` with `V3*` DTOs. `Yggdrasil.Protocol` now references `Yggdrasil.Rules` for the `MythicProtocol` mapper.
 - Roman "is here" and "if the target is" checks count a silenced ally. Text that says "unsilenced" still rejects them. Janus boosts Aeneas only while he is unsilenced, then Aeneas still strikes.
 - Brynhildr's Ward after Cleanse is optional, matching "up to one."
 - The Unity package compiles as C# 12 on netstandard2.1. Each runtime asmdef has a `csc.rsp`, and each assembly carries internal `init` and `required` polyfills. Static abstract interface members and ref fields stay unsupported.

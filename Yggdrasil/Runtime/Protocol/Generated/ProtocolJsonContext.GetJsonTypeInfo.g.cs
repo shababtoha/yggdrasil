@@ -252,6 +252,98 @@ namespace Yggdrasil.Protocol
             {
                 return Create_UnitViewArray(options);
             }
+            if (type == typeof(global::Yggdrasil.Protocol.V3CardView))
+            {
+                return Create_V3CardView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3CardView[]))
+            {
+                return Create_V3CardViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3ChoiceView))
+            {
+                return Create_V3ChoiceView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3ChoosePayload))
+            {
+                return Create_V3ChoosePayload(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3EventView))
+            {
+                return Create_V3EventView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3EventView[]))
+            {
+                return Create_V3EventViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3FallenView))
+            {
+                return Create_V3FallenView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3FallenView[]))
+            {
+                return Create_V3FallenViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3LaneEffectView))
+            {
+                return Create_V3LaneEffectView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3LaneEffectView[]))
+            {
+                return Create_V3LaneEffectViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3PlayOptionView))
+            {
+                return Create_V3PlayOptionView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3PlayOptionView[]))
+            {
+                return Create_V3PlayOptionViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3PlayPayload))
+            {
+                return Create_V3PlayPayload(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3ResolvedPayload))
+            {
+                return Create_V3ResolvedPayload(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3RoundView))
+            {
+                return Create_V3RoundView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3RoundView[]))
+            {
+                return Create_V3RoundViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3SeatView))
+            {
+                return Create_V3SeatView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3SeatView[]))
+            {
+                return Create_V3SeatViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3StateView))
+            {
+                return Create_V3StateView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3StatusView))
+            {
+                return Create_V3StatusView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3StatusView[]))
+            {
+                return Create_V3StatusViewArray(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3UnitView))
+            {
+                return Create_V3UnitView(options);
+            }
+            if (type == typeof(global::Yggdrasil.Protocol.V3UnitView[]))
+            {
+                return Create_V3UnitViewArray(options);
+            }
             if (type == typeof(global::Yggdrasil.Protocol.WelcomePayload))
             {
                 return Create_WelcomePayload(options);

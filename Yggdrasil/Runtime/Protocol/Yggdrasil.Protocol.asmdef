@@ -1,7 +1,9 @@
 {
   "name": "Yggdrasil.Protocol",
   "rootNamespace": "Yggdrasil.Protocol",
-  "references": [],
+  "references": [
+    "Yggdrasil.Rules"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

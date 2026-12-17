@@ -250,10 +250,11 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void RoundEndedEventCarriesLaneScoresAndScore()
         {
             var a = new Arena();
-            a.Ally("GR01", 0); a.Enemy("NO02", 1);
+            a.Ally("GR01", 0); a.Enemy("NO02", 0);
             a.NextRound();
             MythicEvent e = a.All(MythicEventKind.RoundEnded).Last();
-            Assert.That(e.LaneScores, Is.EqualTo(new[] { 3, 0, 0, 2 }));
+            // [seat * 2 + lane]: seat 0 has 3 in Lane I, seat 1 has 2 in Lane I.
+            Assert.That(e.LaneScores, Is.EqualTo(new[] { 3, 0, 2, 0 }));
             Assert.That(e.Winner, Is.EqualTo(0));
             Assert.That(e.Before, Is.EqualTo(1));
             Assert.That(e.After, Is.EqualTo(0));

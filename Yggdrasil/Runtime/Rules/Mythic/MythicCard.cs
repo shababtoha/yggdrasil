@@ -395,7 +395,7 @@ namespace Yggdrasil.Rules.Mythic
                 .M("Goddess of the hearth whose flame must never go out.", "Spread damage, Silence.");
 
             // ---------------- Tokens ----------------
-            Add(new MythicCard(HunterTokenId, "Hunter of Artemis", Greek, CardClass.Human, 0, 2, ranged: true)
+            Add(new MythicCard(HunterTokenId, "Hunter of Artemis", Greek, CardClass.Token, 0, 2, ranged: true)
                 .M("Summoned by Artemis's Sacred Hunt.", ""), token: true);
             Add(new MythicCard(IllusionTokenId, "Illusion", Norse, CardClass.Token, 0, 1)
                 .M("One of Loki's shapes. It dies with him.", ""), token: true);

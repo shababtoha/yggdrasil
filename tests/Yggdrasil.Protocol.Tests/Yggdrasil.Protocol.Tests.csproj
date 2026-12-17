@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Yggdrasil\Runtime\Protocol\Yggdrasil.Protocol.csproj" />
+    <ProjectReference Include="..\..\Yggdrasil\Runtime\ProtocolMythic\Yggdrasil.Protocol.Mythic.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Yggdrasil.Rules.Mythic;
@@ -71,8 +72,27 @@ namespace Yggdrasil.Protocol
             State = State(match, seat),
         };
 
+        /// <summary>Reads "Offense" or "Defense" (any case). Anything else, including a missing stance, is rejected.</summary>
+        public static bool TryParseStance(string? value, out PlayStance stance)
+        {
+            stance = PlayStance.Offense;
+            if (string.Equals(value, "Offense", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(value, "Defense", StringComparison.OrdinalIgnoreCase)) { stance = PlayStance.Defense; return true; }
+            return false;
+        }
+
+        /// <summary>Turns a play command into an engine action. Returns false with no action when the stance is not Offense or Defense.</summary>
+        public static bool TryPlay(int seat, V3PlayPayload payload, out MythicAction? action)
+        {
+            action = null;
+            if (payload == null || !TryParseStance(payload.Stance, out PlayStance stance)) return false;
+            action = MythicAction.Play(seat, payload.CardInstanceId, payload.Lane, stance);
+            return true;
+        }
+
+        /// <summary>Like TryPlay, but throws ArgumentException for an unknown stance.</summary>
         public static MythicAction Play(int seat, V3PlayPayload payload) =>
-            MythicAction.Play(seat, payload.CardInstanceId, payload.Lane, payload.Stance == "Defense" ? PlayStance.Defense : PlayStance.Offense);
+            TryPlay(seat, payload, out MythicAction? action) ? action! : throw new ArgumentException("Stance must be Offense or Defense, not '" + payload?.Stance + "'.", nameof(payload));
 
         public static MythicAction Choose(int seat, V3ChoosePayload payload) => MythicAction.Choose(seat, payload.Picks ?? new int[0]);
 

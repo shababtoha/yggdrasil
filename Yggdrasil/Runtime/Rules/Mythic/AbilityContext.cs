@@ -51,7 +51,7 @@ namespace Yggdrasil.Rules.Mythic
         public MythicUnit First => Picked.FirstOrDefault();
         public bool Yes => Answer.Length > 0 && Answer[0] == 1;
 
-        void NoTarget(MythicUnit source, string what)
+        public void NoTarget(MythicUnit source, string what)
         {
             M.Emit(new MythicEvent { Kind = MythicEventKind.NoTarget, Seat = Seat, SourceUnitId = (source ?? Me).Id, CardId = (source ?? Me).CardId, Lane = (source ?? Me).Lane, Ability = Ability, Text = (source ?? Me).Name + "'s " + Ability + " found no " + what + "." });
         }

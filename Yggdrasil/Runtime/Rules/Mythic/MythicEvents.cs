@@ -67,6 +67,8 @@ namespace Yggdrasil.Rules.Mythic
         public int Lane = -1;
         public int ToLane = -1;
         public int Amount;
+        /// <summary>Damaged: the hit after Armor, resistances and halving, before it is capped at the target's Power (and before Unbroken). Amount is the Power actually lost.</summary>
+        public int Incoming;
         public int Before;
         public int After;
         public DamageKind? DamageKind;

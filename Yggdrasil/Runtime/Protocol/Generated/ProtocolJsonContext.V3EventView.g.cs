@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] V3EventViewPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[23];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[24];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
             {
@@ -281,6 +281,25 @@ namespace Yggdrasil.Protocol
                 IsVirtual = false,
                 DeclaringType = typeof(global::Yggdrasil.Protocol.V3EventView),
                 Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.V3EventView)obj).Incoming,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3EventView)obj).Incoming = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "Incoming",
+                JsonPropertyName = null
+            };
+            
+            properties[12] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info12);
+
+            var info13 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.V3EventView),
+                Converter = null,
                 Getter = static obj => ((global::Yggdrasil.Protocol.V3EventView)obj).Before,
                 Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3EventView)obj).Before = value!,
                 IgnoreCondition = null,
@@ -291,9 +310,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[12] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info12);
+            properties[13] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info13);
 
-            var info13 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            var info14 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -310,9 +329,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[13] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info13);
+            properties[14] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info14);
 
-            var info14 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info15 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -329,9 +348,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[14] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info14);
+            properties[15] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info15);
 
-            var info15 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info16 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -348,9 +367,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[15] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info15);
+            properties[16] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info16);
 
-            var info16 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info17 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -367,9 +386,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[16] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info16);
+            properties[17] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info17);
 
-            var info17 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info18 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -386,9 +405,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[17] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info17);
+            properties[18] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info18);
 
-            var info18 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string[]>
+            var info19 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string[]>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -405,9 +424,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[18] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string[]>(options, info18);
+            properties[19] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string[]>(options, info19);
 
-            var info19 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int[]>
+            var info20 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int[]>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -424,9 +443,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[19] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int[]>(options, info19);
+            properties[20] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int[]>(options, info20);
 
-            var info20 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int[]>
+            var info21 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int[]>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -443,9 +462,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[20] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int[]>(options, info20);
+            properties[21] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int[]>(options, info21);
 
-            var info21 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            var info22 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -462,9 +481,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[21] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info21);
+            properties[22] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info22);
 
-            var info22 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
+            var info23 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -481,7 +500,7 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[22] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info22);
+            properties[23] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info23);
 
             return properties;
         }
@@ -518,6 +537,7 @@ namespace Yggdrasil.Protocol
             writer.WriteNumber(PropName_lane, ((global::Yggdrasil.Protocol.V3EventView)value).Lane);
             writer.WriteNumber(PropName_toLane, ((global::Yggdrasil.Protocol.V3EventView)value).ToLane);
             writer.WriteNumber(PropName_amount, ((global::Yggdrasil.Protocol.V3EventView)value).Amount);
+            writer.WriteNumber(PropName_incoming, ((global::Yggdrasil.Protocol.V3EventView)value).Incoming);
             writer.WriteNumber(PropName_before, ((global::Yggdrasil.Protocol.V3EventView)value).Before);
             writer.WriteNumber(PropName_after, ((global::Yggdrasil.Protocol.V3EventView)value).After);
             string __value_DamageKind = ((global::Yggdrasil.Protocol.V3EventView)value).DamageKind;

@@ -59,7 +59,7 @@ namespace Yggdrasil.Protocol
         {
             Index = e.Index, ActionIndex = e.ActionIndex, Round = e.Round, Kind = e.Kind.ToString(), Seat = e.Seat,
             SourceUnitId = e.SourceUnitId, TargetUnitId = e.TargetUnitId, CardId = e.CardId, CardInstanceId = e.CardInstanceId,
-            Lane = e.Lane, ToLane = e.ToLane, Amount = e.Amount, Before = e.Before, After = e.After,
+            Lane = e.Lane, ToLane = e.ToLane, Amount = e.Amount, Incoming = e.Incoming, Before = e.Before, After = e.After,
             DamageKind = e.DamageKind?.ToString(), Stance = e.Stance?.ToString(), Status = e.Status, Ability = e.Ability,
             CardIds = e.CardIds?.ToArray(), CardInstanceIds = e.CardInstanceIds?.ToArray(), LaneScores = e.LaneScores, Winner = e.Winner, Text = e.Text,
         };

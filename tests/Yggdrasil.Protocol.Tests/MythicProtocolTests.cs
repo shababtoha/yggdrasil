@@ -82,6 +82,7 @@ namespace Yggdrasil.Protocol.Tests
                     Assert.Equal(seat, read.State.YourSeat);
                     if (read.State.Choice != null) Assert.Equal(seat, read.State.Choice.Seat);
                     Assert.All(read.Events!.Where(e => e.Kind == "CardDrawn" && e.Seat != seat), e => Assert.Null(e.CardId));
+                    Assert.All(read.Events!.Where(e => e.Kind == "Damaged"), e => Assert.True(e.Incoming >= e.Amount && e.Amount > 0));
                 }
             }
             Assert.True(match.Over);

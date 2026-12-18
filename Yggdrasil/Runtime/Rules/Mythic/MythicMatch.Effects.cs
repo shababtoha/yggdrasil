@@ -200,6 +200,12 @@ namespace Yggdrasil.Rules.Mythic
                 target.UnbrokenSpent = true;
                 remaining = target.Power - 1;
                 Emit(new MythicEvent { Kind = MythicEventKind.StatusRemoved, Seat = target.Seat, TargetUnitId = target.Id, Status = "Unbroken", Text = target.Name + " is Unbroken and survives at 1." });
+                if (remaining <= 0)
+                {
+                    // Already at 1: Unbroken absorbs the whole hit, so it counts as blocked (Ragnarok and the repeating hit are kept).
+                    result.Blocked = true;
+                    return result;
+                }
             }
             if (ragnarok)
             {

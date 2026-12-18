@@ -21,7 +21,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(theseus.Power, Is.EqualTo(4));
             Assert.That(far.Power, Is.EqualTo(4), "Unwounded Sigmund stays quiet.");
             Assert.That(a.M.Events.Any(e => e.Kind == MythicEventKind.AbilityUsed && e.Ability == "Bloodied" && e.SourceUnitId == hurt.Id), Is.True);
-            Assert.That(whole.Card.Passives.HasFlag(Passive.Bloodied), Is.True);
+            Assert.That(whole.Card.Passives.HasFlag(Passive.Bloodied), Is.False, "Balance pass 2: Sigmund lost Bloodied.");
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void MarsCallsTwoAndRaiderStrikesForTwo()
+        public void MarsCallsTwoAndRaiderStrikesForOne()
         {
             var a = new Arena();
             a.Ally("RO01"); a.Ally("RO02"); a.Ally("RO06");
@@ -96,7 +96,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var b = new Arena();
             MythicUnit e = b.Enemy("GR12");
             b.O("NO01", 0, seat: 0); b.Pick(e);
-            Assert.That(e.Power, Is.EqualTo(2));
+            Assert.That(e.Power, Is.EqualTo(3));
         }
 
         [Test]
@@ -225,6 +225,45 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit hop = a.Enemy("GR01");
             a.M.DealDamage(null, 0, hop, 2, DamageKind.Physical, DamageFlags.None, "t");
             Assert.That(a.All(MythicEventKind.Damaged).Last().Incoming, Is.EqualTo(1), "After Armor 1.");
+        }
+
+        [Test]
+        public void BalancePassTwoAbilities()
+        {
+            var a = new Arena();
+            MythicUnit hop = a.Enemy("GR01"); hop.Ward = true;
+            a.O("GR06"); a.Pick(hop);
+            Assert.That(hop.Ward, Is.False);
+            Assert.That(hop.Armor, Is.EqualTo(0));
+            Assert.That(hop.Power, Is.EqualTo(2), "Rite of Unbinding strips, then deals 1.");
+
+            var b = new Arena();
+            MythicUnit x = b.Enemy("NO09"), y = b.Enemy("NO05"), stuck = b.Enemy("NO02");
+            b.M.GiveAnchor(stuck, null, false, "t");
+            b.O("GR17");
+            Assert.That(b.Offers(stuck), Is.False);
+            b.Pick(x, y);
+            Assert.That(x.Lane == 1 && y.Lane == 1, Is.True);
+            Assert.That(x.Damage, Is.EqualTo(1), "Outmaneuver deals 1 to each enemy moved.");
+            Assert.That(y.Damage, Is.EqualTo(1));
+
+            var c = new Arena();
+            MythicUnit peltasted = c.Ally("GR01");
+            c.D("GR02"); c.Pick(peltasted);
+            Assert.That(peltasted.Power, Is.EqualTo(4), "Peltast still Boosts 1; only the Sailor changed.");
+        }
+
+        [Test]
+        public void UnbrokenAbsorbingAWholeHitKeepsRagnarokAndTheRepeatingHit()
+        {
+            var a = new Arena();
+            MythicUnit thor = a.Ally("NO16"); thor.RagnarokPrimed = true;
+            MythicUnit sig = a.Enemy("NO10"); sig.Damage = 3;
+            a.M.DealDamage(thor, 0, sig, 2, DamageKind.Physical, DamageFlags.Repeating, "t");
+            Assert.That(sig.OnBoard && sig.Power == 1 && sig.UnbrokenSpent, Is.True);
+            Assert.That(thor.RagnarokPrimed, Is.True);
+            Assert.That(sig.RepeatingHitRound, Is.Not.EqualTo(a.M.Round));
+            Assert.That(a.All(MythicEventKind.Damaged).Any(e => e.TargetUnitId == sig.Id), Is.False);
         }
     }
 }

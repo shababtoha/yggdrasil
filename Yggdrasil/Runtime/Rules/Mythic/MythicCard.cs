@@ -39,7 +39,7 @@ namespace Yggdrasil.Rules.Mythic
         TwoFaces = 1 << 11,
         /// <summary>Loki: arrives with two 1-Power Illusions that die with him.</summary>
         IllusionArrival = 1 << 12,
-        /// <summary>Berserker, Sigmund: at the end of each round, if wounded, deal 1 to an enemy here.</summary>
+        /// <summary>Berserker: at the end of each round, if wounded, deal 1 to an enemy here.</summary>
         Bloodied = 1 << 13,
     }
 
@@ -150,18 +150,18 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Asclepius's Art", "Cleanse an ally here and heal it 3.")
                 .M("Followers of Asclepius, god of medicine.", "Burst damage that kills outright.");
             Add(new MythicCard("GR05", "Demeter's Farmer", Greek, CardClass.Human, 1, 2))
-                .O("Harvest", "Boost another Human here 1.")
+                .O("Harvest", "Boost another Human here 2.")
                 .D("Bread", "Heal a Human here 2.")
                 .M("Demeter gave grain and farming to mortals.", "Anything; it is a cheap filler.");
             Add(new MythicCard("GR06", "Temple Priest", Greek, CardClass.Human, 2, 2))
-                .O("Rite of Unbinding", "Remove Ward and Armor from an enemy mortal here.")
+                .O("Rite of Unbinding", "Remove Ward and Armor from an enemy mortal here, then deal 1 to it.")
                 .D("Purification", "Cleanse an ally here.")
                 .M("Priests performed purification rites.", "Silence on the priest first.");
             Add(new MythicCard("GR07", "Aegean Sailor", Greek, CardClass.Human, 3, 3))
-                .O("Island Hop", "Move another allied mortal here to your other lane and Boost it 1.")
+                .O("Island Hop", "Move another allied mortal here to your other lane and Boost it 2.")
                 .D("Know the Sea", "Two allies here get Water Resistance 2 and heal 1.")
                 .M("Greek sea traders and colonists.", "Damage on the unit it moved.");
-            Add(new MythicCard("GR08", "King Agamemnon", Greek, CardClass.Human, 4, 3))
+            Add(new MythicCard("GR08", "King Agamemnon", Greek, CardClass.Human, 4, 4))
                 .P("Mustered Host: at round end, with two other allied Greek Humans here, Boost self 1 (max 2).", Passive.MusteredHost)
                 .O("Lead the Achaeans", "Boost two other Greek Humans here 1.")
                 .D("High King's Guard", "Give a Human here Ward and Anchor.")
@@ -176,7 +176,7 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Labour", "Deal 4 to an enemy here; 6 instead to a God or a unit with 6+ Power.")
                 .D("Hold Up the Sky", "Every ally here gets Armor 1 through next round.")
                 .M("Strongest hero; held the sky for Atlas.", "Lightning and Arcane damage, Tyr's Binding, Hades.");
-            Add(new MythicCard("GR11", "Perseus", Greek, CardClass.Hero, 4, 3))
+            Add(new MythicCard("GR11", "Perseus", Greek, CardClass.Hero, 4, 4))
                 .O("Medusa's Head", "Petrify an enemy mortal here (Silence it; it can't gain Power through next round), then deal 2 to it.")
                 .D("Mirror Shield", "Give an ally here Ward.")
                 .M("Beheaded Medusa using Athena's polished shield.", "Cleanse.");
@@ -185,7 +185,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Ariadne's Thread", "Move an ally from your other lane here and heal it 3.")
                 .M("Killed the Minotaur, escaped the Labyrinth by a thread.", "Ward on the big unit, Anchor.");
             Add(new MythicCard("GR13", "Odysseus", Greek, CardClass.Hero, 4, 3))
-                .O("Trojan Horse", "Move an enemy here to its other lane, then deal 2 to it.")
+                .O("Trojan Horse", "Move an enemy here to its other lane, then deal 3 to it.")
                 .D("\"Nobody\"", "Swap two of your allies between lanes; Odysseus can't be targeted by enemies through next round.")
                 .M("The trickster who won Troy and fooled the Cyclops.", "Anchor.");
             Add(new MythicCard("GR14", "Atalanta", Greek, CardClass.Hero, 3, 3, ranged: true))
@@ -207,10 +207,10 @@ namespace Yggdrasil.Rules.Mythic
                 .M("Ruler of the underworld; the dead never leave his realm.", "Ward blocks the Destroy. Gods are immune.");
             Add(new MythicCard("GR17", "Athena", Greek, CardClass.God, 4, 4))
                 .P("Aegis: damage to Athena is halved, rounded up.", Passive.HalveAll)
-                .O("Outmaneuver", "Move up to two enemies here to their other lane.")
+                .O("Outmaneuver", "Move up to two enemies here to their other lane; deal 1 to each one moved.")
                 .D("Owl's Counsel", "Two allies here get Armor 1 and Anchor through next round.")
                 .M("Goddess of wisdom and strategic war; carries the Aegis.", "Anchor, Arcane damage.");
-            Add(new MythicCard("GR19", "Apollo", Greek, CardClass.God, 5, 4, ranged: true))
+            Add(new MythicCard("GR19", "Apollo", Greek, CardClass.God, 5, 5, ranged: true))
                 .O("Plague Arrows", "Deal 1 to every enemy here now and again at the start of next round.")
                 .D("Paean", "Cleanse two allies and heal each 3.")
                 .M("Sent plague arrows on the Greeks at Troy; god of healing.", "Armor 1 cancels every hit; Ward.");
@@ -220,8 +220,8 @@ namespace Yggdrasil.Rules.Mythic
                 .M("Goddess of the hunt.", "Healing, Ward, spread damage vs Hunters.");
 
             // ---------------- Norse: damage ----------------
-            Add(new MythicCard("NO01", "Raider", Norse, CardClass.Human, 2, 3))
-                .O("Strike Fast", "Deal 2 to an enemy here. Raid: Boost self 2.")
+            Add(new MythicCard("NO01", "Raider", Norse, CardClass.Human, 2, 2))
+                .O("Strike Fast", "Deal 1 to an enemy here. Raid: Boost self 2.")
                 .D("Carry Off the Plunder", "Move a wounded ally here to your other lane and heal it 2.")
                 .M("Viking coastal raiders.", "Armor (blocks the 1 damage, so no Raid).");
             Add(new MythicCard("NO02", "Shieldbearer", Norse, CardClass.Human, 2, 2))
@@ -259,7 +259,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Dragon's Blood", "Sigurd gains Ward and Armor 1 through next round, and you see two random cards in the opponent's hand.")
                 .M("Slew the dragon Fafnir.", "Go wide, Ward.");
             Add(new MythicCard("NO10", "Sigmund", Norse, CardClass.Hero, 4, 4))
-                .P("Unbroken: once, when damage would defeat him, he survives at 1. Bloodied: at the end of each round, if Sigmund is wounded, he deals 1 to an enemy here.", Passive.Unbroken | Passive.Bloodied)
+                .P("Unbroken: once, when damage would defeat him, he survives at 1.", Passive.Unbroken)
                 .O("Gram", "Deal 3 to an enemy here.")
                 .D("Volsung Legacy", "Another Hero here gets Boost 1 and Armor 1 through next round.")
                 .M("Pulled Gram from the tree Branstock.", "Destroy, Silence.");
@@ -283,11 +283,11 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Gungnir", "Deal 4 to an enemy in either lane. Ward and Armor can't block it.")
                 .D("Hugin and Munin", "Draw 2 cards, return 1 to the bottom of your deck, and see the opponent's hand.")
                 .M("The Allfather; his spear never missed.", "Baldr, Invulnerable, Tyr's Binding.");
-            Add(new MythicCard("NO16", "Thor", Norse, CardClass.God, 7, 6)).P("Lightning Resistance 1.")
+            Add(new MythicCard("NO16", "Thor", Norse, CardClass.God, 7, 5)).P("Lightning Resistance 1.")
                 .O("Mjolnir", "Deal 5 Lightning to an enemy here, then 2 Lightning to a different enemy here.")
                 .D("Defender of Midgard", "Thor gains Ward; two allies here get Armor 1 through next round.")
                 .M("Strongest god; his hammer always returned.", "Lightning Immunity, Ward, Numa's Peace.").LightningResistance = 1;
-            Add(new MythicCard("NO19", "Tyr", Norse, CardClass.God, 4, 5))
+            Add(new MythicCard("NO19", "Tyr", Norse, CardClass.God, 4, 4))
                 .O("Binding of Fenrir", "Pay 2 Power. Silence and Anchor an enemy here; it can't deal damage through next round.")
                 .D("Oath of Tyr", "Two allies here get Ward and Anchor through next round.")
                 .M("God of law; gave his hand so Fenrir could be bound.", "Cleanse.");
@@ -305,7 +305,7 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Mistletoe", "Destroy an enemy here that can't be damaged (Invulnerable or Unchanging); otherwise deal 2 to it.")
                 .D("Shapeshift", "Give an ally here Ward.")
                 .M("Trickster and shapeshifter; killed Baldr with mistletoe.", "Spread damage, Silence.");
-            Add(new MythicCard("NO21", "Baldr", Norse, CardClass.God, 5, 5))
+            Add(new MythicCard("NO21", "Baldr", Norse, CardClass.God, 5, 4))
                 .P("Unchanging: his Power can't be damaged, Boosted, healed or reduced.", Passive.Unchanging)
                 .O("Oath of All Things", "This round, enemy damage aimed at allies here must target Baldr instead.")
                 .D("Light of Asgard", "Heal every ally here 2.")
@@ -370,20 +370,20 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Volscian Spear", "Strike 1 ignoring Armor, then you may move her to your other lane.")
                 .D("Swift as the Wind", "Camilla gains Ward and you may move a Roman here to your other lane.")
                 .M("Warrior maiden so fast she could run over grain.", "Ward, Anchor.").Formation = 1;
-            Add(new MythicCard("RO15", "Jupiter", Roman, CardClass.God, 6, 6)).P("Lightning Resistance 1.")
+            Add(new MythicCard("RO15", "Jupiter", Roman, CardClass.God, 6, 5)).P("Lightning Resistance 1.")
                 .O("Optimus Maximus", "Strike 3 Lightning at an enemy in either lane, then Boost up to two other Romans here 1.")
                 .D("Jupiter's Eagle", "Give two Romans here Ward.")
                 .M("Best and greatest king of the gods.", "Lightning Immunity, Destroy.").LightningResistance = 1;
-            Add(new MythicCard("RO17", "Mars", Roman, CardClass.God, 5, 4))
+            Add(new MythicCard("RO17", "Mars", Roman, CardClass.God, 5, 5))
                 .P("Father of Rome: while Mars is on the board, your Romans' Strike bonus can reach +3.", Passive.FatherOfRome)
                 .O("Call to War", "Boost two other Romans here 1.")
                 .D("Gradivus", "Two Romans here get Armor 1 through next round; each makes its Strike 1.")
                 .M("God of war, father of Romulus and Remus.", "Kill Mars, spread damage.");
-            Add(new MythicCard("RO18", "Minerva", Roman, CardClass.God, 4, 3))
+            Add(new MythicCard("RO18", "Minerva", Roman, CardClass.God, 4, 4))
                 .O("Owl of Minerva", "See the opponent's hand, then Silence an enemy here through next round and deal 1 Arcane to it.")
                 .D("Craftwork", "Cleanse two Romans here; each gets Armor 1 through next round.")
                 .M("Roman goddess of wisdom, crafts and strategy.", "Cleanse.");
-            Add(new MythicCard("RO16", "Neptune", Roman, CardClass.God, 5, 4)).P("Water Immunity.")
+            Add(new MythicCard("RO16", "Neptune", Roman, CardClass.God, 5, 5)).P("Water Immunity.")
                 .O("Storm", "Strike 1 Water at up to three different enemies here.")
                 .D("Fair Winds", "Move two Romans here to your other lane; give one Ward.")
                 .M("Roman god of the sea.", "Water Resistance, Armor.").WaterImmune = true;
@@ -392,7 +392,7 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Gates of War Open", "Move a Roman from your other lane here; it makes its Strike 1.")
                 .D("Gates Closed", "Move two Romans here to your other lane; give one Ward.")
                 .M("Two-faced god of gates and beginnings.", "Silence turns off Two Faces.");
-            Add(new MythicCard("RO20", "Vesta", Roman, CardClass.God, 5, 4))
+            Add(new MythicCard("RO20", "Vesta", Roman, CardClass.God, 5, 5))
                 .O("Eternal Flame", "Command twice: two different other Romans here each make their Strike 1.")
                 .D("Keep the Hearth", "Heal three Romans here 2; give one Ward.")
                 .M("Goddess of the hearth whose flame must never go out.", "Spread damage, Silence.");

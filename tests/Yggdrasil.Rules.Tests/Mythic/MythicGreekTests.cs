@@ -19,7 +19,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.Enemy("NO06").Damage = 0;
             a.O("NO01", 0, seat: 1);
             a.Pick(hop);
-            Assert.That(hop.Power, Is.EqualTo(2), "Armor 1 cuts the Raider's 2 to 1.");
+            Assert.That(hop.Power, Is.EqualTo(3), "Armor 1 stops the Raider's 1.");
 
             MythicUnit farmer = a.Ally("GR05");
             a.D("GR01");
@@ -75,7 +75,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.O("GR03");
             Assert.That(a.Offers(far), Is.True);
             a.Pick(far);
-            Assert.That(far.Power, Is.EqualTo(1));
+            Assert.That(far.OnBoard, Is.False, "2 damage defeats a 2-Power Raider.");
             MythicUnit ally = a.Ally("GR05");
             a.D("GR03"); a.Pick(ally);
             Assert.That(ally.Ward, Is.True);
@@ -105,10 +105,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.O("GR05");
             Assert.That(a.Offers(hero), Is.False);
             a.Pick(hop);
-            Assert.That(hop.Power, Is.EqualTo(4));
+            Assert.That(hop.Power, Is.EqualTo(5), "Harvest Boosts 2.");
             hop.Damage = 3;
             a.D("GR05"); a.Pick(hop);
-            Assert.That(hop.Power, Is.EqualTo(3));
+            Assert.That(hop.Power, Is.EqualTo(4));
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit hop = a.Ally("GR01");
             a.O("GR07"); a.Pick(hop);
             Assert.That(hop.Lane, Is.EqualTo(1));
-            Assert.That(hop.Power, Is.EqualTo(4));
+            Assert.That(hop.Power, Is.EqualTo(5), "Island Hop Boosts 2.");
             MythicUnit f = a.Ally("GR05"); f.Damage = 1;
             MythicUnit sailor = a.D("GR07");
             a.Pick(f, sailor);
@@ -160,9 +160,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(h1.Power, Is.EqualTo(4));
             Assert.That(h2.Power, Is.EqualTo(3));
             a.NextRound();
-            Assert.That(aga.Power, Is.EqualTo(4), "Mustered Host.");
+            Assert.That(aga.Power, Is.EqualTo(5), "Mustered Host.");
             a.NextRound(); a.NextRound();
-            Assert.That(aga.Power, Is.EqualTo(5), "Max 2.");
+            Assert.That(aga.Power, Is.EqualTo(6), "Max 2.");
             a.D("GR08"); a.Pick(h1);
             Assert.That(h1.Ward && h1.IsAnchored, Is.True);
         }
@@ -251,6 +251,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = new Arena();
             MythicUnit low = a.Enemy("NO02"), high = a.Enemy("NO16");
+            high.Boost = 1; // Thor at 6 Power, so Slayer of the Minotaur applies
             MythicUnit th = a.O("GR12");
             Assert.That(a.Pending, Is.Null, "Single highest is automatic.");
             Assert.That(high.Power, Is.EqualTo(3), "Thor 6 takes 3 physical; Lightning Resistance does not apply.");
@@ -271,17 +272,17 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(a.Options, Is.EquivalentTo(new[] { x.Id, y.Id }));
             a.Pick(y);
             Assert.That(y.OnBoard, Is.False);
-            Assert.That(x.Power, Is.EqualTo(3));
+            Assert.That(x.Power, Is.EqualTo(2));
         }
 
         [Test]
         public void OdysseusTrojanHorseAndNobody()
         {
             var a = new Arena();
-            MythicUnit e = a.Enemy("NO01");
+            MythicUnit e = a.Enemy("NO09");
             MythicUnit od = a.O("GR13"); a.Pick(e);
             Assert.That(e.Lane, Is.EqualTo(1));
-            Assert.That(e.Power, Is.EqualTo(1));
+            Assert.That(e.Power, Is.EqualTo(1), "Trojan Horse deals 3.");
             MythicUnit anchored = a.Enemy("NO02"); a.M.GiveAnchor(anchored, null, false, "t");
             a.O("GR13"); a.Pick(anchored);
             Assert.That(anchored.Lane, Is.EqualTo(0), "Anchor stops the move; the hit still lands.");
@@ -320,7 +321,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(small.Power, Is.EqualTo(2));
             MythicUnit thor = a.Enemy("NO16", 1);
             a.O("GR15");
-            Assert.That(thor.Power, Is.EqualTo(2), "Lightning Resistance 1: 5 becomes 4.");
+            Assert.That(thor.Power, Is.EqualTo(1), "Lightning Resistance 1: 5 becomes 4.");
             MythicUnit x = a.Ally("GR05"), y = a.Ally("GR01");
             MythicUnit z = a.D("GR15");
             Assert.That(a.Offers(z), Is.False);
@@ -401,7 +402,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void ApolloPlagueHitsNowAndNextRoundAndPaeanCleansesTwoAnywhere()
         {
             var a = new Arena();
-            MythicUnit x = a.Enemy("NO01"), y = a.Enemy("NO04"), hop = a.Enemy("GR01"), ach = a.Enemy("GR10");
+            MythicUnit x = a.Enemy("NO05"), y = a.Enemy("NO04"), hop = a.Enemy("GR01"), ach = a.Enemy("GR10");
             a.O("GR19");
             Assert.That(x.Power, Is.EqualTo(2));
             Assert.That(y.OnBoard, Is.False);
@@ -424,7 +425,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit wounded = a.Enemy("NO09", 1); wounded.Damage = 1;
             MythicUnit fresh = a.Enemy("NO10", 0);
-            MythicUnit woundedGod = a.Enemy("NO19", 0); woundedGod.Damage = 1;
+            MythicUnit woundedGod = a.Enemy("NO15", 0); woundedGod.Damage = 1;
             a.O("GR20"); a.Pick(wounded);
             Assert.That(wounded.OnBoard, Is.False);
             Assert.That(a.All(MythicEventKind.Destroyed).Count(), Is.EqualTo(1));

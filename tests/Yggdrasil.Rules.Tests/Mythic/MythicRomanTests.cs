@@ -160,7 +160,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.O("RO02");
             Assert.That(a.Pending == null || a.Pending.Kind == ChoiceKind.YesNo, Is.True);
             if (a.Pending != null) a.No();
-            Assert.That(e.Power, Is.EqualTo(3));
+            Assert.That(e.Power, Is.EqualTo(2));
             MythicUnit archer = a.Ally("GR03", 1);
             a.O("GR03", 1);
             Assert.That(a.Offers(e), Is.True, "Peace stops units in the lane, not shots from the other lane.");
@@ -193,7 +193,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = new Arena();
             a.Ally("RO01"); a.Ally("RO02"); a.Ally("RO06");
-            MythicUnit e = a.Enemy("NO16");
+            MythicUnit e = a.Enemy("NO16"); e.Boost = 1;
             MythicUnit rom = a.O("RO10");
             Assert.That(rom.Power, Is.EqualTo(6));
             a.Pick(e);
@@ -290,7 +290,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(x.Power, Is.EqualTo(3));
             Assert.That(y.Power, Is.EqualTo(3));
             Assert.That(z.Power, Is.EqualTo(zBefore));
-            Assert.That(jup.Power, Is.EqualTo(6));
+            Assert.That(jup.Power, Is.EqualTo(5));
             a.D("RO15"); a.Pick(x, y);
             Assert.That(x.Ward && y.Ward, Is.True);
         }
@@ -301,7 +301,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit r = a.Ally("RO01");
             r.Boost = 5;
-            MythicUnit e = a.Enemy("NO16");
+            MythicUnit e = a.Enemy("NO16"); e.Boost = 1;
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2));
             MythicUnit mars = a.O("RO17");
             a.Pick(r);
@@ -341,7 +341,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.O("RO16");
             Assert.That(a.Pending.Max, Is.EqualTo(3));
             a.Pick(x, y, z);
-            Assert.That(x.Power == 2 && y.Power == 1 && !z.OnBoard && w.Power == 2, Is.True);
+            Assert.That(x.Power == 1 && y.Power == 1 && !z.OnBoard && w.Power == 2, Is.True);
             MythicUnit poseidon = a.Enemy("GR16");
             a.O("RO16"); a.Pick(poseidon);
             Assert.That(poseidon.Power, Is.EqualTo(5), "Water Immunity.");
@@ -379,6 +379,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = new Arena();
             MythicUnit x = a.Ally("RO01"), y = a.Ally("RO10"), e = a.Enemy("NO16");
+            e.Boost = 1;
             MythicUnit v = a.O("RO20");
             Assert.That(a.Offers(v), Is.False);
             Assert.That(a.Pending.Max, Is.EqualTo(2));

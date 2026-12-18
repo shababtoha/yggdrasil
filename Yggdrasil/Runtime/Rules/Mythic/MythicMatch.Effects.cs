@@ -14,6 +14,8 @@ namespace Yggdrasil.Rules.Mythic
         Unblockable = 2,
         /// <summary>Counts as Ranged even when the source is not a Ranged unit (Apollo's delayed arrows).</summary>
         Ranged = 4,
+        /// <summary>Repeating passive damage (Bloodied, Flood, Plague): a unit takes at most one such hit a round.</summary>
+        Repeating = 8,
     }
 
     public struct DamageResult
@@ -118,7 +120,7 @@ namespace Yggdrasil.Rules.Mythic
         {
             if (source == null) return null;
             if (source.CannotDealDamage) return source.Name + " is bound and can't deal damage.";
-            if (PeaceIn(source.Lane)) return "Pax Numae: no unit in Lane " + LaneName(source.Lane) + " can deal damage.";
+            if (PeaceIn(source.Lane)) return "Pax Numae: no unit in Lane " + LaneName(source.Lane) + " can deal damage this round.";
             return null;
         }
 
@@ -156,6 +158,12 @@ namespace Yggdrasil.Rules.Mythic
                 remaining += 1;
                 MythMoment("Ragnarok Foretold", source, "the hit deals 1 extra.");
             }
+            if (PeaceIn(target.Lane)) return Immune(source, sourceSeat, target, ability, "Pax Numae: no damage can be dealt to units in Lane " + LaneName(target.Lane) + " this round.");
+            if ((flags & DamageFlags.Repeating) != 0)
+            {
+                if (target.RepeatingHitRound == Round) return Immune(source, sourceSeat, target, ability, target.Name + " already took repeating damage this round.");
+                target.RepeatingHitRound = Round;
+            }
             bool parisArrow = false;
             if (target.Has(Passive.InvulnerableExceptRanged))
             {
@@ -172,7 +180,7 @@ namespace Yggdrasil.Rules.Mythic
             if (kind == DamageKind.Arcane) remaining -= target.ArcaneResistance;
             if (kind == DamageKind.Physical && !unblockable && (flags & DamageFlags.IgnoreArmor) == 0) remaining -= target.Armor;
             remaining = Math.Max(0, remaining);
-            if (remaining > 0 && (target.Has(Passive.HalveAll) || (kind == DamageKind.Physical && target.Has(Passive.HalvePhysical)))) remaining /= 2;
+            if (remaining > 0 && (target.Has(Passive.HalveAll) || (kind == DamageKind.Physical && target.Has(Passive.HalvePhysical)))) remaining = (remaining + 1) / 2;
             if (remaining <= 0)
             {
                 Emit(new MythicEvent { Kind = MythicEventKind.Blocked, Seat = sourceSeat, SourceUnitId = source?.Id ?? -1, TargetUnitId = target.Id, Amount = 0, Before = before, DamageKind = kind, Ability = ability, Status = "Reduced", Text = target.Name + " shrugged off " + sourceName + "'s hit (" + before + " reduced to 0)." });
@@ -272,7 +280,7 @@ namespace Yggdrasil.Rules.Mythic
                 Defeat(illusion, -1, "Loki's fall", false);
             if (unit.Has(Passive.LostEagle))
                 foreach (MythicUnit roman in UnitsIn(unit.Seat, unit.Lane).Where(u => u.IsRoman).ToList())
-                    LosePower(roman, 1, "Lost Eagle");
+                    Weaken(roman, unit, 1, "Lost Eagle");
             if (unit.IsHuman && unit.Card.Faction == MythicCatalog.Norse)
                 foreach (MythicUnit jarl in UnitsIn(unit.Seat, unit.Lane).Where(u => u.Has(Passive.RememberTheFallen) && u.PassiveBoostGained < 2).ToList())
                     if (Boost(jarl, jarl, 1, "Remember the Fallen") > 0) jarl.PassiveBoostGained++;
@@ -318,13 +326,17 @@ namespace Yggdrasil.Rules.Mythic
             if (unit.Power <= 0) Defeat(unit, unit.Seat, "its own price", false);
         }
 
-        internal void LosePower(MythicUnit unit, int amount, string ability)
+        /// <summary>Weaken N: lowers current and max Power by N, never below 1. Not damage: no wound, Ward and Armor don't apply.</summary>
+        internal int Weaken(MythicUnit unit, MythicUnit source, int amount, string ability)
         {
-            if (unit == null || !unit.OnBoard || amount <= 0 || unit.IsUnchanging) return;
+            if (unit == null || !unit.OnBoard || amount <= 0 || unit.IsUnchanging) return 0;
             int before = unit.Power;
-            unit.Damage += Math.Min(amount, unit.Power);
-            Emit(new MythicEvent { Kind = MythicEventKind.PowerLost, Seat = unit.Seat, TargetUnitId = unit.Id, Amount = amount, Before = before, After = unit.Power, Ability = ability, Text = unit.Name + " lost " + amount + " Power to " + ability + " (" + before + " → " + unit.Power + ")." });
-            if (unit.Power <= 0) Defeat(unit, -1, ability, false);
+            int lost = Math.Min(amount, Math.Max(0, unit.Power - 1));
+            if (lost <= 0) return 0;
+            unit.BasePower -= lost;
+            unit.Weakened += lost;
+            Emit(new MythicEvent { Kind = MythicEventKind.PowerLost, Seat = unit.Seat, SourceUnitId = source?.Id ?? -1, TargetUnitId = unit.Id, Amount = lost, Before = before, After = unit.Power, Status = "Weakened", Ability = ability, Text = unit.Name + " is Weakened " + lost + " by " + ability + " (" + before + " → " + unit.Power + ")." });
+            return lost;
         }
 
         // ------------------------------------------------------------ movement
@@ -470,6 +482,13 @@ namespace Yggdrasil.Rules.Mythic
         }
 
         /// <summary>Enemies a damage effect may aim at: untargetable units are out, and a taunt narrows a lane to its taunter.</summary>
+        /// <summary>Bloodied picks its own target: a taunter if one applies, else the weakest enemy here (finish it off), lowest id on ties.</summary>
+        internal MythicUnit BloodiedTarget(MythicUnit unit)
+        {
+            List<MythicUnit> targets = DamageTargets(unit.Seat, new[] { unit.Lane }, null, out _);
+            return targets.OrderBy(u => u.Power).ThenBy(u => u.Id).FirstOrDefault();
+        }
+
         internal List<MythicUnit> DamageTargets(int attackerSeat, IEnumerable<int> lanes, Func<MythicUnit, bool> filter, out int forcedBy)
         {
             forcedBy = -1;

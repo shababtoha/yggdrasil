@@ -19,7 +19,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.Enemy("NO06").Damage = 0;
             a.O("NO01", 0, seat: 1);
             a.Pick(hop);
-            Assert.That(hop.Power, Is.EqualTo(3), "Armor 1 stops the Raider's 1.");
+            Assert.That(hop.Power, Is.EqualTo(2), "Armor 1 cuts the Raider's 2 to 1.");
 
             MythicUnit farmer = a.Ally("GR05");
             a.D("GR01");

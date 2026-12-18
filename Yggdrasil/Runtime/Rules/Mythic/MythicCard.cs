@@ -17,9 +17,9 @@ namespace Yggdrasil.Rules.Mythic
         InvulnerableExceptRanged = 1 << 0,
         /// <summary>Baldr: Power can't be damaged, Boosted, healed or reduced.</summary>
         Unchanging = 1 << 1,
-        /// <summary>Heracles: Physical damage halved, rounded down.</summary>
+        /// <summary>Heracles: Physical damage halved, rounded up.</summary>
         HalvePhysical = 1 << 2,
-        /// <summary>Athena: all damage halved, rounded down.</summary>
+        /// <summary>Athena: all damage halved, rounded up.</summary>
         HalveAll = 1 << 3,
         /// <summary>Sigmund: once, lethal damage leaves him at 1.</summary>
         Unbroken = 1 << 4,
@@ -29,7 +29,7 @@ namespace Yggdrasil.Rules.Mythic
         RememberTheFallen = 1 << 6,
         /// <summary>Freyja: an allied Norse mortal defeated, Boost 1 (max 2).</summary>
         Folkvangr = 1 << 7,
-        /// <summary>Aquilifer: when defeated, other allied Romans here lose 1 Power.</summary>
+        /// <summary>Aquilifer: when defeated, other allied Romans here are Weakened 1.</summary>
         LostEagle = 1 << 8,
         /// <summary>Agamemnon: round end with two other allied Greek Humans here, Boost 1 (max 2).</summary>
         MusteredHost = 1 << 9,
@@ -39,6 +39,8 @@ namespace Yggdrasil.Rules.Mythic
         TwoFaces = 1 << 11,
         /// <summary>Loki: arrives with two 1-Power Illusions that die with him.</summary>
         IllusionArrival = 1 << 12,
+        /// <summary>Berserker, Sigmund: at the end of each round, if wounded, deal 1 to an enemy here.</summary>
+        Bloodied = 1 << 13,
     }
 
     /// <summary>One printed v0.3 card. Immutable; the match never edits it.</summary>
@@ -170,7 +172,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Patroclus in His Armor", "Give another Hero here Ward and Boost 1.")
                 .M("Dipped in the Styx except at the heel.", "Ranged units, Loki's Mistletoe, Silence.");
             Add(new MythicCard("GR09", "Heracles", Greek, CardClass.Hero, 6, 6))
-                .P("Nemean Lion Hide: Physical damage to him is halved.", Passive.HalvePhysical)
+                .P("Nemean Lion Hide: Physical damage to him is halved, rounded up.", Passive.HalvePhysical)
                 .O("Labour", "Deal 4 to an enemy here; 6 instead to a God or a unit with 6+ Power.")
                 .D("Hold Up the Sky", "Every ally here gets Armor 1 through next round.")
                 .M("Strongest hero; held the sky for Atlas.", "Lightning and Arcane damage, Tyr's Binding, Hades.");
@@ -204,7 +206,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Orpheus's Bargain", "Revive an allied mortal here at 2 Power.")
                 .M("Ruler of the underworld; the dead never leave his realm.", "Ward blocks the Destroy. Gods are immune.");
             Add(new MythicCard("GR17", "Athena", Greek, CardClass.God, 4, 4))
-                .P("Aegis: damage to Athena is halved.", Passive.HalveAll)
+                .P("Aegis: damage to Athena is halved, rounded up.", Passive.HalveAll)
                 .O("Outmaneuver", "Move up to two enemies here to their other lane.")
                 .D("Owl's Counsel", "Two allies here get Armor 1 and Anchor through next round.")
                 .M("Goddess of wisdom and strategic war; carries the Aegis.", "Anchor, Arcane damage.");
@@ -219,7 +221,7 @@ namespace Yggdrasil.Rules.Mythic
 
             // ---------------- Norse: damage ----------------
             Add(new MythicCard("NO01", "Raider", Norse, CardClass.Human, 2, 3))
-                .O("Strike Fast", "Deal 1 to an enemy here. Raid: Boost self 2.")
+                .O("Strike Fast", "Deal 2 to an enemy here. Raid: Boost self 2.")
                 .D("Carry Off the Plunder", "Move a wounded ally here to your other lane and heal it 2.")
                 .M("Viking coastal raiders.", "Armor (blocks the 1 damage, so no Raid).");
             Add(new MythicCard("NO02", "Shieldbearer", Norse, CardClass.Human, 2, 2))
@@ -242,8 +244,9 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Break the Rune", "Remove Ward and Armor from an enemy here, then deal 1 Arcane to it.")
                 .D("Ward Rune", "Give an allied mortal here Ward.")
                 .M("Runes were carved for protection and curses.", "Silence.");
-            Add(new MythicCard("NO07", "Berserker", Norse, CardClass.Human, 3, 4))
-                .O("Berserkergang", "Pay 1 Power, deal 3 to an enemy here. Bloodied: deal 4 instead. Last Deed: deal 1 to an enemy here.")
+            Add(new MythicCard("NO07", "Berserker", Norse, CardClass.Human, 3, 3))
+                .P("Bloodied: at the end of each round, if Berserker is wounded, he deals 1 to an enemy here.", Passive.Bloodied)
+                .O("Berserkergang", "Pay 1 Power, deal 3 to an enemy here. Last Deed: deal 1 to an enemy here.")
                 .D("Bite the Shield", "Pay 1 Power, gain Ward, Boost another mortal here 1.")
                 .M("Frenzied warriors who felt no pain.", "Silence, Ward, Armor.");
             Add(new MythicCard("NO08", "Jarl", Norse, CardClass.Human, 4, 3))
@@ -256,8 +259,8 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Dragon's Blood", "Sigurd gains Ward and Armor 1 through next round, and you see two random cards in the opponent's hand.")
                 .M("Slew the dragon Fafnir.", "Go wide, Ward.");
             Add(new MythicCard("NO10", "Sigmund", Norse, CardClass.Hero, 4, 4))
-                .P("Unbroken: once, when damage would defeat him, he survives at 1.", Passive.Unbroken)
-                .O("Gram", "Deal 2 to an enemy here. Bloodied: deal 4 instead.")
+                .P("Unbroken: once, when damage would defeat him, he survives at 1. Bloodied: at the end of each round, if Sigmund is wounded, he deals 1 to an enemy here.", Passive.Unbroken | Passive.Bloodied)
+                .O("Gram", "Deal 3 to an enemy here.")
                 .D("Volsung Legacy", "Another Hero here gets Boost 1 and Armor 1 through next round.")
                 .M("Pulled Gram from the tree Branstock.", "Destroy, Silence.");
             Add(new MythicCard("NO11", "Brynhildr", Norse, CardClass.Hero, 4, 4))
@@ -327,7 +330,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Dress Wounds", "Cleanse a Roman here and heal it 3.")
                 .M("Legion medics who bandaged wounds in the field.", "Burst damage.");
             Add(new MythicCard("RO05", "Aquilifer", Roman, CardClass.Human, 2, 2))
-                .P("Lost Eagle: if Aquilifer is defeated, other allied Romans here lose 1 Power.", Passive.LostEagle)
+                .P("Lost Eagle: if Aquilifer is defeated, other allied Romans here are Weakened 1.", Passive.LostEagle)
                 .O("Command", "Another Roman here makes its Strike 1.")
                 .D("Raise the Eagle", "Boost two other Romans here 1.")
                 .M("Carried the legion's eagle; losing it was disgrace.", "Ranged damage, Destroy.");
@@ -341,7 +344,7 @@ namespace Yggdrasil.Rules.Mythic
                 .M("Vestals could pardon a condemned person they met.", "Silence.");
             Add(new MythicCard("RO08", "Numa Pompilius", Roman, CardClass.Human, 3, 3))
                 .O("The Ancile", "Give a Roman here Ward and Boost 1.")
-                .D("Pax Numae", "No unit in this lane can deal damage for the rest of this round.")
+                .D("Pax Numae", "No damage can be dealt to or by units in this lane for the rest of this round, including Ranged shots from the other lane.")
                 .M("Peaceful king; Janus's temple was closed through his reign.", "Silence, Destroy, movement.");
             Add(new MythicCard("RO09", "Aeneas", Roman, CardClass.Hero, 4, 4)).P("Formation 1.")
                 .O("Carry Anchises", "Move a Roman from your other lane here and Boost it 1.")
@@ -368,12 +371,12 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Swift as the Wind", "Camilla gains Ward and you may move a Roman here to your other lane.")
                 .M("Warrior maiden so fast she could run over grain.", "Ward, Anchor.").Formation = 1;
             Add(new MythicCard("RO15", "Jupiter", Roman, CardClass.God, 6, 6)).P("Lightning Resistance 1.")
-                .O("Optimus Maximus", "Strike 3 Lightning at an enemy in either lane, then Boost up to three other Romans here 1.")
+                .O("Optimus Maximus", "Strike 3 Lightning at an enemy in either lane, then Boost up to two other Romans here 1.")
                 .D("Jupiter's Eagle", "Give two Romans here Ward.")
                 .M("Best and greatest king of the gods.", "Lightning Immunity, Destroy.").LightningResistance = 1;
             Add(new MythicCard("RO17", "Mars", Roman, CardClass.God, 5, 4))
                 .P("Father of Rome: while Mars is on the board, your Romans' Strike bonus can reach +3.", Passive.FatherOfRome)
-                .O("Call to War", "Boost three other Romans here 1.")
+                .O("Call to War", "Boost two other Romans here 1.")
                 .D("Gradivus", "Two Romans here get Armor 1 through next round; each makes its Strike 1.")
                 .M("God of war, father of Romulus and Remus.", "Kill Mars, spread damage.");
             Add(new MythicCard("RO18", "Minerva", Roman, CardClass.God, 4, 3))

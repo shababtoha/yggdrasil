@@ -94,6 +94,8 @@ namespace Yggdrasil.Rules.Mythic
         public const int LaneCapacity = 10;
         public const int PlaysPerRound = 2;
         public const int RoundEnergy = 5;
+        /// <summary>Catch-up: the loser of the previous round (ties excluded) gets this much extra Energy that round.</summary>
+        public const int CatchUpEnergy = 1;
         public const int MaxSavedEnergy = 2;
         public const int RoundsToWin = 5;
         public const int MaxRounds = 9;
@@ -425,10 +427,11 @@ namespace Yggdrasil.Rules.Mythic
             {
                 MythicSeat seat = Seats[s];
                 int saved = Round == 1 ? 0 : Math.Min(MaxSavedEnergy, seat.Energy);
-                seat.Energy = saved + RoundEnergy;
+                int catchUp = seat.Rally ? CatchUpEnergy : 0;
+                seat.Energy = saved + RoundEnergy + catchUp;
                 seat.PlaysThisRound = 0;
                 seat.Passed = false;
-                Emit(new MythicEvent { Kind = MythicEventKind.EnergyGained, Seat = s, Amount = RoundEnergy, Before = saved, After = seat.Energy, Text = seat.Name + " has " + seat.Energy + " Energy (" + saved + " saved)." });
+                Emit(new MythicEvent { Kind = MythicEventKind.EnergyGained, Seat = s, Amount = RoundEnergy + catchUp, Before = saved, After = seat.Energy, Text = seat.Name + " has " + seat.Energy + " Energy (" + saved + " saved" + (catchUp > 0 ? ", +" + catchUp + " catch-up" : "") + ")." });
                 if (Round > 1) DrawCard(seat);
                 if (seat.Rally) Emit(new MythicEvent { Kind = MythicEventKind.Rally, Seat = s, Text = seat.Name + " lost the last round: Rally is on." });
             }
@@ -443,7 +446,7 @@ namespace Yggdrasil.Rules.Mythic
                 foreach (MythicUnit victim in UnitsIn(effect.Seat, effect.Lane))
                     if (victim.OnBoard)
                         DealDamage(null, effect.OwnerSeat, victim, 1, flood ? DamageKind.Water : DamageKind.Physical,
-                            flood ? DamageFlags.None : DamageFlags.Ranged, flood ? "Tidal Wave" : "Plague Arrows");
+                            (flood ? DamageFlags.None : DamageFlags.Ranged) | DamageFlags.Repeating, flood ? "Tidal Wave" : "Plague Arrows");
             }
             LaneEffects.RemoveAll(e => !Active(e));
             EmitLeadChanges();
@@ -485,6 +488,16 @@ namespace Yggdrasil.Rules.Mythic
 
         void EndRound()
         {
+            // Bloodied (Berserker, Sigmund): a wounded unit deals 1 to an enemy in its lane, before scoring.
+            foreach (MythicUnit unit in Units.Where(u => u.OnBoard && u.Has(Passive.Bloodied)).OrderBy(u => u.Id).ToList())
+            {
+                if (!unit.OnBoard || !unit.Wounded) continue;
+                MythicUnit target = BloodiedTarget(unit);
+                if (target == null) continue;
+                Emit(new MythicEvent { Kind = MythicEventKind.AbilityUsed, Seat = unit.Seat, SourceUnitId = unit.Id, CardId = unit.CardId, Lane = unit.Lane, Ability = "Bloodied", Text = unit.Name + " is Bloodied and lashes out." });
+                DealDamage(unit, unit.Seat, target, 1, DamageKind.Physical, DamageFlags.Repeating, "Bloodied");
+            }
+
             // Agamemnon's Mustered Host checks at round end, before scoring.
             foreach (MythicUnit unit in Units.ToList())
                 if (unit.OnBoard && unit.Has(Passive.MusteredHost) && unit.PassiveBoostGained < 2 &&

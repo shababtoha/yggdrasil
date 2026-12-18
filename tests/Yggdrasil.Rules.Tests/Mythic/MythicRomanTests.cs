@@ -276,20 +276,21 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void JupiterStrikesEitherLaneAndBoostsUpToThreeRomans()
+        public void JupiterStrikesEitherLaneAndBoostsUpToTwoRomans()
         {
             var a = new Arena();
-            MythicUnit x = a.Ally("RO01"), y = a.Ally("RO02"), far = a.Enemy("NO09", 1);
+            MythicUnit x = a.Ally("RO01"), y = a.Ally("RO02"), z = a.Ally("RO06"), far = a.Enemy("NO09", 1);
             MythicUnit jup = a.O("RO15"); a.Pick(far);
             Assert.That(far.Power, Is.EqualTo(1), "Strike 3 Lightning.");
+            Assert.That(a.Pending.Max, Is.EqualTo(2), "Up to two.");
+            Assert.That(a.Pending.Min, Is.EqualTo(0));
+            Assert.That(a.Offers(jup), Is.False, "Other Romans only.");
+            int zBefore = z.Power;
+            a.Pick(x, y);
             Assert.That(x.Power, Is.EqualTo(3));
             Assert.That(y.Power, Is.EqualTo(3));
+            Assert.That(z.Power, Is.EqualTo(zBefore));
             Assert.That(jup.Power, Is.EqualTo(6));
-            a.Ally("RO06"); a.Ally("RO07");
-            a.O("RO15"); a.Pick(far);
-            Assert.That(a.Pending.Max, Is.EqualTo(3), "More than three: choose three.");
-            a.Pick(x, y, jup);
-            Assert.That(jup.Power, Is.EqualTo(7));
             a.D("RO15"); a.Pick(x, y);
             Assert.That(x.Ward && y.Ward, Is.True);
         }

@@ -56,7 +56,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             for (int s = 0; s < 2; s++)
             {
-                Assert.That(m.Seats[s].Energy, Is.InRange(0, 7));
+                Assert.That(m.Seats[s].Energy, Is.InRange(0, MythicMatch.RoundEnergy + MythicMatch.MaxSavedEnergy + MythicMatch.CatchUpEnergy));
                 Assert.That(m.Seats[s].PlaysThisRound, Is.InRange(0, 2));
                 for (int lane = 0; lane < 2; lane++) Assert.That(m.UnitsIn(s, lane).Count, Is.LessThanOrEqualTo(10));
             }

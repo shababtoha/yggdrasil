@@ -158,12 +158,12 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = new Arena();
             a.Ally("GR01", 0); a.Ally("GR01", 1);
-            a.Enemy("NO02", 0); a.Enemy("NO16", 1); // 3+3 vs 2+6: lanes 1-1? lane0 3>2, lane1 3<6
+            a.Enemy("NO02", 0); a.Enemy("NO16", 1); // 3+3 vs 2+5: lane0 3>2, lane1 3<5
             a.NextRound();
             RoundRecord r = a.M.Rounds.Last();
             Assert.That(r.LaneWinners, Is.EqualTo(new[] { 0, 1 }));
-            Assert.That(r.Winner, Is.EqualTo(1), "1-1 split goes to higher total Power: 8 > 6.");
-            StringAssert.Contains("Power 8 to 6", r.Reason);
+            Assert.That(r.Winner, Is.EqualTo(1), "1-1 split goes to higher total Power: 7 > 6.");
+            StringAssert.Contains("Power 7 to 6", r.Reason);
 
             var b = new Arena();
             b.Ally("GR01", 0); b.Ally("GR05", 1);

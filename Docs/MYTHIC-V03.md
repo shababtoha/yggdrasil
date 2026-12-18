@@ -46,7 +46,7 @@ match.Pass(seat);  match.TimeOut(seat);
 * Neptune's Fair Winds and Janus's Gates Closed move two Romans when two can move.
 * Halving (Heracles, Athena) rounds up, so 1 stays 1.
 * Weaken N lowers current and max Power by N, never below 1. It is not damage, so it does not wound and Ward and Armor don't stop it. Aquilifer's Lost Eagle Weakens the other Romans in its lane by 1.
-* Bloodied (Berserker, Sigmund): at the end of each round, before scoring, a wounded unit deals 1 to an enemy in its lane. It picks the target itself: a taunter if one applies, else the enemy with the least Power (lowest id on ties). It skips enemies that already took repeating damage this round, so two Bloodied units spread their hits, and it hits nothing in a Pax lane. A Last Deed it sets off resolves at the start of the next round.
+* Bloodied (Berserker): at the end of each round, before scoring, a wounded unit deals 1 to an enemy in its lane. It picks the target itself: a taunter if one applies, else the enemy with the least Power (lowest id on ties). It skips enemies that already took repeating damage this round, so two Bloodied units spread their hits, and it hits nothing in a Pax lane. A Last Deed it sets off resolves at the start of the next round.
 * Repeating passive damage (Bloodied, Flood, Plague) hits a unit at most once a round. A repeating hit stopped by Ward, Armor or an immunity does not use up that unit's one hit.
 * Ragnarok's +1 is used up only when the hit lands; a blocked hit keeps it.
 * Starter decks: two of each Human and one of each Hero (22 cards). A deck needs 2 different Gods, at least 5 mortals, at most 2 copies of a Human and 1 of a Hero.

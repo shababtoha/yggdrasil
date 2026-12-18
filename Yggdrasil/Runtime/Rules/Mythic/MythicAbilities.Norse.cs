@@ -37,7 +37,7 @@ namespace Yggdrasil.Rules.Mythic
         {
             yield return c.AskDamage();
             foreach (MythicUnit t in c.Picked)
-                if (c.Hit(t, 2).Defeated)
+                if (c.Hit(t, 1).Defeated)
                 {
                     c.M.Emit(new MythicEvent { Kind = MythicEventKind.AbilityUsed, Seat = c.Seat, SourceUnitId = c.Me.Id, Ability = "Raid", Text = "Raid: " + c.Me.Name + " plunders." });
                     c.M.Boost(c.Me, c.Me, 2, "Raid");

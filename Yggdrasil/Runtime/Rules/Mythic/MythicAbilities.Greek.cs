@@ -17,7 +17,7 @@ namespace Yggdrasil.Rules.Mythic
             // Asclepiad Healer
             Add("GR04", c => BoostOne(c, "Boost another mortal here 1.", u => u.IsMortal, 1, includeSelf: false), c => CleanseHeal(c, 3, null));
             // Demeter's Farmer
-            Add("GR05", c => BoostOne(c, "Boost another Human here 1.", u => u.IsHuman, 1, includeSelf: false), FarmerD);
+            Add("GR05", c => BoostOne(c, "Boost another Human here 2.", u => u.IsHuman, 2, includeSelf: false), FarmerD);
             // Temple Priest
             Add("GR06", PriestO, c => CleanseHeal(c, 0, null));
             // Aegean Sailor
@@ -125,15 +125,15 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> PriestO(AbilityContext c)
         {
-            yield return c.AskEnemy("Remove Ward and Armor from an enemy mortal here.", "Strip", u => u.IsMortal);
-            foreach (MythicUnit u in c.Picked) c.M.StripProtection(u, c.Me, c.Ability);
+            yield return c.AskEnemy("Remove Ward and Armor from an enemy mortal here, then deal 1 to it.", "Strip", u => u.IsMortal);
+            foreach (MythicUnit u in c.Picked) { c.M.StripProtection(u, c.Me, c.Ability); c.Hit(u, 1); }
         }
 
         static IEnumerable<ChoiceRequest> SailorO(AbilityContext c)
         {
-            yield return c.AskAlly("Move another allied mortal here to your other lane (Boost 1).", "Move", u => u.IsMortal && c.CanMoveToOther(u), includeSelf: false);
+            yield return c.AskAlly("Move another allied mortal here to your other lane (Boost 2).", "Move", u => u.IsMortal && c.CanMoveToOther(u), includeSelf: false);
             foreach (MythicUnit u in c.Picked)
-                if (c.M.Move(u, 1 - u.Lane, c.Me, c.Ability)) c.M.Boost(u, c.Me, 1, c.Ability);
+                if (c.M.Move(u, 1 - u.Lane, c.Me, c.Ability)) c.M.Boost(u, c.Me, 2, c.Ability);
         }
 
         static IEnumerable<ChoiceRequest> SailorD(AbilityContext c)
@@ -214,11 +214,11 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> OdysseusO(AbilityContext c)
         {
-            yield return c.AskEnemy("Trojan Horse: move an enemy here to its other lane, then deal 2 to it.", "Move");
+            yield return c.AskEnemy("Trojan Horse: move an enemy here to its other lane, then deal 3 to it.", "Move");
             foreach (MythicUnit t in c.Picked)
             {
                 c.M.Move(t, 1 - t.Lane, c.Me, c.Ability);
-                c.Hit(t, 2);
+                c.Hit(t, 3);
             }
         }
 
@@ -293,8 +293,8 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> AthenaO(AbilityContext c)
         {
-            yield return c.AskEnemy("Outmaneuver: move up to two enemies here to their other lane.", "Move", u => c.CanMoveToOther(u), max: 2, min: 0);
-            foreach (MythicUnit t in c.Picked) c.M.Move(t, 1 - t.Lane, c.Me, c.Ability);
+            yield return c.AskEnemy("Outmaneuver: move up to two enemies here to their other lane; deal 1 to each one moved.", "Move", u => c.CanMoveToOther(u), max: 2, min: 0);
+            foreach (MythicUnit t in c.Picked) if (c.M.Move(t, 1 - t.Lane, c.Me, c.Ability)) c.Hit(t, 1);
         }
 
         static IEnumerable<ChoiceRequest> AthenaD(AbilityContext c) => ArmorAnchor(c, "Owl's Counsel: two allies here get Armor 1 and Anchor.", null, 2);

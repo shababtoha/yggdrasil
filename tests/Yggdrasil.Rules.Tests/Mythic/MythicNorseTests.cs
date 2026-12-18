@@ -14,12 +14,12 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit skald = a.Enemy("NO04"), big = a.Enemy("NO09");
             MythicUnit r = a.O("NO01"); a.Pick(skald);
             Assert.That(skald.OnBoard, Is.False);
-            Assert.That(r.Power, Is.EqualTo(5), "Raid: Boost 2.");
+            Assert.That(r.Power, Is.EqualTo(4), "Raid: Boost 2.");
             MythicUnit r2 = a.O("NO01"); a.Pick(big);
-            Assert.That(r2.Power, Is.EqualTo(3), "No kill, no Raid.");
+            Assert.That(r2.Power, Is.EqualTo(2), "No kill, no Raid.");
             MythicUnit hop = a.Enemy("GR01");
             MythicUnit r3 = a.O("NO01"); a.Pick(hop);
-            Assert.That(hop.Power, Is.EqualTo(2), "Armor 1 cuts the 2 to 1.");
+            Assert.That(hop.Power, Is.EqualTo(3), "Armor 1 stops the 1.");
             MythicUnit hurt = a.Ally("NO09"); hurt.Damage = 3;
             MythicUnit whole = a.Ally("NO10");
             a.D("NO01");
@@ -165,7 +165,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(b2.Power, Is.EqualTo(2));
             Assert.That(b2.Ward, Is.True);
             a.Pick(ally);
-            Assert.That(ally.Power, Is.EqualTo(4));
+            Assert.That(ally.Power, Is.EqualTo(3));
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(a.Offers(greek), Is.False);
             a.Pick(x, y);
             a.Pick(e); a.Pick(e);
-            Assert.That(x.Power, Is.EqualTo(4));
+            Assert.That(x.Power, Is.EqualTo(3));
             Assert.That(y.Power, Is.EqualTo(3));
             Assert.That(z.Power, Is.EqualTo(2));
             a.M.SetRallyForTest(0, true);
@@ -194,7 +194,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.D("NO08");
             Assert.That(a.Pending.Max, Is.EqualTo(2));
             a.Pick(x, y);
-            Assert.That(x.Power, Is.EqualTo(5));
+            Assert.That(x.Power, Is.EqualTo(4));
         }
 
         [Test]
@@ -306,10 +306,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.Pick(e);
             Assert.That(e.IsSilenced, Is.True);
             Assert.That(e.Power, Is.EqualTo(2), "Arcane ignores Armor.");
-            MythicUnit ally = a.Ally("NO01"); ally.Damage = 2; a.M.SilenceUnit(ally, null, "t");
+            MythicUnit ally = a.Ally("NO01"); ally.Damage = 1; a.M.SilenceUnit(ally, null, "t");
             a.D("NO13"); a.Pick(ally);
             Assert.That(ally.IsSilenced, Is.False);
-            Assert.That(ally.Power, Is.EqualTo(3));
+            Assert.That(ally.Power, Is.EqualTo(2));
         }
 
         [Test]
@@ -318,7 +318,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit ally = a.Ally("NO01"), e = a.Enemy("GR02");
             a.O("NO14"); a.Pick(ally); a.Pick(e);
-            Assert.That(ally.Power, Is.EqualTo(5));
+            Assert.That(ally.Power, Is.EqualTo(4));
             Assert.That(e.Power, Is.EqualTo(1));
             a.D("NO14"); a.Pick(ally);
             Assert.That(ally.Armor, Is.EqualTo(2));
@@ -375,11 +375,11 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit e = a.Enemy("GR10");
             MythicUnit tyr = a.O("NO19"); a.Pick(e);
-            Assert.That(tyr.Power, Is.EqualTo(3));
+            Assert.That(tyr.Power, Is.EqualTo(2));
             Assert.That(e.IsSilenced && e.IsAnchored && e.CannotDealDamage, Is.True);
             MythicUnit target = a.Ally("NO01");
             a.M.DealDamage(e, 1, target, 3, DamageKind.Physical, DamageFlags.None, "t");
-            Assert.That(target.Power, Is.EqualTo(3), "Bound units can't deal damage.");
+            Assert.That(target.Power, Is.EqualTo(2), "Bound units can't deal damage.");
             a.NextRound(); a.NextRound();
             Assert.That(e.CannotDealDamage, Is.False);
             MythicUnit p = a.Ally("NO02");
@@ -457,23 +457,23 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit baldr = a.O("NO21", 0, seat: 1);
             a.M.DealDamage(null, 0, baldr, 5, DamageKind.Physical, DamageFlags.None, "t");
             a.M.Boost(baldr, null, 2, "t");
-            Assert.That(baldr.Power, Is.EqualTo(5));
+            Assert.That(baldr.Power, Is.EqualTo(4));
             a.O("GR01");
             Assert.That(a.Options, Is.EqualTo(new[] { baldr.Id }), "Must target Baldr.");
             Assert.That(a.Pending.ForcedBy, Is.EqualTo(baldr.Id));
             a.Pick(baldr);
             a.O("GR15");
-            Assert.That(ally.Power, Is.EqualTo(6), "Zeus's bolt aimed at the highest (Thor) is pulled to Baldr.");
+            Assert.That(ally.Power, Is.EqualTo(5), "Zeus's bolt aimed at the highest (Thor) is pulled to Baldr.");
             Assert.That(a.All(MythicEventKind.LaneEffectTriggered).Any(e => e.Status == "Taunt"), Is.True);
             a.O("GR19");
-            Assert.That(ally.Power, Is.EqualTo(5), "Area damage is not aimed, so the Oath doesn't pull it.");
+            Assert.That(ally.Power, Is.EqualTo(4), "Area damage is not aimed, so the Oath doesn't pull it.");
             a.NextRound();
             a.O("GR01");
             Assert.That(a.Offers(ally), Is.True, "The Oath lasted this round only.");
             a.Pick(ally);
             a.M.SilenceUnit(baldr, null, "t");
             a.M.DealDamage(null, 0, baldr, 2, DamageKind.Physical, DamageFlags.None, "t");
-            Assert.That(baldr.Power, Is.EqualTo(3), "Silence turns Unchanging off.");
+            Assert.That(baldr.Power, Is.EqualTo(2), "Silence turns Unchanging off.");
         }
 
         [Test]
@@ -481,9 +481,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = new Arena();
             MythicUnit x = a.Ally("NO01"), y = a.Ally("NO09"), far = a.Ally("NO02", 1);
-            x.Damage = 2; y.Damage = 1; far.Damage = 1;
+            x.Damage = 1; y.Damage = 1; far.Damage = 1;
             a.D("NO21");
-            Assert.That(x.Power, Is.EqualTo(3));
+            Assert.That(x.Power, Is.EqualTo(2));
             Assert.That(y.Power, Is.EqualTo(4));
             Assert.That(far.Power, Is.EqualTo(1));
         }

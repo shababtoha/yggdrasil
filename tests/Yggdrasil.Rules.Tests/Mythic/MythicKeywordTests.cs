@@ -12,20 +12,20 @@ namespace Yggdrasil.Rules.Tests.Mythic
         static readonly Dictionary<string, (string name, int cost, int power)> Spec = new Dictionary<string, (string, int, int)>
         {
             ["GR01"] = ("Hoplite", 2, 3), ["GR02"] = ("Peltast", 2, 2), ["GR03"] = ("Cretan Archer", 3, 3), ["GR04"] = ("Asclepiad Healer", 2, 2),
-            ["GR05"] = ("Demeter's Farmer", 1, 2), ["GR06"] = ("Temple Priest", 2, 2), ["GR07"] = ("Aegean Sailor", 3, 3), ["GR08"] = ("King Agamemnon", 4, 3),
-            ["GR10"] = ("Achilles", 5, 4), ["GR09"] = ("Heracles", 6, 6), ["GR11"] = ("Perseus", 4, 3), ["GR12"] = ("Theseus", 4, 4),
+            ["GR05"] = ("Demeter's Farmer", 1, 2), ["GR06"] = ("Temple Priest", 2, 2), ["GR07"] = ("Aegean Sailor", 3, 3), ["GR08"] = ("King Agamemnon", 4, 4),
+            ["GR10"] = ("Achilles", 5, 4), ["GR09"] = ("Heracles", 6, 6), ["GR11"] = ("Perseus", 4, 4), ["GR12"] = ("Theseus", 4, 4),
             ["GR13"] = ("Odysseus", 4, 3), ["GR14"] = ("Atalanta", 3, 3), ["GR15"] = ("Zeus", 6, 5), ["GR16"] = ("Poseidon", 5, 5),
-            ["GR18"] = ("Hades", 7, 5), ["GR17"] = ("Athena", 4, 4), ["GR19"] = ("Apollo", 5, 4), ["GR20"] = ("Artemis", 5, 4),
-            ["NO01"] = ("Raider", 2, 3), ["NO02"] = ("Shieldbearer", 2, 2), ["NO03"] = ("Hunter", 3, 3), ["NO04"] = ("Skald", 1, 1),
+            ["GR18"] = ("Hades", 7, 5), ["GR17"] = ("Athena", 4, 4), ["GR19"] = ("Apollo", 5, 5), ["GR20"] = ("Artemis", 5, 4),
+            ["NO01"] = ("Raider", 2, 2), ["NO02"] = ("Shieldbearer", 2, 2), ["NO03"] = ("Hunter", 3, 3), ["NO04"] = ("Skald", 1, 1),
             ["NO05"] = ("Longship Sailor", 3, 3), ["NO06"] = ("Rune Carver", 2, 2), ["NO07"] = ("Berserker", 3, 3), ["NO08"] = ("Jarl", 4, 3),
             ["NO09"] = ("Sigurd", 5, 4), ["NO10"] = ("Sigmund", 4, 4), ["NO11"] = ("Brynhildr", 4, 4), ["NO12"] = ("Hervor", 4, 5),
-            ["NO13"] = ("Egil Skallagrimsson", 3, 3), ["NO14"] = ("Volund", 4, 3), ["NO15"] = ("Odin", 6, 5), ["NO16"] = ("Thor", 7, 6),
-            ["NO19"] = ("Tyr", 4, 5), ["NO18"] = ("Freyja", 5, 4), ["NO20"] = ("Hel", 6, 5), ["NO17"] = ("Loki", 4, 3), ["NO21"] = ("Baldr", 5, 5),
+            ["NO13"] = ("Egil Skallagrimsson", 3, 3), ["NO14"] = ("Volund", 4, 3), ["NO15"] = ("Odin", 6, 5), ["NO16"] = ("Thor", 7, 5),
+            ["NO19"] = ("Tyr", 4, 4), ["NO18"] = ("Freyja", 5, 4), ["NO20"] = ("Hel", 6, 5), ["NO17"] = ("Loki", 4, 3), ["NO21"] = ("Baldr", 5, 4),
             ["RO01"] = ("Legionary", 2, 2), ["RO02"] = ("Velites", 1, 2), ["RO03"] = ("Scorpio Crew", 3, 2), ["RO04"] = ("Capsarius", 2, 2),
             ["RO05"] = ("Aquilifer", 2, 2), ["RO06"] = ("Augur", 1, 1), ["RO07"] = ("Vestal Attendant", 2, 2), ["RO08"] = ("Numa Pompilius", 3, 3),
             ["RO09"] = ("Aeneas", 4, 4), ["RO10"] = ("Romulus", 4, 4), ["RO11"] = ("Remus", 3, 3), ["RO12"] = ("Horatius Cocles", 4, 4),
-            ["RO13"] = ("Mucius Scaevola", 3, 3), ["RO14"] = ("Camilla", 3, 3), ["RO15"] = ("Jupiter", 6, 6), ["RO17"] = ("Mars", 5, 4),
-            ["RO18"] = ("Minerva", 4, 3), ["RO16"] = ("Neptune", 5, 4), ["RO19"] = ("Janus", 4, 4), ["RO20"] = ("Vesta", 5, 4),
+            ["RO13"] = ("Mucius Scaevola", 3, 3), ["RO14"] = ("Camilla", 3, 3), ["RO15"] = ("Jupiter", 6, 5), ["RO17"] = ("Mars", 5, 5),
+            ["RO18"] = ("Minerva", 4, 4), ["RO16"] = ("Neptune", 5, 5), ["RO19"] = ("Janus", 4, 4), ["RO20"] = ("Vesta", 5, 5),
         };
 
         [Test]
@@ -134,7 +134,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             r.Boost = 4;
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2));
             a.M.Strike(r, e, 2, DamageKind.Physical, DamageFlags.None, "t");
-            Assert.That(e.Power, Is.EqualTo(2));
+            Assert.That(e.Power, Is.EqualTo(1));
             MythicUnit enemyMars = a.Enemy("RO17");
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2), "Only your own Mars lifts the cap.");
             Assert.That(enemyMars.OnBoard, Is.True);
@@ -150,7 +150,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.Pick(crew);
             Assert.That(a.Offers(far), Is.True, "A Ranged Roman's commanded Strike reaches either lane.");
             a.Pick(far);
-            Assert.That(far.Power, Is.EqualTo(3), "Strike 1 + 2.");
+            Assert.That(far.Power, Is.EqualTo(2), "Strike 1 + 2.");
         }
 
         [Test]
@@ -204,8 +204,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit immune = a.Enemy("RO16");
             MythicUnit resist = a.Enemy("NO05");
             a.NextRound();
-            Assert.That(late.Power, Is.EqualTo(2));
-            Assert.That(immune.Power, Is.EqualTo(4));
+            Assert.That(late.Power, Is.EqualTo(1));
+            Assert.That(immune.Power, Is.EqualTo(5));
             Assert.That(resist.Power, Is.EqualTo(3));
             Assert.That(a.All(MythicEventKind.LaneEffectTriggered).Any(e => e.Status == "Flood"), Is.True);
         }

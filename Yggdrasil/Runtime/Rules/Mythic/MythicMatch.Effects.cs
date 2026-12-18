@@ -152,17 +152,17 @@ namespace Yggdrasil.Rules.Mythic
             int remaining = amount;
             string sourceName = source != null ? source.Name : ability;
 
-            if (source != null && source.RagnarokPrimed)
-            {
-                source.RagnarokPrimed = false;
-                remaining += 1;
-                MythMoment("Ragnarok Foretold", source, "the hit deals 1 extra.");
-            }
             if (PeaceIn(target.Lane)) return Immune(source, sourceSeat, target, ability, "Pax Numae: no damage can be dealt to units in Lane " + LaneName(target.Lane) + " this round.");
             if ((flags & DamageFlags.Repeating) != 0)
             {
                 if (target.RepeatingHitRound == Round) return Immune(source, sourceSeat, target, ability, target.Name + " already took repeating damage this round.");
                 target.RepeatingHitRound = Round;
+            }
+            if (source != null && source.RagnarokPrimed)
+            {
+                source.RagnarokPrimed = false;
+                remaining += 1;
+                MythMoment("Ragnarok Foretold", source, "the hit deals 1 extra.");
             }
             bool parisArrow = false;
             if (target.Has(Passive.InvulnerableExceptRanged))

@@ -22,7 +22,7 @@ match.Pass(seat);  match.TimeOut(seat);
 
 ## Match rules
 
-* Two lanes. Each round both players get 5 energy, can save up to 2, and alternate one card at a time, up to two plays each (Gods count). No free moves, no mulligan.
+* Two lanes. Each round both players get 5 energy, can save up to 2, and the loser of the previous round (ties excluded) gets +1 catch-up energy (so up to 8), and alternate one card at a time, up to two plays each (Gods count). No free moves, no mulligan.
 * Opening hand 5, with at least two cards costing 3 or less. One card is drawn each round from round 2.
 * Every round scores. The player who wins more lanes wins the round; a 1-1 split goes to the higher total power; a full tie scores no one. First to 5 round wins, at most 9 rounds; after round 9 the most wins takes it, otherwise a draw.
 * The round winner opens the next round. After a full tie the opener alternates.
@@ -32,11 +32,11 @@ match.Pass(seat);  match.TimeOut(seat);
 
 ## Rule calls made where the spec was open
 
-* Armor reduces physical damage only, stacks, caps at 3. Ward blocks the next damage or Destroy. Gungnir ignores Ward and Armor.
+* Armor reduces physical damage only. It does not stack: the highest source applies, capped at 3. Ward blocks the next damage or Destroy. Gungnir ignores Ward and Armor.
 * Silence turns off printed passives and Last Deed, but not granted Ward, Armor or Anchor. Cleanse removes Silence, Petrify, Bound, enemy Anchor and stripped armor.
 * "Through next round" ends at the end of the following round.
 * Baldr's Oath and Horatius's Bridge make aimed damage in that lane hit the taunter, and redirect "highest power" hits. Area damage and non-damage effects ignore them.
-* Numa's Pax Numae stops every unit in that lane dealing damage this round. A ranged shot from the other lane still lands.
+* Numa's Pax Numae: no damage can be dealt to or by units in that lane this round, including Ranged shots from the other lane. Destroy, Weaken and paying Power are not damage.
 * Last Deed is armed only when played in Offense, and fires only when an enemy causes the defeat.
 * Revived units come back as fresh units with 2 power and no play triggers.
 * Hades banishes every other unit defeated while he is on the board.
@@ -44,10 +44,12 @@ match.Pass(seat);  match.TimeOut(seat);
 * "Two targets" asks are mandatory up to the number available. "Up to" asks allow fewer (Neptune's Storm needs at least one).
 * Artemis's Hunters and Loki's Illusions are tokens, not Humans or mortals.
 * Neptune's Fair Winds and Janus's Gates Closed move two Romans when two can move.
+* Halving (Heracles, Athena) rounds up, so 1 stays 1.
+* Weaken N lowers current and max Power by N, never below 1. It is not damage, so it does not wound and Ward and Armor don't stop it. Aquilifer's Lost Eagle Weakens the other Romans in its lane by 1.
+* Bloodied (Berserker, Sigmund): at the end of each round, before scoring, a wounded unit deals 1 to an enemy in its lane. It picks the target itself: a taunter if one applies, else the enemy with the least Power (lowest id on ties). A Last Deed it sets off resolves at the start of the next round.
+* Repeating passive damage (Bloodied, Flood, Plague) hits a unit at most once a round.
 * Starter decks: two of each Human and one of each Hero (22 cards). A deck needs 2 different Gods, at least 5 mortals, at most 2 copies of a Human and 1 of a Hero.
 
-## For the balance team
+## Balance runs
 
-* Sigmund's Bloodied checks after he pays power, so it never triggers when he enters.
-* Berserker pays power then deals, so it effectively always deals 4.
-* Heracles's halving rounds 1 damage down to 0.
+`MythicGreedyAI` tries every legal play and its own follow-up choices on a fork and keeps the best immediate lane swing (round wins, then lanes led, then power margin, capped at 8 a lane). It passes only when no play helps. `MythicGreedySimTests.GreedyBalanceReport` is an explicit test: set `GODWOVEN_SIMS` (matches per pair) and optionally `GODWOVEN_PAIR` (for example `GREEK-NORSE`), then run it with a filter. Seats and first player alternate across matches.

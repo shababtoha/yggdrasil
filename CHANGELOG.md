@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- v0.3 balance pass: Berserker 3/3 with a flat Berserkergang 3, Sigmund's Gram 3, a new Bloodied passive on both, halving rounds up, Weaken (Lost Eagle), Jupiter boosts up to two, Mars calls two, Raider deals 2, Pax Numae blocks damage to and by units in its lane, Armor takes the highest source, +1 catch-up energy for the previous round's loser, and repeating passive damage at most once per unit per round.
+- `MythicGreedyAI` and an explicit greedy balance simulation.
 - New v0.3 engine in `Yggdrasil.Rules.Mythic`: all 60 v0.3 cards plus Baldr, two lanes, best-of-9 scoring where every round counts, round winner opens, Rally, ordered per-input event lists, deterministic replay, and a random AI that only plays legal, affordable cards. The old `BoardState` engine is unchanged. See `Docs/MYTHIC-V03.md`.
 - Protocol adds `match.v3.play`, `match.v3.choose`, `match.v3.pass`, `match.v3.state` and `match.v3.resolved` with `V3*` DTOs. The `MythicProtocol` mapper lives in its own assembly, `Yggdrasil.Protocol.Mythic`, so `Yggdrasil.Protocol` still has no dependencies. `RoundEnded.LaneScores` uses the same `[seat * 2 + lane]` order as the state. Unknown stance values are rejected.
 - Roman "is here" and "if the target is" checks count a silenced ally. Text that says "unsilenced" still rejects them. Janus boosts Aeneas only while he is unsilenced, then Aeneas still strikes.

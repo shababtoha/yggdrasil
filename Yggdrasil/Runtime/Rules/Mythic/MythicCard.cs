@@ -158,7 +158,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Purification", "Cleanse an ally here.")
                 .M("Priests performed purification rites.", "Silence on the priest first.");
             Add(new MythicCard("GR07", "Aegean Sailor", Greek, CardClass.Human, 3, 3))
-                .O("Island Hop", "Move another allied mortal here to your other lane and Boost it 2.")
+                .O("Island Hop", "Move another allied mortal here to your other lane and Boost it 1.")
                 .D("Know the Sea", "Two allies here get Water Resistance 2 and heal 1.")
                 .M("Greek sea traders and colonists.", "Damage on the unit it moved.");
             Add(new MythicCard("GR08", "King Agamemnon", Greek, CardClass.Human, 4, 4))
@@ -210,7 +210,7 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Outmaneuver", "Move up to two enemies here to their other lane; deal 1 to each one moved.")
                 .D("Owl's Counsel", "Two allies here get Armor 1 and Anchor through next round.")
                 .M("Goddess of wisdom and strategic war; carries the Aegis.", "Anchor, Arcane damage.");
-            Add(new MythicCard("GR19", "Apollo", Greek, CardClass.God, 5, 5, ranged: true))
+            Add(new MythicCard("GR19", "Apollo", Greek, CardClass.God, 4, 5, ranged: true))
                 .O("Plague Arrows", "Deal 1 to every enemy here now and again at the start of next round.")
                 .D("Paean", "Cleanse two allies and heal each 3.")
                 .M("Sent plague arrows on the Greeks at Troy; god of healing.", "Armor 1 cancels every hit; Ward.");
@@ -284,7 +284,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Hugin and Munin", "Draw 2 cards, return 1 to the bottom of your deck, and see the opponent's hand.")
                 .M("The Allfather; his spear never missed.", "Baldr, Invulnerable, Tyr's Binding.");
             Add(new MythicCard("NO16", "Thor", Norse, CardClass.God, 7, 5)).P("Lightning Resistance 1.")
-                .O("Mjolnir", "Deal 5 Lightning to an enemy here, then 2 Lightning to a different enemy here.")
+                .O("Mjolnir", "Deal 4 Lightning to an enemy here, then 2 Lightning to a different enemy here.")
                 .D("Defender of Midgard", "Thor gains Ward; two allies here get Armor 1 through next round.")
                 .M("Strongest god; his hammer always returned.", "Lightning Immunity, Ward, Numa's Peace.").LightningResistance = 1;
             Add(new MythicCard("NO19", "Tyr", Norse, CardClass.God, 4, 4))
@@ -392,7 +392,7 @@ namespace Yggdrasil.Rules.Mythic
                 .O("Gates of War Open", "Move a Roman from your other lane here; it makes its Strike 1.")
                 .D("Gates Closed", "Move two Romans here to your other lane; give one Ward.")
                 .M("Two-faced god of gates and beginnings.", "Silence turns off Two Faces.");
-            Add(new MythicCard("RO20", "Vesta", Roman, CardClass.God, 5, 5))
+            Add(new MythicCard("RO20", "Vesta", Roman, CardClass.God, 4, 5))
                 .O("Eternal Flame", "Command twice: two different other Romans here each make their Strike 1.")
                 .D("Keep the Hearth", "Heal three Romans here 2; give one Ward.")
                 .M("Goddess of the hearth whose flame must never go out.", "Spread damage, Silence.");

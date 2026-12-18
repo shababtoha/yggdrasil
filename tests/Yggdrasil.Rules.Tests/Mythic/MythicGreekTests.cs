@@ -139,7 +139,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit hop = a.Ally("GR01");
             a.O("GR07"); a.Pick(hop);
             Assert.That(hop.Lane, Is.EqualTo(1));
-            Assert.That(hop.Power, Is.EqualTo(5), "Island Hop Boosts 2.");
+            Assert.That(hop.Power, Is.EqualTo(4), "Island Hop Boosts 1.");
             MythicUnit f = a.Ally("GR05"); f.Damage = 1;
             MythicUnit sailor = a.D("GR07");
             a.Pick(f, sailor);

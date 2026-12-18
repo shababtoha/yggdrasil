@@ -102,7 +102,7 @@ namespace Yggdrasil.Rules.Mythic
                 c.M.Emit(new MythicEvent { Kind = MythicEventKind.CannotDealDamage, Seat = c.Seat, SourceUnitId = c.Me.Id, Ability = c.Ability, Text = blocked });
                 yield break;
             }
-            List<MythicUnit> pool = c.M.Units.Where(u => u.Seat == c.Foe && !u.IsUntargetable && (eitherLane || u.Lane == c.Lane)).ToList();
+            List<MythicUnit> pool = c.M.Units.Where(u => u.Seat == c.Foe && !u.IsUntargetable && !c.M.PeaceIn(u.Lane) && (eitherLane || u.Lane == c.Lane)).ToList();
             if (pool.Count == 0)
             {
                 c.M.Emit(new MythicEvent { Kind = MythicEventKind.NoTarget, Seat = c.Seat, SourceUnitId = c.Me.Id, Ability = c.Ability, Text = c.Me.Name + "'s " + c.Ability + " found no target." });

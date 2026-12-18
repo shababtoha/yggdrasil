@@ -156,13 +156,13 @@ namespace Yggdrasil.Rules.Mythic
             if ((flags & DamageFlags.Repeating) != 0)
             {
                 if (target.RepeatingHitRound == Round) return Immune(source, sourceSeat, target, ability, target.Name + " already took repeating damage this round.");
-                target.RepeatingHitRound = Round;
             }
+            // Ragnarok's +1 and the once-a-round repeating hit are used up only when the hit lands.
+            bool ragnarok = false;
             if (source != null && source.RagnarokPrimed)
             {
-                source.RagnarokPrimed = false;
+                ragnarok = true;
                 remaining += 1;
-                MythMoment("Ragnarok Foretold", source, "the hit deals 1 extra.");
             }
             bool parisArrow = false;
             if (target.Has(Passive.InvulnerableExceptRanged))
@@ -200,6 +200,12 @@ namespace Yggdrasil.Rules.Mythic
                 remaining = target.Power - 1;
                 Emit(new MythicEvent { Kind = MythicEventKind.StatusRemoved, Seat = target.Seat, TargetUnitId = target.Id, Status = "Unbroken", Text = target.Name + " is Unbroken and survives at 1." });
             }
+            if (ragnarok)
+            {
+                source.RagnarokPrimed = false;
+                MythMoment("Ragnarok Foretold", source, "the hit deals 1 extra.");
+            }
+            if ((flags & DamageFlags.Repeating) != 0) target.RepeatingHitRound = Round;
             if (parisArrow) MythMoment("Paris's Arrow", target, "a Ranged hit finds Achilles's heel and deals 1 extra.");
             int powerBefore = target.Power;
             int applied = Math.Min(target.Power, remaining);
@@ -482,10 +488,11 @@ namespace Yggdrasil.Rules.Mythic
         }
 
         /// <summary>Enemies a damage effect may aim at: untargetable units are out, and a taunt narrows a lane to its taunter.</summary>
-        /// <summary>Bloodied picks its own target: a taunter if one applies, else the weakest enemy here (finish it off), lowest id on ties.</summary>
+        /// <summary>Bloodied picks its own target: a taunter if one applies, else the weakest enemy here (finish it off), lowest id on ties. It skips enemies that already took repeating damage this round, and hits nothing in a Pax lane.</summary>
         internal MythicUnit BloodiedTarget(MythicUnit unit)
         {
-            List<MythicUnit> targets = DamageTargets(unit.Seat, new[] { unit.Lane }, null, out _);
+            if (PeaceIn(unit.Lane)) return null;
+            List<MythicUnit> targets = DamageTargets(unit.Seat, new[] { unit.Lane }, u => u.RepeatingHitRound != Round, out _);
             return targets.OrderBy(u => u.Power).ThenBy(u => u.Id).FirstOrDefault();
         }
 

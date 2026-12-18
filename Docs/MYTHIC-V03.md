@@ -36,7 +36,7 @@ match.Pass(seat);  match.TimeOut(seat);
 * Silence turns off printed passives and Last Deed, but not granted Ward, Armor or Anchor. Cleanse removes Silence, Petrify, Bound, enemy Anchor and stripped armor.
 * "Through next round" ends at the end of the following round.
 * Baldr's Oath and Horatius's Bridge make aimed damage in that lane hit the taunter, and redirect "highest power" hits. Area damage and non-damage effects ignore them.
-* Numa's Pax Numae: no damage can be dealt to or by units in that lane this round, including Ranged shots from the other lane. Destroy, Weaken and paying Power are not damage.
+* Numa's Pax Numae: no damage can be dealt to or by units in that lane this round, including Ranged shots from the other lane. Destroy, Weaken and paying Power are not damage. Automatic targeting (Zeus, Theseus and the like) skips units under Pax; with no valid target there is no hit.
 * Last Deed is armed only when played in Offense, and fires only when an enemy causes the defeat.
 * Revived units come back as fresh units with 2 power and no play triggers.
 * Hades banishes every other unit defeated while he is on the board.
@@ -46,8 +46,9 @@ match.Pass(seat);  match.TimeOut(seat);
 * Neptune's Fair Winds and Janus's Gates Closed move two Romans when two can move.
 * Halving (Heracles, Athena) rounds up, so 1 stays 1.
 * Weaken N lowers current and max Power by N, never below 1. It is not damage, so it does not wound and Ward and Armor don't stop it. Aquilifer's Lost Eagle Weakens the other Romans in its lane by 1.
-* Bloodied (Berserker, Sigmund): at the end of each round, before scoring, a wounded unit deals 1 to an enemy in its lane. It picks the target itself: a taunter if one applies, else the enemy with the least Power (lowest id on ties). A Last Deed it sets off resolves at the start of the next round.
-* Repeating passive damage (Bloodied, Flood, Plague) hits a unit at most once a round.
+* Bloodied (Berserker, Sigmund): at the end of each round, before scoring, a wounded unit deals 1 to an enemy in its lane. It picks the target itself: a taunter if one applies, else the enemy with the least Power (lowest id on ties). It skips enemies that already took repeating damage this round, so two Bloodied units spread their hits, and it hits nothing in a Pax lane. A Last Deed it sets off resolves at the start of the next round.
+* Repeating passive damage (Bloodied, Flood, Plague) hits a unit at most once a round. A repeating hit stopped by Ward, Armor or an immunity does not use up that unit's one hit.
+* Ragnarok's +1 is used up only when the hit lands; a blocked hit keeps it.
 * Starter decks: two of each Human and one of each Hero (22 cards). A deck needs 2 different Gods, at least 5 mortals, at most 2 copies of a Human and 1 of a Hero.
 
 ## Balance runs

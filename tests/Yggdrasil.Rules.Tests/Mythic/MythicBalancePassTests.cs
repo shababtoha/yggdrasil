@@ -135,5 +135,76 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(b.M.Seats[0].Energy, Is.EqualTo(7), "A tie gives no catch-up.");
             Assert.That(b.M.Seats[1].Energy, Is.EqualTo(7));
         }
+
+        [Test]
+        public void TwoBloodiedUnitsSpreadTheirHitsAcrossTwoEnemies()
+        {
+            var a = new Arena();
+            MythicUnit b1 = a.Ally("NO07"); b1.Damage = 1;
+            MythicUnit b2 = a.Ally("NO07"); b2.Damage = 1;
+            MythicUnit weak = a.Enemy("GR12"), strong = a.Enemy("GR09");
+            a.NextRound();
+            Assert.That(weak.Damage, Is.EqualTo(1), "First Bloodied hit takes the weakest.");
+            Assert.That(strong.Damage, Is.EqualTo(1), "The second skips it (already hit) and takes the next; Lion Hide rounds 1 up to 1.");
+        }
+
+        [Test]
+        public void BloodiedHitsNothingInAPaxLane()
+        {
+            var a = new Arena();
+            MythicUnit b1 = a.Ally("NO07"); b1.Damage = 1;
+            MythicUnit e = a.Enemy("GR12");
+            a.D("RO08", 0, seat: 1);
+            Assert.That(a.M.BloodiedTarget(b1), Is.Null);
+            a.NextRound();
+            Assert.That(e.Wounded, Is.False);
+        }
+
+        [Test]
+        public void AutomaticTargetingSkipsUnitsUnderPax()
+        {
+            var a = new Arena();
+            MythicUnit big = a.Enemy("NO09", 0), small = a.Enemy("NO04", 1);
+            a.D("RO08", 0, seat: 1);
+            a.O("GR15", 1);
+            Assert.That(big.Wounded, Is.False, "Pax protects the biggest enemy.");
+            Assert.That(small.OnBoard, Is.False, "Zeus hits the highest unprotected enemy instead.");
+
+            var b = new Arena();
+            MythicUnit only = b.Enemy("NO09", 0);
+            b.D("RO08", 0, seat: 1);
+            b.O("GR15", 1);
+            Assert.That(only.Wounded, Is.False);
+            Assert.That(b.Has(MythicEventKind.NoTarget), Is.True, "No valid target, no hit.");
+        }
+
+        [Test]
+        public void RagnarokBonusSurvivesABlockedHit()
+        {
+            var a = new Arena();
+            MythicUnit thor = a.Ally("NO16");
+            thor.RagnarokPrimed = true;
+            MythicUnit warded = a.Enemy("GR12"); warded.Ward = true;
+            a.M.DealDamage(thor, 0, warded, 2, DamageKind.Physical, DamageFlags.None, "t");
+            Assert.That(thor.RagnarokPrimed, Is.True, "Ward blocked it: the +1 is kept.");
+            MythicUnit other = a.Enemy("GR09");
+            a.M.DealDamage(thor, 0, other, 2, DamageKind.Lightning, DamageFlags.None, "t");
+            Assert.That(thor.RagnarokPrimed, Is.False);
+            Assert.That(other.Damage, Is.EqualTo(3), "2 + 1 Ragnarok; the Lion Hide halves only Physical.");
+        }
+
+        [Test]
+        public void ABlockedRepeatingHitDoesNotUseUpTheRoundsHit()
+        {
+            var a = new Arena();
+            MythicUnit t = a.Enemy("GR12"); t.Ward = true;
+            a.M.DealDamage(null, 0, t, 1, DamageKind.Physical, DamageFlags.Repeating, "Bloodied");
+            Assert.That(t.Ward, Is.False);
+            Assert.That(t.Damage, Is.EqualTo(0));
+            a.M.DealDamage(null, 0, t, 1, DamageKind.Physical, DamageFlags.Repeating, "Bloodied");
+            Assert.That(t.Damage, Is.EqualTo(1), "Ward took the first; the round's one repeating hit is still there.");
+            a.M.DealDamage(null, 0, t, 1, DamageKind.Physical, DamageFlags.Repeating, "Bloodied");
+            Assert.That(t.Damage, Is.EqualTo(1));
+        }
     }
 }

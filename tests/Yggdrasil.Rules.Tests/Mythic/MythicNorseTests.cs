@@ -359,6 +359,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.Pick(y);
             Assert.That(x.OnBoard, Is.False);
             Assert.That(y.OnBoard, Is.False);
+            var b = new Arena();
+            MythicUnit big = b.Enemy("GR09");
+            b.O("NO16"); b.Pick(big);
+            Assert.That(big.Power, Is.EqualTo(2), "Mjolnir deals 4 Lightning.");
             MythicUnit zeus = a.Enemy("GR15");
             a.O("NO16"); a.Pick(zeus);
             Assert.That(zeus.Power, Is.EqualTo(5), "Lightning Immunity.");

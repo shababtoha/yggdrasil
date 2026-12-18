@@ -131,9 +131,9 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> SailorO(AbilityContext c)
         {
-            yield return c.AskAlly("Move another allied mortal here to your other lane (Boost 2).", "Move", u => u.IsMortal && c.CanMoveToOther(u), includeSelf: false);
+            yield return c.AskAlly("Move another allied mortal here to your other lane (Boost 1).", "Move", u => u.IsMortal && c.CanMoveToOther(u), includeSelf: false);
             foreach (MythicUnit u in c.Picked)
-                if (c.M.Move(u, 1 - u.Lane, c.Me, c.Ability)) c.M.Boost(u, c.Me, 2, c.Ability);
+                if (c.M.Move(u, 1 - u.Lane, c.Me, c.Ability)) c.M.Boost(u, c.Me, 1, c.Ability);
         }
 
         static IEnumerable<ChoiceRequest> SailorD(AbilityContext c)

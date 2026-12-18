@@ -280,10 +280,10 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> ThorO(AbilityContext c)
         {
-            yield return c.AskDamage(prompt: "Mjolnir: deal 5 Lightning to an enemy here.");
+            yield return c.AskDamage(prompt: "Mjolnir: deal 4 Lightning to an enemy here.");
             MythicUnit first = c.First;
             if (first == null) yield break;
-            c.Hit(first, 5, DamageKind.Lightning);
+            c.Hit(first, 4, DamageKind.Lightning);
             yield return c.AskDamage(filter: u => u != first, prompt: "The hammer returns: deal 2 Lightning to a different enemy here.");
             foreach (MythicUnit t in c.Picked) c.Hit(t, 2, DamageKind.Lightning);
         }

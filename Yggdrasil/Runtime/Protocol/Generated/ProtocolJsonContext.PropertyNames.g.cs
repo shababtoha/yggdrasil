@@ -152,6 +152,7 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_targetUnitId = global::System.Text.Json.JsonEncodedText.Encode("targetUnitId");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_cardInstanceId = global::System.Text.Json.JsonEncodedText.Encode("cardInstanceId");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_amount = global::System.Text.Json.JsonEncodedText.Encode("amount");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_incoming = global::System.Text.Json.JsonEncodedText.Encode("incoming");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_before = global::System.Text.Json.JsonEncodedText.Encode("before");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_after = global::System.Text.Json.JsonEncodedText.Encode("after");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_damageKind = global::System.Text.Json.JsonEncodedText.Encode("damageKind");

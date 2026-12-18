@@ -206,5 +206,25 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.M.DealDamage(null, 0, t, 1, DamageKind.Physical, DamageFlags.Repeating, "Bloodied");
             Assert.That(t.Damage, Is.EqualTo(1));
         }
+
+        [Test]
+        public void DamagedEventKeepsTheUncappedHit()
+        {
+            var a = new Arena();
+            MythicUnit skald = a.Enemy("NO04");
+            MythicUnit sig = a.Enemy("NO10");
+            a.M.DealDamage(null, 0, skald, 4, DamageKind.Physical, DamageFlags.None, "t");
+            MythicEvent hit = a.All(MythicEventKind.Damaged).Last();
+            Assert.That(hit.Incoming, Is.EqualTo(4));
+            Assert.That(hit.Amount, Is.EqualTo(1), "Only 1 Power to lose.");
+            StringAssert.Contains("took 4", hit.Text);
+            a.M.DealDamage(null, 0, sig, 9, DamageKind.Physical, DamageFlags.None, "t");
+            hit = a.All(MythicEventKind.Damaged).Last();
+            Assert.That(hit.Incoming, Is.EqualTo(9));
+            Assert.That(hit.Amount, Is.EqualTo(3), "Unbroken leaves him at 1.");
+            MythicUnit hop = a.Enemy("GR01");
+            a.M.DealDamage(null, 0, hop, 2, DamageKind.Physical, DamageFlags.None, "t");
+            Assert.That(a.All(MythicEventKind.Damaged).Last().Incoming, Is.EqualTo(1), "After Armor 1.");
+        }
     }
 }

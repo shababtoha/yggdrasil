@@ -32,6 +32,8 @@ namespace Yggdrasil.Protocol
         public int Lane { get; set; } = -1;
         public int ToLane { get; set; } = -1;
         public int Amount { get; set; }
+        /// <summary>Damaged: the hit before it is capped at the target's Power. Amount is the Power actually lost.</summary>
+        public int Incoming { get; set; }
         public int Before { get; set; }
         public int After { get; set; }
         public string? DamageKind { get; set; }

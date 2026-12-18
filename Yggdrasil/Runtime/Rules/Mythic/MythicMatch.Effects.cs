@@ -194,6 +194,7 @@ namespace Yggdrasil.Rules.Mythic
                 result.Blocked = true;
                 return result;
             }
+            int incoming = remaining;
             if (remaining >= target.Power && target.Has(Passive.Unbroken) && !target.UnbrokenSpent)
             {
                 target.UnbrokenSpent = true;
@@ -214,8 +215,8 @@ namespace Yggdrasil.Rules.Mythic
             Emit(new MythicEvent
             {
                 Kind = MythicEventKind.Damaged, Seat = sourceSeat, SourceUnitId = source?.Id ?? -1, TargetUnitId = target.Id, CardId = target.CardId,
-                Amount = applied, Before = powerBefore, After = target.Power, DamageKind = kind, Ability = ability, Lane = target.Lane,
-                Text = target.Name + " took " + applied + (kind == DamageKind.Physical ? "" : " " + kind) + " from " + sourceName + " (" + powerBefore + " → " + target.Power + ")."
+                Amount = applied, Incoming = incoming, Before = powerBefore, After = target.Power, DamageKind = kind, Ability = ability, Lane = target.Lane,
+                Text = target.Name + " took " + incoming + (kind == DamageKind.Physical ? "" : " " + kind) + " from " + sourceName + " (" + powerBefore + " → " + target.Power + ")."
             });
             if (target.Power <= 0)
             {

@@ -99,7 +99,7 @@ namespace Yggdrasil.Rules.Mythic
         static IEnumerable<ChoiceRequest> NumaD(AbilityContext c)
         {
             c.M.AddLaneEffect(LaneEffectKind.Peace, -1, c.Lane, c.Me, c.Round,
-                "Pax Numae: no unit in Lane " + MythicMatch.LaneName(c.Lane) + " can deal damage for the rest of this round.");
+                "Pax Numae: no damage can be dealt to or by units in Lane " + MythicMatch.LaneName(c.Lane) + " for the rest of this round.");
             yield break;
         }
 
@@ -175,12 +175,9 @@ namespace Yggdrasil.Rules.Mythic
             foreach (ChoiceRequest r in StrikeWith(c, c.Me, 3, DamageKind.Lightning, eitherLane: true)) yield return r;
             if (!c.Me.OnBoard) yield break;
             List<MythicUnit> others = c.RomansHere(false);
-            if (others.Count > 3)
-            {
-                yield return c.AskAlly("Optimus Maximus: Boost three other Romans here 1.", "Boost", u => u.IsRoman, max: 3, includeSelf: false);
-                others = c.Picked;
-            }
-            foreach (MythicUnit u in others) c.M.Boost(u, c.Me, 1, c.Ability);
+            if (others.Count == 0) yield break;
+            yield return c.AskAlly("Optimus Maximus: Boost up to two other Romans here 1.", "Boost", u => u.IsRoman, max: 2, min: 0, includeSelf: false);
+            foreach (MythicUnit u in c.Picked) c.M.Boost(u, c.Me, 1, c.Ability);
         }
 
         static IEnumerable<ChoiceRequest> JupiterD(AbilityContext c) => WardMany(c, "Jupiter's Eagle: give two Romans here Ward.", u => u.IsRoman, 2);
@@ -192,7 +189,7 @@ namespace Yggdrasil.Rules.Mythic
         }
 
         static IEnumerable<ChoiceRequest> MarsO(AbilityContext c) =>
-            BoostOne(c, "Call to War: Boost three other Romans here 1.", u => u.IsRoman, 1, includeSelf: false, max: 3);
+            BoostOne(c, "Call to War: Boost two other Romans here 1.", u => u.IsRoman, 1, includeSelf: false, max: 2);
 
         static IEnumerable<ChoiceRequest> MarsD(AbilityContext c)
         {

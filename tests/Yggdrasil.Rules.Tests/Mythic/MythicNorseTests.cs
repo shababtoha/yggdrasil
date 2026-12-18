@@ -19,7 +19,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(r2.Power, Is.EqualTo(3), "No kill, no Raid.");
             MythicUnit hop = a.Enemy("GR01");
             MythicUnit r3 = a.O("NO01"); a.Pick(hop);
-            Assert.That(hop.Power, Is.EqualTo(3), "Armor blocks the 1.");
+            Assert.That(hop.Power, Is.EqualTo(2), "Armor 1 cuts the 2 to 1.");
             MythicUnit hurt = a.Ally("NO09"); hurt.Damage = 3;
             MythicUnit whole = a.Ally("NO10");
             a.D("NO01");
@@ -149,10 +149,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit e = a.Enemy("GR12");
             MythicUnit b = a.O("NO07"); a.Pick(e);
-            Assert.That(b.Power, Is.EqualTo(3));
+            Assert.That(b.Power, Is.EqualTo(2));
             Assert.That(b.Wounded, Is.True);
-            Assert.That(e.Power, Is.EqualTo(0).Or.EqualTo(0));
-            Assert.That(e.OnBoard, Is.False, "Paying 1 turns Bloodied on: 4 damage.");
+            Assert.That(e.Power, Is.EqualTo(1), "Berserkergang deals a flat 3.");
             Assert.That(b.LastDeedArmed, Is.True);
             MythicUnit f = a.Enemy("GR05");
             a.O("GR01", 0, seat: 1); a.Pick(b);
@@ -163,7 +162,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(f.Power, Is.EqualTo(1));
             MythicUnit ally = a.Ally("NO01");
             MythicUnit b2 = a.D("NO07");
-            Assert.That(b2.Power, Is.EqualTo(3));
+            Assert.That(b2.Power, Is.EqualTo(2));
             Assert.That(b2.Ward, Is.True);
             a.Pick(ally);
             Assert.That(ally.Power, Is.EqualTo(4));
@@ -206,7 +205,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.O("NO09"); a.Pick(hop);
             Assert.That(hop.OnBoard, Is.False, "3 ignoring Armor.");
             a.O("NO09"); a.Pick(big);
-            Assert.That(big.Power, Is.EqualTo(4), "5 to a 6+ unit, halved by the Lion Hide to 2.");
+            Assert.That(big.Power, Is.EqualTo(3), "5 to a 6+ unit, halved and rounded up by the Lion Hide to 3.");
             a.M.Seats[1].Hand.Clear();
             a.M.GiveCardForTest(1, "GR01"); a.M.GiveCardForTest(1, "GR02"); a.M.GiveCardForTest(1, "GR03");
             MythicUnit s = a.D("NO09");
@@ -218,12 +217,12 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void SigmundIsUnbrokenOnceAndGramHitsHarderBloodied()
+        public void SigmundIsUnbrokenOnceAndGramDealsThree()
         {
             var a = new Arena();
             MythicUnit e = a.Enemy("GR12");
             MythicUnit s = a.O("NO10"); a.Pick(e);
-            Assert.That(e.Power, Is.EqualTo(2));
+            Assert.That(e.Power, Is.EqualTo(1));
             a.M.DealDamage(null, 1, s, 10, DamageKind.Physical, DamageFlags.None, "t");
             Assert.That(s.OnBoard && s.Power == 1, Is.True, "Unbroken.");
             a.M.DealDamage(null, 1, s, 1, DamageKind.Physical, DamageFlags.None, "t");
@@ -233,10 +232,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var ctx = new AbilityContext(a.M, hurt, "Gram");
             var steps = MythicAbilities.For("NO10", PlayStance.Offense)(ctx).GetEnumerator();
             Assert.That(steps.MoveNext(), Is.True);
-            StringAssert.Contains("deal 4", steps.Current.Prompt);
+            StringAssert.Contains("deal 3", steps.Current.Prompt);
             ctx.Answer = new[] { e2.Id };
             steps.MoveNext();
-            Assert.That(e2.Power, Is.EqualTo(4), "Bloodied Gram deals 4, halved to 2 by the Lion Hide.");
+            Assert.That(e2.Power, Is.EqualTo(4), "Gram deals 3 even when wounded, halved (rounded up) to 2 by the Lion Hide.");
             MythicUnit hero = a.Ally("NO09");
             a.D("NO10"); a.Pick(hero);
             Assert.That(hero.Power, Is.EqualTo(5));

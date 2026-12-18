@@ -37,7 +37,7 @@ namespace Yggdrasil.Rules.Mythic
         {
             yield return c.AskDamage();
             foreach (MythicUnit t in c.Picked)
-                if (c.Hit(t, 1).Defeated)
+                if (c.Hit(t, 2).Defeated)
                 {
                     c.M.Emit(new MythicEvent { Kind = MythicEventKind.AbilityUsed, Seat = c.Seat, SourceUnitId = c.Me.Id, Ability = "Raid", Text = "Raid: " + c.Me.Name + " plunders." });
                     c.M.Boost(c.Me, c.Me, 2, "Raid");
@@ -130,9 +130,8 @@ namespace Yggdrasil.Rules.Mythic
         {
             c.M.PayPower(c.Me, 1, c.Ability);
             if (!c.Me.OnBoard) yield break;
-            bool bloodied = c.Me.Wounded;
-            yield return c.AskDamage(prompt: "Berserkergang: deal " + (bloodied ? 4 : 3) + " to an enemy here.");
-            foreach (MythicUnit t in c.Picked) c.Hit(t, bloodied ? 4 : 3);
+            yield return c.AskDamage(prompt: "Berserkergang: deal 3 to an enemy here.");
+            foreach (MythicUnit t in c.Picked) c.Hit(t, 3);
         }
 
         static IEnumerable<ChoiceRequest> BerserkerD(AbilityContext c)
@@ -181,9 +180,8 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> SigmundO(AbilityContext c)
         {
-            bool bloodied = c.Me.Wounded;
-            yield return c.AskDamage(prompt: "Gram: deal " + (bloodied ? 4 : 2) + " to an enemy here.");
-            foreach (MythicUnit t in c.Picked) c.Hit(t, bloodied ? 4 : 2);
+            yield return c.AskDamage(prompt: "Gram: deal 3 to an enemy here.");
+            foreach (MythicUnit t in c.Picked) c.Hit(t, 3);
         }
 
         static IEnumerable<ChoiceRequest> SigmundD(AbilityContext c)

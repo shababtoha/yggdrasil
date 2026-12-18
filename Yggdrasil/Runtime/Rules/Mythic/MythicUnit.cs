@@ -38,6 +38,10 @@ namespace Yggdrasil.Rules.Mythic
         public int Lane { get; internal set; }
         /// <summary>Printed Power, or 2 for a revived unit ("returns at 2 Power").</summary>
         public int BasePower { get; internal set; }
+        /// <summary>Total Weaken taken: already removed from BasePower. Not damage, so not a wound.</summary>
+        public int Weakened { get; internal set; }
+        /// <summary>Last round this unit took repeating passive damage (Bloodied, Flood, Plague): at most once a round.</summary>
+        internal int RepeatingHitRound { get; set; }
         public int Boost { get; internal set; }
         public int Damage { get; internal set; }
         public int Power => Math.Max(0, BasePower + Boost - Damage);
@@ -92,11 +96,12 @@ namespace Yggdrasil.Rules.Mythic
         {
             get
             {
-                int total = 0;
-                if (!IsSilenced && !PrintedArmorStripped) total += Card.Armor;
+                // Armor doesn't stack: the highest single source applies.
+                int best = 0;
+                if (!IsSilenced && !PrintedArmorStripped) best = Card.Armor;
                 for (int i = 0; i < ArmorGrants.Count; i++)
-                    if (ArmorGrants[i].Value >= Round) total += ArmorGrants[i].Key;
-                return Math.Min(MythicMatch.ArmorCap, total);
+                    if (ArmorGrants[i].Value >= Round) best = Math.Max(best, ArmorGrants[i].Key);
+                return Math.Min(MythicMatch.ArmorCap, best);
             }
         }
 
@@ -118,6 +123,7 @@ namespace Yggdrasil.Rules.Mythic
             if (WaterResistance > 0) list.Add(new UnitStatus("WaterResistance", WaterResistance, 0));
             if (LastDeedArmed && !IsSilenced) list.Add(new UnitStatus("LastDeed", 0, 0));
             if (Wounded) list.Add(new UnitStatus("Wounded", Damage, 0));
+            if (Weakened > 0) list.Add(new UnitStatus("Weakened", Weakened, 0));
             return list;
         }
 

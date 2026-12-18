@@ -17,7 +17,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             ["GR13"] = ("Odysseus", 4, 3), ["GR14"] = ("Atalanta", 3, 3), ["GR15"] = ("Zeus", 6, 5), ["GR16"] = ("Poseidon", 5, 5),
             ["GR18"] = ("Hades", 7, 5), ["GR17"] = ("Athena", 4, 4), ["GR19"] = ("Apollo", 5, 4), ["GR20"] = ("Artemis", 5, 4),
             ["NO01"] = ("Raider", 2, 3), ["NO02"] = ("Shieldbearer", 2, 2), ["NO03"] = ("Hunter", 3, 3), ["NO04"] = ("Skald", 1, 1),
-            ["NO05"] = ("Longship Sailor", 3, 3), ["NO06"] = ("Rune Carver", 2, 2), ["NO07"] = ("Berserker", 3, 4), ["NO08"] = ("Jarl", 4, 3),
+            ["NO05"] = ("Longship Sailor", 3, 3), ["NO06"] = ("Rune Carver", 2, 2), ["NO07"] = ("Berserker", 3, 3), ["NO08"] = ("Jarl", 4, 3),
             ["NO09"] = ("Sigurd", 5, 4), ["NO10"] = ("Sigmund", 4, 4), ["NO11"] = ("Brynhildr", 4, 4), ["NO12"] = ("Hervor", 4, 5),
             ["NO13"] = ("Egil Skallagrimsson", 3, 3), ["NO14"] = ("Volund", 4, 3), ["NO15"] = ("Odin", 6, 5), ["NO16"] = ("Thor", 7, 6),
             ["NO19"] = ("Tyr", 4, 5), ["NO18"] = ("Freyja", 5, 4), ["NO20"] = ("Hel", 6, 5), ["NO17"] = ("Loki", 4, 3), ["NO21"] = ("Baldr", 5, 5),
@@ -68,7 +68,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void ArmorReducesOnlyPhysicalAndStacksToThree()
+        public void ArmorReducesOnlyPhysicalAndTheHighestSourceApplies()
         {
             var a = new Arena();
             MythicUnit hop = a.Ally("GR01");
@@ -77,7 +77,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.M.DealDamage(null, 1, hop, 1, DamageKind.Lightning, DamageFlags.None, "t");
             Assert.That(hop.Power, Is.EqualTo(1));
             a.M.GiveArmor(hop, null, 2, "t"); a.M.GiveArmor(hop, null, 2, "t");
-            Assert.That(hop.Armor, Is.EqualTo(3));
+            Assert.That(hop.Armor, Is.EqualTo(2), "Armor doesn't stack: printed 1 and two grants of 2 give 2.");
+            a.M.GiveArmor(hop, null, 5, "t");
+            Assert.That(hop.Armor, Is.EqualTo(3), "Still capped at 3.");
         }
 
         [Test]

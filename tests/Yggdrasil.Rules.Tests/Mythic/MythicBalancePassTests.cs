@@ -252,5 +252,18 @@ namespace Yggdrasil.Rules.Tests.Mythic
             c.D("GR02"); c.Pick(peltasted);
             Assert.That(peltasted.Power, Is.EqualTo(4), "Peltast still Boosts 1; only the Sailor changed.");
         }
+
+        [Test]
+        public void UnbrokenAbsorbingAWholeHitKeepsRagnarokAndTheRepeatingHit()
+        {
+            var a = new Arena();
+            MythicUnit thor = a.Ally("NO16"); thor.RagnarokPrimed = true;
+            MythicUnit sig = a.Enemy("NO10"); sig.Damage = 3;
+            a.M.DealDamage(thor, 0, sig, 2, DamageKind.Physical, DamageFlags.Repeating, "t");
+            Assert.That(sig.OnBoard && sig.Power == 1 && sig.UnbrokenSpent, Is.True);
+            Assert.That(thor.RagnarokPrimed, Is.True);
+            Assert.That(sig.RepeatingHitRound, Is.Not.EqualTo(a.M.Round));
+            Assert.That(a.All(MythicEventKind.Damaged).Any(e => e.TargetUnitId == sig.Id), Is.False);
+        }
     }
 }

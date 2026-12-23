@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed lane modes: lane 0 is the Offense lane and lane 1 the Defense lane for both seats. `LegalPlays` offers only the lane's mode and `Play` rejects the other one, so both AIs and the server follow it. Engine text says Offense lane and Defense lane instead of Lane I and Lane II. Moved units keep their played mode.
 - v0.3 balance pass 3: Aegean Sailor's Island Hop back to Boost 1, Apollo and Vesta cost 4, Thor's Mjolnir deals 4 + 2.
 - v0.3 balance pass 2. Greek: Farmer's Harvest and the Aegean Sailor's Island Hop Boost 2, Temple Priest's Rite of Unbinding deals 1 after stripping, Odysseus's Trojan Horse deals 3, Athena's Outmaneuver deals 1 to each enemy moved, Agamemnon 4/4, Perseus 4/4, Apollo 5/5. Norse: Raider 2/2 dealing 1, Sigmund loses Bloodied, Thor 7/5, Tyr 4/4, Baldr 5/4. Roman: Jupiter 6/5, Mars 5/5, Minerva 4/4, Neptune 5/5, Vesta 5/5. Adds explicit card-stats and deck-ablation simulations.
 - v0.3 balance pass: Berserker 3/3 with a flat Berserkergang 3, Sigmund's Gram 3, a new Bloodied passive on both, halving rounds up, Weaken (Lost Eagle), Jupiter boosts up to two, Mars calls two, Raider deals 2, Pax Numae blocks damage to and by units in its lane, Armor takes the highest source, +1 catch-up energy for the previous round's loser, and repeating passive damage at most once per unit per round.

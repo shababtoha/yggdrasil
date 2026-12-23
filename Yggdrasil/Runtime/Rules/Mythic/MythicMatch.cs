@@ -228,7 +228,7 @@ namespace Yggdrasil.Rules.Mythic
             if (card == null) return "That card is not in your hand or God reserve.";
             if (card.Card.Cost > s.Energy) return card.Card.Name + " costs " + card.Card.Cost + " Energy; you have " + s.Energy + ".";
             if (lane < 0 || lane >= Lanes) return "No such lane.";
-            if (!LaneHasRoom(seat, lane)) return "Lane " + LaneName(lane) + " is full.";
+            if (!LaneHasRoom(seat, lane)) return "The " + LaneName(lane) + " is full.";
             return null;
         }
 
@@ -242,14 +242,15 @@ namespace Yggdrasil.Rules.Mythic
             foreach (MythicHandCard card in Seats[seat].Hand.Concat(Seats[seat].Gods))
                 for (int lane = 0; lane < Lanes; lane++)
                     if (CanPlay(seat, card.InstanceId, lane))
-                    {
-                        list.Add(new PlayOption(card.InstanceId, card.CardId, lane, PlayStance.Offense));
-                        list.Add(new PlayOption(card.InstanceId, card.CardId, lane, PlayStance.Defense));
-                    }
+                        list.Add(new PlayOption(card.InstanceId, card.CardId, lane, LaneStance(lane)));
             return list;
         }
 
-        public static string LaneName(int lane) => lane == 0 ? "I" : "II";
+        /// <summary>The mode every card played into this lane takes: lane 0 is the Offense lane, lane 1 the Defense lane.</summary>
+        public static PlayStance LaneStance(int lane) => lane == 0 ? PlayStance.Offense : PlayStance.Defense;
+
+        /// <summary>"Offense lane" or "Defense lane".</summary>
+        public static string LaneName(int lane) => lane == 0 ? "Offense lane" : "Defense lane";
 
         // ------------------------------------------------------------------ inputs
 
@@ -258,6 +259,7 @@ namespace Yggdrasil.Rules.Mythic
             string error = WhyCannotPlay(seat, instanceId, lane);
             if (error != null) return MythicResult.Fail(error);
             if (stance != PlayStance.Offense && stance != PlayStance.Defense) return MythicResult.Fail("Choose Offense or Defense.");
+            if (stance != LaneStance(lane) && !AnyStanceForTest) return MythicResult.Fail("Cards played in the " + LaneName(lane) + " use " + LaneStance(lane) + ".");
             int first = BeginAction(MythicAction.Play(seat, instanceId, lane, stance));
             playingSeat = seat;
             MythicSeat s = Seats[seat];
@@ -273,7 +275,7 @@ namespace Yggdrasil.Rules.Mythic
                 Kind = MythicEventKind.CardPlayed, Seat = seat, SourceUnitId = unit.Id, CardId = card.CardId, CardInstanceId = instanceId,
                 Lane = lane, Stance = stance, Before = before, After = s.Energy, Amount = card.Card.Cost,
                 Ability = stance == PlayStance.Offense ? card.Card.OffenseName : card.Card.DefenseName,
-                Text = s.Name + " played " + card.Card.Name + " in Lane " + LaneName(lane) + " (" + stance + ")."
+                Text = s.Name + " played " + card.Card.Name + " in the " + LaneName(lane) + "."
             });
             EnterBoard(unit, true);
             unit.LastDeedArmed = stance == PlayStance.Offense && (card.CardId == "NO04" || card.CardId == "NO07");
@@ -442,7 +444,7 @@ namespace Yggdrasil.Rules.Mythic
             {
                 if ((effect.Kind != LaneEffectKind.Flood && effect.Kind != LaneEffectKind.Plague) || !effect.TriggerRounds.Contains(Round)) continue;
                 bool flood = effect.Kind == LaneEffectKind.Flood;
-                Emit(new MythicEvent { Kind = MythicEventKind.LaneEffectTriggered, Seat = effect.Seat, Lane = effect.Lane, Status = effect.Kind.ToString(), Text = (flood ? "The Flood" : "Apollo's plague") + " strikes Lane " + LaneName(effect.Lane) + "." });
+                Emit(new MythicEvent { Kind = MythicEventKind.LaneEffectTriggered, Seat = effect.Seat, Lane = effect.Lane, Status = effect.Kind.ToString(), Text = (flood ? "The Flood" : "Apollo's plague") + " strikes the " + LaneName(effect.Lane) + "." });
                 foreach (MythicUnit victim in UnitsIn(effect.Seat, effect.Lane))
                     if (victim.OnBoard)
                         DealDamage(null, effect.OwnerSeat, victim, 1, flood ? DamageKind.Water : DamageKind.Physical,
@@ -552,7 +554,7 @@ namespace Yggdrasil.Rules.Mythic
                 Emit(new MythicEvent
                 {
                     Kind = MythicEventKind.LaneLeadChanged, Lane = lane, Seat = leader, Winner = leader, LaneScores = new[] { a, b },
-                    Text = leader < 0 ? "Lane " + LaneName(lane) + " is tied " + a + "-" + b + "." : "Lane " + LaneName(lane) + ": " + Seats[leader].Name + " leads " + Math.Max(a, b) + "-" + Math.Min(a, b) + "."
+                    Text = leader < 0 ? "The " + LaneName(lane) + " is tied " + a + "-" + b + "." : "The " + LaneName(lane) + ": " + Seats[leader].Name + " leads " + Math.Max(a, b) + "-" + Math.Min(a, b) + "."
                 });
             }
         }

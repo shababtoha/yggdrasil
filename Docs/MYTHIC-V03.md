@@ -8,8 +8,8 @@ The v0.3 card set (60 cards plus Baldr) runs on a new engine beside the old `Boa
 var setup = MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, seed: 42); // or your own MythicSetup
 var match = new MythicMatch(setup);
 
-match.LegalPlays(seat);                       // every affordable card × lane × stance with room
-MythicResult r = match.Play(seat, cardInstanceId, lane, PlayStance.Offense);
+match.LegalPlays(seat);                       // every affordable card × lane with room, in that lane's mode
+MythicResult r = match.Play(seat, cardInstanceId, 0, PlayStance.Offense); // lane 0 is Offense, lane 1 Defense
 // r.Events: ordered MythicEvent list for this input (Damaged, Blocked, Moved, Defeated, Summoned, RoundEnded ...)
 if (match.Pending != null) r = match.Choose(match.Pending.Seat, picks); // targets, yes/no, cards
 match.Pass(seat);  match.TimeOut(seat);
@@ -18,7 +18,8 @@ match.Pass(seat);  match.TimeOut(seat);
 * A match is deterministic from its setup, seed and action log: `MythicMatch.Replay(setup, actions)` rebuilds it (reconnects, server authority) and `Fork()` gives a throwaway copy (previews).
 * `MythicSnapshot.For(match, seat)` is the seat-filtered view. Events with `VisibleTo` set are private to that seat (draws, revealed hands).
 * `MythicRandomAI` plays a uniformly random legal, affordable card and random legal picks. It never makes an illegal move.
-* Protocol: `match.v3.play` / `match.v3.choose` / `match.v3.pass` commands, `match.v3.resolved` (events of the input in order, then the new state) and `match.v3.state`. `MythicProtocol` (assembly `Yggdrasil.Protocol.Mythic`) maps the engine to these DTOs per seat and rejects a stance other than Offense or Defense. Lane scores are always `[seat * 2 + lane]`.
+* Protocol: `match.v3.play` / `match.v3.choose` / `match.v3.pass` commands, `match.v3.resolved` (events of the input in order, then the new state) and `match.v3.state`. `MythicProtocol` (assembly `Yggdrasil.Protocol.Mythic`) maps the engine to these DTOs per seat and rejects a stance other than Offense or Defense; the engine then rejects a stance that isn't the lane's own.
+* Fixed lane modes: lane 0 is the Offense lane and lane 1 the Defense lane, for both seats. A card played in a lane always uses that lane's ability (`MythicMatch.LaneStance(lane)`), so there is no mode choice. Units moved to the other lane keep the mode they were played in. Engine text calls the lanes the Offense lane and the Defense lane (`MythicMatch.LaneName`). Lane scores are always `[seat * 2 + lane]`.
 
 ## Match rules
 

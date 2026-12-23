@@ -6,6 +6,9 @@ namespace Yggdrasil.Rules.Mythic
     // to arrange a board, then the real rules resolve whatever is played on it.
     public sealed partial class MythicMatch
     {
+        /// <summary>Lets ability tests play either mode in either lane. Real matches always use the lane's own mode.</summary>
+        internal bool AnyStanceForTest;
+
         internal MythicUnit PlaceForTest(string cardId, int seat, int lane, PlayStance? stance = null)
         {
             MythicUnit unit = CreateUnit(MythicCatalog.Get(cardId), seat, lane);

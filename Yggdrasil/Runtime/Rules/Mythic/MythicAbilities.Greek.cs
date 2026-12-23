@@ -225,19 +225,19 @@ namespace Yggdrasil.Rules.Mythic
         static IEnumerable<ChoiceRequest> OdysseusD(AbilityContext c)
         {
             bool canSwap = c.Allies(0).Any(u => u.OnBoard && !u.IsAnchored) && c.Allies(1).Any(u => u.OnBoard && !u.IsAnchored);
-            if (canSwap) yield return c.AskAlly("\"Nobody\": choose an ally in Lane I to swap.", "Swap", u => !u.IsAnchored, lane: 0);
+            if (canSwap) yield return c.AskAlly("\"Nobody\": choose an ally in the Offense lane to swap.", "Swap", u => !u.IsAnchored, lane: 0);
             else c.NoTarget(null, "pair of allies to swap");
             MythicUnit a = canSwap ? c.First : null;
             if (a != null)
             {
-                yield return c.AskAlly("Choose an ally in Lane II to swap with " + a.Name + ".", "Swap", u => !u.IsAnchored, lane: 1);
+                yield return c.AskAlly("Choose an ally in the Defense lane to swap with " + a.Name + ".", "Swap", u => !u.IsAnchored, lane: 1);
                 MythicUnit b = c.First;
                 if (b != null)
                 {
                     a.Lane = 1;
                     b.Lane = 0;
-                    c.M.Emit(new MythicEvent { Kind = MythicEventKind.Moved, Seat = c.Seat, SourceUnitId = c.Me.Id, TargetUnitId = a.Id, CardId = a.CardId, Lane = 0, ToLane = 1, Ability = c.Ability, Text = a.Name + " swapped to Lane II." });
-                    c.M.Emit(new MythicEvent { Kind = MythicEventKind.Moved, Seat = c.Seat, SourceUnitId = c.Me.Id, TargetUnitId = b.Id, CardId = b.CardId, Lane = 1, ToLane = 0, Ability = c.Ability, Text = b.Name + " swapped to Lane I." });
+                    c.M.Emit(new MythicEvent { Kind = MythicEventKind.Moved, Seat = c.Seat, SourceUnitId = c.Me.Id, TargetUnitId = a.Id, CardId = a.CardId, Lane = 0, ToLane = 1, Ability = c.Ability, Text = a.Name + " swapped to the Defense lane." });
+                    c.M.Emit(new MythicEvent { Kind = MythicEventKind.Moved, Seat = c.Seat, SourceUnitId = c.Me.Id, TargetUnitId = b.Id, CardId = b.CardId, Lane = 1, ToLane = 0, Ability = c.Ability, Text = b.Name + " swapped to the Offense lane." });
                 }
             }
             if (c.Me.OnBoard) c.M.MakeUntargetable(c.Me, c.Me, c.Ability);
@@ -260,7 +260,7 @@ namespace Yggdrasil.Rules.Mythic
         {
             c.M.LaneEffects.RemoveAll(e => e.Kind == LaneEffectKind.Flood && e.Seat == c.Foe && e.Lane == c.Lane);
             c.M.AddLaneEffect(LaneEffectKind.Flood, c.Foe, c.Lane, c.Me, c.Round + 2,
-                "Poseidon floods the enemy side of Lane " + MythicMatch.LaneName(c.Lane) + " for 2 rounds.", c.Round + 1, c.Round + 2);
+                "Poseidon floods the enemy side of the " + MythicMatch.LaneName(c.Lane) + " for 2 rounds.", c.Round + 1, c.Round + 2);
             yield break;
         }
 
@@ -309,7 +309,7 @@ namespace Yggdrasil.Rules.Mythic
             }
             foreach (MythicUnit t in c.EnemiesHere.ToList()) c.Hit(t, 1);
             c.M.AddLaneEffect(LaneEffectKind.Plague, c.Foe, c.Lane, c.Me, c.Round + 1,
-                "Plague Arrows will strike every enemy in Lane " + MythicMatch.LaneName(c.Lane) + " again next round.", c.Round + 1);
+                "Plague Arrows will strike every enemy in the " + MythicMatch.LaneName(c.Lane) + " again next round.", c.Round + 1);
         }
 
         static IEnumerable<ChoiceRequest> ApolloD(AbilityContext c) => CleanseHeal(c, 3, null, max: 2, anyLane: true);

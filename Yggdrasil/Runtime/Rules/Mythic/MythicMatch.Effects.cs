@@ -91,11 +91,11 @@ namespace Yggdrasil.Rules.Mythic
         {
             if (!LaneHasRoom(seat, lane))
             {
-                Emit(new MythicEvent { Kind = MythicEventKind.NoTarget, Seat = seat, SourceUnitId = source?.Id ?? -1, Lane = lane, Ability = ability, Text = "Lane " + LaneName(lane) + " is full; nothing was summoned." });
+                Emit(new MythicEvent { Kind = MythicEventKind.NoTarget, Seat = seat, SourceUnitId = source?.Id ?? -1, Lane = lane, Ability = ability, Text = "The " + LaneName(lane) + " is full; nothing was summoned." });
                 return null;
             }
             MythicUnit unit = CreateUnit(MythicCatalog.Get(cardId), seat, lane);
-            Emit(new MythicEvent { Kind = MythicEventKind.Summoned, Seat = seat, SourceUnitId = source?.Id ?? -1, TargetUnitId = unit.Id, CardId = cardId, Lane = lane, After = unit.Power, Ability = ability, Text = (source != null ? source.Name + " summoned " : "Summoned ") + unit.Name + " in Lane " + LaneName(lane) + "." });
+            Emit(new MythicEvent { Kind = MythicEventKind.Summoned, Seat = seat, SourceUnitId = source?.Id ?? -1, TargetUnitId = unit.Id, CardId = cardId, Lane = lane, After = unit.Power, Ability = ability, Text = (source != null ? source.Name + " summoned " : "Summoned ") + unit.Name + " in the " + LaneName(lane) + "." });
             return unit;
         }
 
@@ -107,7 +107,7 @@ namespace Yggdrasil.Rules.Mythic
             MythicUnit unit = CreateUnit(fallen.Card, fallen.Seat, lane);
             unit.BasePower = power;
             unit.Revived = true;
-            Emit(new MythicEvent { Kind = MythicEventKind.Revived, Seat = unit.Seat, SourceUnitId = source?.Id ?? -1, TargetUnitId = unit.Id, CardId = unit.CardId, Amount = fallen.Id, Lane = lane, After = unit.Power, Ability = ability, Text = unit.Name + " returned at " + power + " Power in Lane " + LaneName(lane) + "." });
+            Emit(new MythicEvent { Kind = MythicEventKind.Revived, Seat = unit.Seat, SourceUnitId = source?.Id ?? -1, TargetUnitId = unit.Id, CardId = unit.CardId, Amount = fallen.Id, Lane = lane, After = unit.Power, Ability = ability, Text = unit.Name + " returned at " + power + " Power in the " + LaneName(lane) + "." });
             return unit;
         }
 
@@ -120,7 +120,7 @@ namespace Yggdrasil.Rules.Mythic
         {
             if (source == null) return null;
             if (source.CannotDealDamage) return source.Name + " is bound and can't deal damage.";
-            if (PeaceIn(source.Lane)) return "Pax Numae: no unit in Lane " + LaneName(source.Lane) + " can deal damage this round.";
+            if (PeaceIn(source.Lane)) return "Pax Numae: no unit in the " + LaneName(source.Lane) + " can deal damage this round.";
             return null;
         }
 
@@ -152,7 +152,7 @@ namespace Yggdrasil.Rules.Mythic
             int remaining = amount;
             string sourceName = source != null ? source.Name : ability;
 
-            if (PeaceIn(target.Lane)) return Immune(source, sourceSeat, target, ability, "Pax Numae: no damage can be dealt to units in Lane " + LaneName(target.Lane) + " this round.");
+            if (PeaceIn(target.Lane)) return Immune(source, sourceSeat, target, ability, "Pax Numae: no damage can be dealt to units in the " + LaneName(target.Lane) + " this round.");
             if ((flags & DamageFlags.Repeating) != 0)
             {
                 if (target.RepeatingHitRound == Round) return Immune(source, sourceSeat, target, ability, target.Name + " already took repeating damage this round.");
@@ -359,7 +359,7 @@ namespace Yggdrasil.Rules.Mythic
             if (unit == null || !unit.OnBoard) return "That unit is gone.";
             if (unit.Lane == toLane) return unit.Name + " is already there.";
             if (unit.IsAnchored) return unit.Name + " is Anchored.";
-            if (!LaneHasRoom(unit.Seat, toLane)) return "Lane " + LaneName(toLane) + " is full.";
+            if (!LaneHasRoom(unit.Seat, toLane)) return "The " + LaneName(toLane) + " is full.";
             return null;
         }
 
@@ -376,7 +376,7 @@ namespace Yggdrasil.Rules.Mythic
             }
             int from = unit.Lane;
             unit.Lane = toLane;
-            Emit(new MythicEvent { Kind = MythicEventKind.Moved, Seat = unit.Seat, SourceUnitId = source?.Id ?? -1, TargetUnitId = unit.Id, CardId = unit.CardId, Lane = from, ToLane = toLane, Ability = ability, Text = (source != null && source != unit ? source.Name + " moved " : "") + unit.Name + (source != null && source != unit ? "" : " moved") + " to Lane " + LaneName(toLane) + "." });
+            Emit(new MythicEvent { Kind = MythicEventKind.Moved, Seat = unit.Seat, SourceUnitId = source?.Id ?? -1, TargetUnitId = unit.Id, CardId = unit.CardId, Lane = from, ToLane = toLane, Ability = ability, Text = (source != null && source != unit ? source.Name + " moved " : "") + unit.Name + (source != null && source != unit ? "" : " moved") + " to the " + LaneName(toLane) + "." });
             return true;
         }
 

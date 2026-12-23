@@ -99,7 +99,7 @@ namespace Yggdrasil.Rules.Mythic
         static IEnumerable<ChoiceRequest> NumaD(AbilityContext c)
         {
             c.M.AddLaneEffect(LaneEffectKind.Peace, -1, c.Lane, c.Me, c.Round,
-                "Pax Numae: no damage can be dealt to or by units in Lane " + MythicMatch.LaneName(c.Lane) + " for the rest of this round.");
+                "Pax Numae: no damage can be dealt to or by units in the " + MythicMatch.LaneName(c.Lane) + " for the rest of this round.");
             yield break;
         }
 
@@ -140,7 +140,7 @@ namespace Yggdrasil.Rules.Mythic
         static IEnumerable<ChoiceRequest> HoratiusD(AbilityContext c)
         {
             c.M.AddLaneEffect(LaneEffectKind.Bridge, c.Seat, c.Lane, c.Me, c.Round + 1,
-                "Hold the Bridge: through next round, enemy damage aimed at allies in Lane " + MythicMatch.LaneName(c.Lane) + " must target Horatius.");
+                "Hold the Bridge: through next round, enemy damage aimed at allies in the " + MythicMatch.LaneName(c.Lane) + " must target Horatius.");
             yield break;
         }
 

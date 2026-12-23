@@ -135,8 +135,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(m.Seats[0].Energy, Is.EqualTo(7));
             int seat0Turn = m.ActiveSeat == 0 ? 0 : 1;
             if (seat0Turn == 1) m.Pass(1);
-            Assert.That(m.CanPlay(0, thor.InstanceId, 0), Is.True);
-            Assert.That(m.Play(0, thor.InstanceId, 0, PlayStance.Defense).Ok, Is.True);
+            Assert.That(m.CanPlay(0, thor.InstanceId, 1), Is.True);
+            Assert.That(m.Play(0, thor.InstanceId, 1, PlayStance.Defense).Ok, Is.True);
             Assert.That(m.Seats[0].Energy, Is.EqualTo(0));
             Assert.That(m.Seats[0].Gods.Any(g => g.CardId == "NO16"), Is.False, "Gods are once per match.");
         }

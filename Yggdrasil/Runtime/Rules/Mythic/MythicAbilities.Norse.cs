@@ -110,7 +110,7 @@ namespace Yggdrasil.Rules.Mythic
             if (flood != null)
             {
                 c.M.LaneEffects.Remove(flood);
-                c.M.Emit(new MythicEvent { Kind = MythicEventKind.LaneEffectRemoved, Seat = c.Seat, SourceUnitId = c.Me.Id, Lane = c.Lane, Status = "Flood", Ability = c.Ability, Text = "The Flood in Lane " + MythicMatch.LaneName(c.Lane) + " recedes." });
+                c.M.Emit(new MythicEvent { Kind = MythicEventKind.LaneEffectRemoved, Seat = c.Seat, SourceUnitId = c.Me.Id, Lane = c.Lane, Status = "Flood", Ability = c.Ability, Text = "The Flood in the " + MythicMatch.LaneName(c.Lane) + " recedes." });
             }
             yield return c.AskAlly("Ride the Storm: two allies here get Water Resistance 1.", "WaterResistance", max: 2);
             foreach (MythicUnit u in c.Picked) c.M.GiveWaterResistance(u, c.Me, 1, c.Ability);
@@ -205,7 +205,7 @@ namespace Yggdrasil.Rules.Mythic
         static IEnumerable<ChoiceRequest> BrynhildrD(AbilityContext c)
         {
             c.M.AddLaneEffect(LaneEffectKind.ChooserOfTheSlain, c.Seat, c.Lane, c.Me, c.Round + 1,
-                "Brynhildr watches Lane " + MythicMatch.LaneName(c.Lane) + ": the next allied Hero to fall there returns at 2 Power.");
+                "Brynhildr watches the " + MythicMatch.LaneName(c.Lane) + ": the next allied Hero to fall there returns at 2 Power.");
             yield break;
         }
 
@@ -361,7 +361,7 @@ namespace Yggdrasil.Rules.Mythic
         static IEnumerable<ChoiceRequest> BaldrO(AbilityContext c)
         {
             c.M.AddLaneEffect(LaneEffectKind.Oath, c.Seat, c.Lane, c.Me, c.Round,
-                "Oath of All Things: this round, enemy damage aimed at allies in Lane " + MythicMatch.LaneName(c.Lane) + " must target Baldr.");
+                "Oath of All Things: this round, enemy damage aimed at allies in the " + MythicMatch.LaneName(c.Lane) + " must target Baldr.");
             yield break;
         }
 

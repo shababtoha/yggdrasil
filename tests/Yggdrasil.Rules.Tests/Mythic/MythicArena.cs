@@ -19,6 +19,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             M = new MythicMatch(MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, seed, firstSeat: 0));
             M.ClearBoardForTest();
+            M.AnyStanceForTest = true; // ability tests pick the mode; MythicLaneModeTests check the real rule
         }
 
         public MythicUnit Ally(string id, int lane = 0, PlayStance? stance = null) => M.PlaceForTest(id, 0, lane, stance);

@@ -38,7 +38,7 @@ match.Pass(seat);  match.TimeOut(seat);
 * "Through next round" ends at the end of the following round.
 * Baldr's Oath and Horatius's Bridge make aimed damage in that lane hit the taunter, and redirect "highest power" hits. Area damage and non-damage effects ignore them.
 * Numa's Pax Numae: no damage can be dealt to or by units in that lane this round, including Ranged shots from the other lane. Destroy, Weaken and paying Power are not damage. Automatic targeting (Zeus, Theseus and the like) skips units under Pax; with no valid target there is no hit.
-* Last Deed is armed only when played in Offense, and fires only when an enemy causes the defeat.
+* Last Deed is armed only when played in the Offense lane, and fires only when an enemy causes the defeat.
 * Revived units come back as fresh units with 2 power and no play triggers.
 * Hades banishes every other unit defeated while he is on the board.
 * Destroy hits mortals only. Loki's Mistletoe is the exception against Invulnerable and Unchanging.

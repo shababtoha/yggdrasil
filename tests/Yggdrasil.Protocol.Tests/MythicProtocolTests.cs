@@ -87,5 +87,51 @@ namespace Yggdrasil.Protocol.Tests
             }
             Assert.True(match.Over);
         }
+
+        [Fact]
+        public void PatronPicksRoundTripAndAreValidated()
+        {
+            Envelope sent = Envelope.Command(Msg.V3Patrons, new V3PatronPicksPayload { Offense = "NO18", Defense = "NO15" }, "p1");
+            V3PatronPicksPayload? picks = Protocol.Deserialize(Protocol.Serialize(sent))!.ReadPayload<V3PatronPicksPayload>();
+            Assert.True(MythicProtocol.TryPatrons(picks!, out var gods, out string? error), error);
+            Assert.Equal(new[] { "NO18", "NO15" }, gods);
+            Assert.False(MythicProtocol.TryPatrons(new V3PatronPicksPayload { Offense = "NO18", Defense = "RO15" }, out _, out error));
+            Assert.Contains("one faction", error);
+            Assert.False(MythicProtocol.TryPatrons(new V3PatronPicksPayload { Offense = "NO18" }, out _, out _));
+            V3PatronPicksPayload starter = MythicProtocol.StarterPatrons(MythicCatalog.Greek);
+            Assert.Equal("GR17", starter.Offense);
+            Assert.Equal("GR15", starter.Defense);
+        }
+
+        [Fact]
+        public void BothSeatsSeePatronsButOnlyTheOwnerSeesItsDivineFavour()
+        {
+            var match = new MythicMatch(MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0));
+            bool played = false;
+            for (int guard = 0; guard < 200 && match.Round == 1; guard++)
+            {
+                if (match.Pending != null) match.Choose(match.Pending.Seat, match.Pending.Options.Take(match.Pending.Min).ToArray());
+                else if (match.ActiveSeat == 0) match.Pass(0);
+                else if (!played) { PlayOption p = match.LegalPlays(1).First(); match.Play(1, p.CardInstanceId, p.Lane, p.Stance); played = true; }
+                else match.Pass(1);
+            }
+            Assert.Equal(1, match.Rounds.Last().Winner);
+            V3StateView forOpponent = MythicProtocol.State(match, 1);
+            Assert.Equal(new[] { "RO15", "RO16" }, forOpponent.Seats![0].Patrons);
+            Assert.Equal(new[] { "GR17", "GR15" }, forOpponent.Seats![1].Patrons);
+            Assert.Equal(1, forOpponent.Seats![0].FavoursReceived);
+            Assert.Equal(1, forOpponent.Seats![0].FavoursLeft);
+            Assert.Equal(3, forOpponent.Seats![0].PantheonCount);
+
+            MythicEvent favour = match.Events.Single(e => e.Kind == MythicEventKind.DivineFavour);
+            V3EventView own = MythicProtocol.Events(match.Events, 0).Single(e => e.Kind == "DivineFavour");
+            V3EventView other = MythicProtocol.Events(match.Events, 1).Single(e => e.Kind == "DivineFavour");
+            Assert.Equal(favour.CardId, own.CardId);
+            Assert.Null(other.CardId);
+            Assert.Equal(-1, other.CardInstanceId);
+            Assert.DoesNotContain(MythicCatalog.Get(favour.CardId).Name, other.Text);
+            Assert.Contains(MythicProtocol.State(match, 0).Seats![0].Hand!, c => c.CardId == favour.CardId);
+            Assert.DoesNotContain(forOpponent.Seats![0].Hand!, c => c.CardId == favour.CardId);
+        }
     }
 }

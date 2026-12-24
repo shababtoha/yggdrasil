@@ -300,7 +300,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void EgilSilencesWithTheNithingPoleAndHeals()
         {
             var a = new Arena();
-            MythicUnit god = a.Enemy("GR17"), e = a.Enemy("GR01");
+            MythicUnit god = a.Enemy("GR18"), e = a.Enemy("GR01");
             a.O("NO13");
             Assert.That(a.Offers(god), Is.False);
             a.Pick(e);
@@ -392,17 +392,17 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void FreyjaFalconCloakHalfTheSlainAndFolkvangr()
+        public void FreyjaFalconCloakAndHalfTheSlain()
         {
             var a = new Arena();
             MythicUnit hero = a.Ally("NO09", 1), e = a.Enemy("GR02");
             MythicUnit fr = a.O("NO18"); a.Pick(hero); a.Pick(e);
             Assert.That(hero.Lane, Is.EqualTo(0));
-            Assert.That(hero.Power, Is.EqualTo(5));
+            Assert.That(hero.Power, Is.EqualTo(7), "Falcon Cloak Boosts 1; the Half the Slain passive adds 2 when the enemy falls here.");
             Assert.That(e.OnBoard, Is.False);
             MythicUnit r = a.Ally("NO01", 1);
             a.M.DealDamage(null, 1, r, 9, DamageKind.Physical, DamageFlags.None, "t");
-            Assert.That(fr.Power, Is.EqualTo(5), "Folkvangr, any lane.");
+            Assert.That(fr.Power, Is.EqualTo(4), "Folkvangr is gone; Half the Slain works only in Freyja's lane.");
             a.D("NO18");
             a.PickIds(r.Id);
             Assert.That(a.M.Units.Single(u => u.CardId == "NO01").Power, Is.EqualTo(2));
@@ -459,6 +459,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit ally = a.Enemy("NO16");
             MythicUnit baldr = a.O("NO21", 0, seat: 1);
+            Assert.That(baldr.Ward, Is.True, "His Beloved passive Wards the first ally played here this round: himself.");
             a.M.DealDamage(null, 0, baldr, 5, DamageKind.Physical, DamageFlags.None, "t");
             a.M.Boost(baldr, null, 2, "t");
             Assert.That(baldr.Power, Is.EqualTo(4));
@@ -476,6 +477,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(a.Offers(ally), Is.True, "The Oath lasted this round only.");
             a.Pick(ally);
             a.M.SilenceUnit(baldr, null, "t");
+            baldr.Ward = false;
             a.M.DealDamage(null, 0, baldr, 2, DamageKind.Physical, DamageFlags.None, "t");
             Assert.That(baldr.Power, Is.EqualTo(2), "Silence turns Unchanging off.");
         }

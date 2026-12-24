@@ -59,6 +59,7 @@ namespace Yggdrasil.Protocol
     [JsonSerializable(typeof(HealthStatus))]
     [JsonSerializable(typeof(V3PlayPayload))]
     [JsonSerializable(typeof(V3ChoosePayload))]
+    [JsonSerializable(typeof(V3PatronPicksPayload))]
     [JsonSerializable(typeof(V3EventView))]
     [JsonSerializable(typeof(V3ResolvedPayload))]
     [JsonSerializable(typeof(V3StateView))]

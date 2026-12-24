@@ -19,11 +19,24 @@ match.Pass(seat);  match.TimeOut(seat);
 * `MythicSnapshot.For(match, seat)` is the seat-filtered view. Events with `VisibleTo` set are private to that seat (draws, revealed hands).
 * `MythicRandomAI` plays a uniformly random legal, affordable card and random legal picks. It never makes an illegal move.
 * Protocol: `match.v3.play` / `match.v3.choose` / `match.v3.pass` commands, `match.v3.resolved` (events of the input in order, then the new state) and `match.v3.state`. `MythicProtocol` (assembly `Yggdrasil.Protocol.Mythic`) maps the engine to these DTOs per seat and rejects a stance other than Offense or Defense; the engine then rejects a stance that isn't the lane's own.
-* Fixed lane modes: lane 0 is the Offense lane and lane 1 the Defense lane, for both seats. A card played in a lane always uses that lane's ability (`MythicMatch.LaneStance(lane)`), so there is no mode choice. Units moved to the other lane keep the mode they were played in. Engine text calls the lanes the Offense lane and the Defense lane (`MythicMatch.LaneName`). Lane scores are always `[seat * 2 + lane]`.
+* Fixed lane modes: lane 0 is the Offense lane and lane 1 the Defense lane, for both seats. A card played in a lane uses that lane's ability (`MythicMatch.LaneStance(lane)`), so there is no mode choice, except where a Janus passive works: there `LegalPlays` lists both modes. Units moved to the other lane keep the mode they were played in. Engine text calls the lanes the Offense lane and the Defense lane (`MythicMatch.LaneName`). Lane scores are always `[seat * 2 + lane]`.
+
+## God system (patron Gods)
+
+Design: the balance team's "GodWoven God system" doc. Not yet signed off by the owner, so this lives on a branch.
+
+* **Patron picks.** Before the match each seat picks two Gods of one faction: `MythicSeatSetup.Gods[0]` goes in the Offense lane and `[1]` in the Defense lane. Picks are blind: the server collects both seats' `match.v3.patrons` payloads (`V3PatronPicksPayload`, checked with `MythicProtocol.TryPatrons` / `MythicMatch.ValidatePatrons`) before it shows either seat the other's. Suggested starters (`MythicDecks.StarterPatrons`, Offense / Defense): Greek Athena / Zeus, Norse Tyr / Loki, Roman Jupiter / Neptune.
+* **Patrons are not units.** No Power, no lane Power, can't be targeted, damaged, Silenced, moved or destroyed. Each patron's passive works in its own lane all match. Both seats' patrons are public (`SeatSnapshot.Patrons`, `V3SeatView.Patrons`).
+* **Pantheon and Divine Favour.** There is no God reserve and there are no Gods in decks. The faction's other Gods are the pantheon, kept aside face down. At the start of a round, after the draw, a seat that lost the previous round (ties excluded) takes a random God from its pantheon into hand, at most `DivineFavourMax` (2) a match. The `DivineFavour` event is public, but only the owner sees which God (`MythicEvent.CardOwner`; `MythicProtocol.Events` hides the card and text from the other seat). A God played from hand is a normal unit with its card text, and its passive also works in the lane where it stands while it is on the board and not Silenced.
+* **Offense reach.** An ability used from the Offense lane that asks the player to pick enemies may pick them in either lane. Effects on every enemy here and automatic "highest enemy" targeting stay in their lane. Switch: `GodRules.OffenseReach`.
+* **Moved units** keep the mode they were played in and nothing triggers again; they now count for, and are affected by, their new lane and its patron.
+* **The 19 passives** are the `PatronName` / `PatronText` on each God card and live in `MythicPatrons.cs`. Every number is a field of `MythicGodRules` (carried in `MythicSetup.GodRules`, so replays use the same values). When a passive fires the engine emits a `PatronPassive` event: `CardId` the God, `Ability` the passive, `Status` "Patron" or "Unit", `Lane` where it works.
+* Four printed God passives are replaced and gone from the cards: Hades's Lord of the Dead (now Realm of the Dead), Freyja's Folkvangr (Half the Slain), Mars's Father of Rome (Gradivus; the Strike bonus cap is 2 for everyone) and Janus's Two Faces (now lets his lane take either mode).
+* Passive rule calls: Hades banishes only enemies his side defeats in his lane. Athena's reduction is used up by the first hit that would deal damage; Tyr's applies to every hit; both come after resistances and Armor and before halving and Ward. Artemis's and Mars's +1 come from the attacker's lane and need an attacking unit. Freyja, Hades, Neptune and Mars Ultor never Boost a God unit; Apollo heals any ally. Odin returns a defeated Hero to hand as a new card instance. Poseidon triggers at the start of rounds 3, 6 and 9. Round-end passives resolve before Bloodied and before scoring, seat 0 first, Offense lane first.
 
 ## Match rules
 
-* Two lanes. Each round both players get 5 energy, can save up to 2, and the loser of the previous round (ties excluded) gets +1 catch-up energy (so up to 8), and alternate one card at a time, up to two plays each (Gods count). No free moves, no mulligan.
+* Two lanes. Each round both players get 5 energy, can save up to 2, and the loser of the previous round (ties excluded) gets +1 catch-up energy (so up to 8), and alternate one card at a time, up to two plays each (Gods from hand count). No free moves, no mulligan.
 * Opening hand 5, with at least two cards costing 3 or less. One card is drawn each round from round 2.
 * Every round scores. The player who wins more lanes wins the round; a 1-1 split goes to the higher total power; a full tie scores no one. First to 5 round wins, at most 9 rounds; after round 9 the most wins takes it, otherwise a draw.
 * The round winner opens the next round. After a full tie the opener alternates.
@@ -40,7 +53,6 @@ match.Pass(seat);  match.TimeOut(seat);
 * Numa's Pax Numae: no damage can be dealt to or by units in that lane this round, including Ranged shots from the other lane. Destroy, Weaken and paying Power are not damage. Automatic targeting (Zeus, Theseus and the like) skips units under Pax; with no valid target there is no hit.
 * Last Deed is armed only when played in the Offense lane, and fires only when an enemy causes the defeat.
 * Revived units come back as fresh units with 2 power and no play triggers.
-* Hades banishes every other unit defeated while he is on the board.
 * Destroy hits mortals only. Loki's Mistletoe is the exception against Invulnerable and Unchanging.
 * "Two targets" asks are mandatory up to the number available. "Up to" asks allow fewer (Neptune's Storm needs at least one).
 * Artemis's Hunters and Loki's Illusions are tokens, not Humans or mortals.
@@ -50,7 +62,7 @@ match.Pass(seat);  match.TimeOut(seat);
 * Bloodied (Berserker): at the end of each round, before scoring, a wounded unit deals 1 to an enemy in its lane. It picks the target itself: a taunter if one applies, else the enemy with the least Power (lowest id on ties). It skips enemies that already took repeating damage this round, so two Bloodied units spread their hits, and it hits nothing in a Pax lane. A Last Deed it sets off resolves at the start of the next round.
 * Repeating passive damage (Bloodied, Flood, Plague) hits a unit at most once a round. A repeating hit stopped by Ward, Armor or an immunity does not use up that unit's one hit.
 * Ragnarok's +1 is used up only when the hit lands; a blocked hit keeps it.
-* Starter decks: two of each Human and one of each Hero (22 cards). A deck needs 2 different Gods, at least 5 mortals, at most 2 copies of a Human and 1 of a Hero.
+* Starter decks: two of each Human and one of each Hero (22 cards). A deck needs 2 patron Gods of one faction, at least 5 mortals, at most 2 copies of a Human and 1 of a Hero.
 
 ## Balance runs
 

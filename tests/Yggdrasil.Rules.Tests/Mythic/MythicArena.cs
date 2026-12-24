@@ -19,6 +19,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             M = new MythicMatch(MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, seed, firstSeat: 0));
             M.ClearBoardForTest();
+            M.ClearPatronsForTest(); // patron tests place their own
+            M.Setup.GodRules.OffenseReach = false; // ability tests read "here" literally; MythicPatronTests cover reach
             M.AnyStanceForTest = true; // ability tests pick the mode; MythicLaneModeTests check the real rule
         }
 

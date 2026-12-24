@@ -44,6 +44,10 @@ namespace Yggdrasil.Rules.Mythic
         RoundEnded,
         MatchEnded,
         MythMoment,
+        /// <summary>A God's passive fired: CardId is the God, Ability its passive, Status "Patron" or "Unit", Lane where it works.</summary>
+        PatronPassive,
+        /// <summary>A round loser took a God from its pantheon into hand. CardId and CardInstanceId are shown only to that seat; Amount is favours left.</summary>
+        DivineFavour,
     }
 
     /// <summary>
@@ -80,9 +84,13 @@ namespace Yggdrasil.Rules.Mythic
         public int[] LaneScores; // RoundEnded: [seat * 2 + lane], same as snapshots. LaneLeadChanged: [seat 0, seat 1] for Lane.
         public int Winner = -1;
         public int VisibleTo = -1;
+        /// <summary>A public event whose card is secret: only this seat may see CardId, CardInstanceId, CardIds and Text; others get PublicText.</summary>
+        public int CardOwner = -1;
+        public string PublicText;
         public string Text;
 
         public bool IsVisibleTo(int seat) => VisibleTo < 0 || VisibleTo == seat;
+        public bool ShowsCardTo(int seat) => CardOwner < 0 || CardOwner == seat;
         public override string ToString() => "[" + Index + "] " + Kind + ": " + Text;
     }
 

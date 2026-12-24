@@ -83,6 +83,7 @@ namespace Yggdrasil.Rules.Mythic
                 M.Emit(new MythicEvent { Kind = MythicEventKind.CannotDealDamage, Seat = Seat, SourceUnitId = source.Id, Ability = Ability, Text = blocked });
                 return null;
             }
+            if (M.GodRules.OffenseReach && source.Lane == 0) eitherLane = true;
             IEnumerable<int> lanes = eitherLane ? new[] { 0, 1 } : new[] { source.Lane };
             List<MythicUnit> targets = M.DamageTargets(source.Seat, lanes, filter, out int forcedBy);
             if (targets.Count == 0) { NoTarget(source, "enemy to hit"); return null; }
@@ -94,6 +95,7 @@ namespace Yggdrasil.Rules.Mythic
         public ChoiceRequest AskEnemy(string prompt, string effect, Func<MythicUnit, bool> filter = null, bool eitherLane = false, int max = 1, int min = -1)
         {
             Answer = new int[0];
+            if (M.GodRules.OffenseReach && Lane == 0) eitherLane = true;
             IEnumerable<MythicUnit> pool = eitherLane ? M.Units.Where(u => u.Seat == Foe) : EnemiesHere;
             List<MythicUnit> targets = pool.Where(u => !u.IsUntargetable && (filter == null || filter(u))).ToList();
             if (targets.Count == 0) { NoTarget(null, "enemy target"); return null; }

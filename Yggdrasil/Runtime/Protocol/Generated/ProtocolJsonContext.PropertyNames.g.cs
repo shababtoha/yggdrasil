@@ -176,7 +176,10 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_handCount = global::System.Text.Json.JsonEncodedText.Encode("handCount");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_deckCount = global::System.Text.Json.JsonEncodedText.Encode("deckCount");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_hand = global::System.Text.Json.JsonEncodedText.Encode("hand");
-        private static readonly global::System.Text.Json.JsonEncodedText PropName_gods = global::System.Text.Json.JsonEncodedText.Encode("gods");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_patrons = global::System.Text.Json.JsonEncodedText.Encode("patrons");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_pantheonCount = global::System.Text.Json.JsonEncodedText.Encode("pantheonCount");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_favoursReceived = global::System.Text.Json.JsonEncodedText.Encode("favoursReceived");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_favoursLeft = global::System.Text.Json.JsonEncodedText.Encode("favoursLeft");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_fallen = global::System.Text.Json.JsonEncodedText.Encode("fallen");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_banished = global::System.Text.Json.JsonEncodedText.Encode("banished");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_opener = global::System.Text.Json.JsonEncodedText.Encode("opener");

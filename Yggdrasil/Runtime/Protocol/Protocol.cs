@@ -97,6 +97,8 @@ namespace Yggdrasil.Protocol
         public const string RematchTimeout = "match.rematch_timeout";
 
         // v0.3 match (see MythicPayloads.cs and Yggdrasil.Rules.Mythic).
+        /// <summary>Client to server before a match: the seat's two patron Gods (V3PatronPicksPayload), picked blind.</summary>
+        public const string V3Patrons = "match.v3.patrons";
         public const string V3Play = "match.v3.play";
         public const string V3Choose = "match.v3.choose";
         public const string V3Pass = "match.v3.pass";

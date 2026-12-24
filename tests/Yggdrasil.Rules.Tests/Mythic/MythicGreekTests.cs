@@ -232,7 +232,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void PerseusPetrifiesThenHitsAndMirrorShieldWards()
         {
             var a = new Arena();
-            MythicUnit god = a.Enemy("NO19"), e = a.Enemy("NO05");
+            MythicUnit god = a.Enemy("NO20"), e = a.Enemy("NO05");
             a.O("GR11");
             Assert.That(a.Offers(god), Is.False);
             a.Pick(e);
@@ -342,9 +342,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(e.Power, Is.EqualTo(3));
             Assert.That(mine.Power, Is.EqualTo(3), "Only the enemy side floods.");
             a.NextRound();
-            Assert.That(e.Power, Is.EqualTo(2));
+            Assert.That(e.Power, Is.EqualTo(1), "Flood, and Poseidon's Earthshaker at the start of round 3.");
             a.NextRound();
-            Assert.That(e.Power, Is.EqualTo(2), "Two rounds only.");
+            Assert.That(e.Power, Is.EqualTo(1), "Two rounds only.");
 
             var b = new Arena();
             MythicUnit x = b.Ally("GR01"), y = b.Ally("GR02");
@@ -425,14 +425,14 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit wounded = a.Enemy("NO09", 1); wounded.Damage = 1;
             MythicUnit fresh = a.Enemy("NO10", 0);
-            MythicUnit woundedGod = a.Enemy("NO15", 0); woundedGod.Damage = 1;
+            MythicUnit woundedGod = a.Enemy("NO15", 0); woundedGod.Damage = 1; woundedGod.Boost = 1;
             a.O("GR20"); a.Pick(wounded);
             Assert.That(wounded.OnBoard, Is.False);
             Assert.That(a.All(MythicEventKind.Destroyed).Count(), Is.EqualTo(1));
             a.O("GR20"); a.Pick(fresh);
             Assert.That(fresh.Power, Is.EqualTo(1));
             a.O("GR20"); a.Pick(woundedGod);
-            Assert.That(woundedGod.Power, Is.EqualTo(1), "Gods are not Destroyed; they take 3.");
+            Assert.That(woundedGod.Power, Is.EqualTo(1), "Gods are not Destroyed; they take 3, +1 from the Huntress passive.");
 
             // Sanctuary bug fix: two Hunters whatever the neighbours.
             var b = new Arena();

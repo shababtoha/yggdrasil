@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] V3SeatViewPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[15];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[18];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
             {
@@ -274,26 +274,83 @@ namespace Yggdrasil.Protocol
             
             properties[11] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.V3CardView[]>(options, info11);
 
-            var info12 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.V3CardView[]>
+            var info12 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string[]>
             {
                 IsProperty = true,
                 IsPublic = true,
                 IsVirtual = false,
                 DeclaringType = typeof(global::Yggdrasil.Protocol.V3SeatView),
                 Converter = null,
-                Getter = static obj => ((global::Yggdrasil.Protocol.V3SeatView)obj).Gods,
-                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3SeatView)obj).Gods = value!,
+                Getter = static obj => ((global::Yggdrasil.Protocol.V3SeatView)obj).Patrons,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3SeatView)obj).Patrons = value!,
                 IgnoreCondition = null,
                 HasJsonInclude = false,
                 IsExtensionData = false,
                 NumberHandling = null,
-                PropertyName = "Gods",
+                PropertyName = "Patrons",
                 JsonPropertyName = null
             };
             
-            properties[12] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.V3CardView[]>(options, info12);
+            properties[12] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string[]>(options, info12);
 
-            var info13 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.V3FallenView[]>
+            var info13 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.V3SeatView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.V3SeatView)obj).PantheonCount,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3SeatView)obj).PantheonCount = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "PantheonCount",
+                JsonPropertyName = null
+            };
+            
+            properties[13] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info13);
+
+            var info14 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.V3SeatView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.V3SeatView)obj).FavoursReceived,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3SeatView)obj).FavoursReceived = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "FavoursReceived",
+                JsonPropertyName = null
+            };
+            
+            properties[14] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info14);
+
+            var info15 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<int>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.V3SeatView),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.V3SeatView)obj).FavoursLeft,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3SeatView)obj).FavoursLeft = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "FavoursLeft",
+                JsonPropertyName = null
+            };
+            
+            properties[15] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<int>(options, info15);
+
+            var info16 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.V3FallenView[]>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -310,9 +367,9 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[13] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.V3FallenView[]>(options, info13);
+            properties[16] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.V3FallenView[]>(options, info16);
 
-            var info14 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.V3FallenView[]>
+            var info17 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<global::Yggdrasil.Protocol.V3FallenView[]>
             {
                 IsProperty = true,
                 IsPublic = true,
@@ -329,7 +386,7 @@ namespace Yggdrasil.Protocol
                 JsonPropertyName = null
             };
             
-            properties[14] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.V3FallenView[]>(options, info14);
+            properties[17] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<global::Yggdrasil.Protocol.V3FallenView[]>(options, info17);
 
             return properties;
         }
@@ -367,12 +424,15 @@ namespace Yggdrasil.Protocol
                 writer.WritePropertyName(PropName_hand);
                 V3CardViewArraySerializeHandler(writer, __value_Hand);
             }
-            global::Yggdrasil.Protocol.V3CardView[] __value_Gods = ((global::Yggdrasil.Protocol.V3SeatView)value).Gods;
-            if (__value_Gods != null)
+            string[] __value_Patrons = ((global::Yggdrasil.Protocol.V3SeatView)value).Patrons;
+            if (__value_Patrons != null)
             {
-                writer.WritePropertyName(PropName_gods);
-                V3CardViewArraySerializeHandler(writer, __value_Gods);
+                writer.WritePropertyName(PropName_patrons);
+                StringArraySerializeHandler(writer, __value_Patrons);
             }
+            writer.WriteNumber(PropName_pantheonCount, ((global::Yggdrasil.Protocol.V3SeatView)value).PantheonCount);
+            writer.WriteNumber(PropName_favoursReceived, ((global::Yggdrasil.Protocol.V3SeatView)value).FavoursReceived);
+            writer.WriteNumber(PropName_favoursLeft, ((global::Yggdrasil.Protocol.V3SeatView)value).FavoursLeft);
             global::Yggdrasil.Protocol.V3FallenView[] __value_Fallen = ((global::Yggdrasil.Protocol.V3SeatView)value).Fallen;
             if (__value_Fallen != null)
             {

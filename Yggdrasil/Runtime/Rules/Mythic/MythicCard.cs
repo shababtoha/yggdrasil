@@ -217,7 +217,7 @@ namespace Yggdrasil.Rules.Mythic
             Add(new MythicCard("GR20", "Artemis", Greek, CardClass.God, 5, 4, ranged: true))
                 .O("Hunt the Wounded", "Deal 3 to an enemy in either lane; Destroy it instead if it is a wounded mortal.")
                 .D("Sacred Hunt", "Summon two 2-Power Ranged Hunters beside her.")
-                .G("Huntress", "Allies here deal 1 more damage to wounded enemies.")
+                .G("Huntress", "Allies here deal 2 more damage to wounded enemies.")
                 .M("Goddess of the hunt.", "Healing, Ward, spread damage vs Hunters.");
 
             // ---------------- Norse: damage ----------------
@@ -400,8 +400,8 @@ namespace Yggdrasil.Rules.Mythic
             Add(new MythicCard("RO19", "Janus", Roman, CardClass.God, 4, 4))
                 .O("Gates of War Open", "Move a Roman from your other lane here; it makes its Strike 1.")
                 .D("Gates Closed", "Move two Romans here to your other lane; give one Ward.")
-                .G("Two Faces", "Cards played here may use either ability.")
-                .M("Two-faced god of gates and beginnings.", "Silence turns off Two Faces where he stands.");
+                .G("Beginnings", "At the start of rounds 3, 6 and 9, Boost your weakest non-God ally here 1. Each ally can gain this only once.")
+                .M("Two-faced god of gates and beginnings.", "Silence turns off Beginnings where he stands.");
             Add(new MythicCard("RO20", "Vesta", Roman, CardClass.God, 4, 5))
                 .O("Eternal Flame", "Command twice: two different other Romans here each make their Strike 1.")
                 .D("Keep the Hearth", "Heal three Romans here 2; give one Ward.")

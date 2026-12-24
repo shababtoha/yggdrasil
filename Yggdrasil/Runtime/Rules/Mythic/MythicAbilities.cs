@@ -61,7 +61,7 @@ namespace Yggdrasil.Rules.Mythic
             foreach (MythicUnit target in c.Picked) c.StrikeAt(target, strike, kind, flags, striker);
         }
 
-        /// <summary>Command: another Roman here makes its Strike 1. Janus counts from either lane.</summary>
+        /// <summary>Command: another Roman here makes its Strike 1.</summary>
         static IEnumerable<ChoiceRequest> Command(AbilityContext c, DamageKind kind, int times = 1)
         {
             List<MythicUnit> pool = c.M.RomansFor(c.Seat, c.Lane).Where(u => u != c.Me).ToList();

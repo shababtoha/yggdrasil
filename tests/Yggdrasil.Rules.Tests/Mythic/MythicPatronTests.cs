@@ -181,18 +181,12 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void JanusLetsHisLaneTakeEitherMode()
+        public void TheLaneDecidesTheModeEvenWithJanus()
         {
             var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 4, firstSeat: 0);
             setup.Seats[0].Gods = new List<string> { MythicMatch.Jupiter, MythicMatch.Janus };
             var m = new MythicMatch(setup);
-            List<PlayOption> plays = m.LegalPlays(0);
-            Assert.That(plays.Where(p => p.Lane == 0).All(p => p.Stance == PlayStance.Offense), Is.True);
-            Assert.That(plays.Any(p => p.Lane == 1 && p.Stance == PlayStance.Offense) && plays.Any(p => p.Lane == 1 && p.Stance == PlayStance.Defense), Is.True);
-            PlayOption offense = plays.First(p => p.Lane == 1 && p.Stance == PlayStance.Offense);
-            MythicResult r = m.Play(0, offense.CardInstanceId, 1, PlayStance.Offense);
-            Assert.That(r.Ok, Is.True, r.Error);
-            Assert.That(r.Events.First(e => e.Kind == MythicEventKind.CardPlayed).Text, Does.Contain("Defense lane (Offense)"));
+            Assert.That(m.LegalPlays(0).All(p => p.Stance == MythicMatch.LaneStance(p.Lane)), Is.True);
         }
 
         // ------------------------------------------------------------ Greek
@@ -285,10 +279,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = WithPatron(0, 0, MythicMatch.Artemis);
             MythicUnit archer = a.Ally("GR02");
-            MythicUnit wounded = a.Enemy("NO05"), fresh = a.Enemy("NO03", 1);
+            MythicUnit wounded = a.Enemy("NO12"), fresh = a.Enemy("NO03", 1);
             wounded.Damage = 1;
             a.M.DealDamage(archer, 0, wounded, 1, DamageKind.Physical, DamageFlags.None, "t");
-            Assert.That(wounded.Damage, Is.EqualTo(3));
+            Assert.That(wounded.Damage, Is.EqualTo(4), "1 + 2 more against the wounded.");
             a.M.DealDamage(archer, 0, fresh, 1, DamageKind.Physical, DamageFlags.None, "t");
             Assert.That(fresh.Damage, Is.EqualTo(1));
             int fired = Fired(a, MythicMatch.Artemis);
@@ -441,6 +435,22 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit low = a.Ally("RO06");
             for (int i = 0; i < 3; i++) a.NextRound();
             Assert.That(low.Boost, Is.EqualTo(2), "Each Roman at most twice.");
+        }
+
+        [Test]
+        public void JanusBoostsTheWeakestAllyAtTheStartOfRoundsThreeSixAndNineOncePerAlly()
+        {
+            var a = WithPatron(0, 1, MythicMatch.Janus);
+            MythicUnit low = a.Ally("RO06", 1), high = a.Ally("RO09", 1), other = a.Ally("RO02", 0);
+            a.NextRound();
+            Assert.That(low.Boost, Is.EqualTo(0), "Round 2.");
+            a.NextRound();
+            Assert.That(low.Boost, Is.EqualTo(1), "Round 3.");
+            Assert.That(high.Boost + other.Boost, Is.EqualTo(0));
+            a.M.Setup.GodRules.JanusEveryRounds = 1; // the arena's match ends at five round wins, so test the cap every round
+            a.NextRound();
+            Assert.That(low.Boost, Is.EqualTo(1), "Each ally once.");
+            Assert.That(high.Boost, Is.EqualTo(1), "The next weakest ally gets it.");
         }
 
         [Test]

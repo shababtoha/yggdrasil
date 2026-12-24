@@ -425,14 +425,14 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit wounded = a.Enemy("NO09", 1); wounded.Damage = 1;
             MythicUnit fresh = a.Enemy("NO10", 0);
-            MythicUnit woundedGod = a.Enemy("NO15", 0); woundedGod.Damage = 1; woundedGod.Boost = 1;
+            MythicUnit woundedGod = a.Enemy("NO15", 0); woundedGod.Damage = 1; woundedGod.Boost = 2;
             a.O("GR20"); a.Pick(wounded);
             Assert.That(wounded.OnBoard, Is.False);
             Assert.That(a.All(MythicEventKind.Destroyed).Count(), Is.EqualTo(1));
             a.O("GR20"); a.Pick(fresh);
             Assert.That(fresh.Power, Is.EqualTo(1));
             a.O("GR20"); a.Pick(woundedGod);
-            Assert.That(woundedGod.Power, Is.EqualTo(1), "Gods are not Destroyed; they take 3, +1 from the Huntress passive.");
+            Assert.That(woundedGod.Power, Is.EqualTo(1), "Gods are not Destroyed; they take 3, +2 from the Huntress passive.");
 
             // Sanctuary bug fix: two Hunters whatever the neighbours.
             var b = new Arena();

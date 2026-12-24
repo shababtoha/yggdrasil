@@ -23,7 +23,7 @@ namespace Yggdrasil.Rules.Mythic
         public int HadesBoost = 1;
         public int AthenaReduction = 1;
         public int ApolloHeal = 3;
-        public int ArtemisBonus = 1;
+        public int ArtemisBonus = 2;
         public int OdinHeroBoost = 3;
         public int ThorDamage = 1, ThorMaxHits = 3;
         public int TyrReduction = 1;
@@ -37,6 +37,8 @@ namespace Yggdrasil.Rules.Mythic
         public int MinervaDamage = 1;
         public int NeptuneBoost = 1, NeptunePerRoman = 2;
         public int VestaHeal = 3;
+        /// <summary>Janus's Beginnings: every JanusEveryRounds rounds, Boost the weakest non-God ally in his lane; each ally at most JanusPerAlly times.</summary>
+        public int JanusEveryRounds = 3, JanusBoost = 1, JanusPerAlly = 1;
 
         public static MythicGodRules Default => new MythicGodRules();
     }
@@ -84,9 +86,9 @@ namespace Yggdrasil.Rules.Mythic
             return Units.Exists(u => u.OnBoard && u.Seat == seat && u.Lane == lane && u.CardId == godId && !u.IsSilenced);
         }
 
-        /// <summary>Janus's Two Faces lets a lane take either mode; every other lane takes only its own.</summary>
+        /// <summary>The lane decides the mode for every card.</summary>
         public bool StanceAllowed(int seat, int lane, PlayStance stance) =>
-            stance == LaneStance(lane) || PassiveIn(seat, lane, Janus) || AnyStanceForTest;
+            stance == LaneStance(lane) || AnyStanceForTest;
 
         bool OncePerRound(string key) => oncePerRound.Add(key + "@" + Round);
 
@@ -272,9 +274,21 @@ namespace Yggdrasil.Rules.Mythic
                     if (rules.PoseidonEveryRounds > 0 && Round % rules.PoseidonEveryRounds == 0 && PassiveIn(s, lane, Poseidon))
                     {
                         List<MythicUnit> enemies = UnitsIn(1 - s, lane).Where(u => u.OnBoard).ToList();
-                        if (enemies.Count == 0) continue;
-                        PassiveFired(s, lane, Poseidon, "the earth shakes under every enemy here.", rules.PoseidonDamage);
-                        foreach (MythicUnit v in enemies) DealDamage(null, s, v, rules.PoseidonDamage, DamageKind.Water, DamageFlags.None, "Earthshaker");
+                        if (enemies.Count > 0)
+                        {
+                            PassiveFired(s, lane, Poseidon, "the earth shakes under every enemy here.", rules.PoseidonDamage);
+                            foreach (MythicUnit v in enemies) DealDamage(null, s, v, rules.PoseidonDamage, DamageKind.Water, DamageFlags.None, "Earthshaker");
+                        }
+                    }
+                    if (rules.JanusEveryRounds > 0 && Round % rules.JanusEveryRounds == 0 && PassiveIn(s, lane, Janus))
+                    {
+                        MythicUnit t = UnitsIn(s, lane).Where(u => u.OnBoard && !u.Card.IsGod && UnderCap(Janus, u, rules.JanusPerAlly))
+                            .OrderBy(u => u.Power).ThenBy(u => u.Id).FirstOrDefault();
+                        if (t != null)
+                        {
+                            PassiveFired(s, lane, Janus, t.Name + " is Boosted " + rules.JanusBoost + ".", rules.JanusBoost, t.Id);
+                            if (Boost(t, null, rules.JanusBoost, "Beginnings") > 0) CountGain(Janus, t);
+                        }
                     }
                 }
         }

@@ -53,6 +53,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var setup = MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, 1);
             setup.Seats[1].Gods = new List<string> { "NO15", "RO15" };
             Assert.That(MythicMatch.Validate(setup), Does.StartWith("Seat 1"));
+            setup.Seats[1].Gods = new List<string> { "RO15", "RO16" };
+            Assert.That(MythicMatch.Validate(setup), Does.Contain("deck's faction"), "Norse deck, Roman patrons.");
         }
 
         [Test]
@@ -129,7 +131,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         // ------------------------------------------------------------ lanes
 
         [Test]
-        public void OffenseReachLetsOffenseLaneAbilitiesPickEnemiesInEitherLane()
+        public void OffenseReachLetsOffenseAbilitiesPickAnEnemyInEitherLane()
         {
             var a = new Arena();
             a.M.Setup.GodRules.OffenseReach = true;
@@ -139,17 +141,43 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.Pick(far);
             Assert.That(far.Damage, Is.EqualTo(1));
 
-            var b = new Arena();
-            b.M.Setup.GodRules.OffenseReach = true;
-            MythicUnit x = b.Enemy("GR02", 0), y = b.Enemy("GR05", 1);
-            b.O("NO01", 1);
-            Assert.That(b.Offers(y) && !b.Offers(x), Is.True, "From the Defense lane, here is still here.");
-
             var c = new Arena();
             c.M.Setup.GodRules.OffenseReach = true;
             MythicUnit p = c.Enemy("GR02", 0), q = c.Enemy("GR05", 1);
             c.O("GR19", 0);
             Assert.That(p.Damage == 1 && q.Damage == 0, Is.True, "Effects on every enemy here stay in their lane.");
+        }
+
+        [Test]
+        public void OffenseReachIsOnlyForSingleEnemyPicksThatAreNotMoves()
+        {
+            // Javelin Volley picks two enemies: own lane only.
+            var a = new Arena();
+            a.M.Setup.GodRules.OffenseReach = true;
+            MythicUnit near = a.Enemy("NO03", 0), near2 = a.Enemy("NO06", 0), far = a.Enemy("NO05", 1);
+            a.O("GR02", 0);
+            Assert.That(a.Offers(near) && !a.Offers(far), Is.True, "Two-enemy picks stay in their lane.");
+
+            // Trojan Horse moves an enemy: own lane only, so nothing is pulled out of the Defense lane.
+            var b = new Arena();
+            b.M.Setup.GodRules.OffenseReach = true;
+            MythicUnit x = b.Enemy("NO03", 0), y = b.Enemy("NO05", 1);
+            b.O("GR13", 0);
+            Assert.That(b.Offers(x) && !b.Offers(y), Is.True, "Moves stay in their lane.");
+
+            // A Defense ability does not reach, wherever the card stands.
+            var c = new Arena();
+            c.M.Setup.GodRules.OffenseReach = true;
+            MythicUnit p = c.Enemy("GR05", 0), q = c.Enemy("GR08", 1);
+            c.D("NO03", 0);
+            Assert.That(c.Offers(p) && !c.Offers(q), Is.True, "Reach belongs to the Offense ability.");
+
+            // A reaching prompt says so.
+            var d = new Arena();
+            d.M.Setup.GodRules.OffenseReach = true;
+            d.Enemy("GR02", 1);
+            d.O("NO07", 0);
+            Assert.That(d.M.Pending.Prompt, Does.Contain("either lane").And.Not.Contain(" here"));
         }
 
         [Test]
@@ -228,6 +256,15 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Hit(a, 1, far, 1);
             Assert.That(far.Damage, Is.EqualTo(1));
             Assert.That(Fired(a, MythicMatch.Athena), Is.EqualTo(1));
+
+            var b = WithPatron(0, 0, MythicMatch.Athena);
+            MythicUnit warded = b.Ally("GR05");
+            warded.Ward = true;
+            Hit(b, 1, warded, 2);
+            Assert.That(warded.Damage, Is.EqualTo(0));
+            Assert.That(Fired(b, MythicMatch.Athena), Is.EqualTo(0), "Ward blocked the hit, so Aegis is not used up.");
+            Hit(b, 1, warded, 2);
+            Assert.That(warded.Damage, Is.EqualTo(1));
         }
 
         [Test]
@@ -254,6 +291,11 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(wounded.Damage, Is.EqualTo(3));
             a.M.DealDamage(archer, 0, fresh, 1, DamageKind.Physical, DamageFlags.None, "t");
             Assert.That(fresh.Damage, Is.EqualTo(1));
+            int fired = Fired(a, MythicMatch.Artemis);
+            MythicUnit unchanging = a.Enemy("NO21");
+            unchanging.Damage = 1;
+            a.M.DealDamage(archer, 0, unchanging, 1, DamageKind.Physical, DamageFlags.None, "t");
+            Assert.That(Fired(a, MythicMatch.Artemis), Is.EqualTo(fired), "No +1 event against an immune target.");
         }
 
         // ------------------------------------------------------------ Norse

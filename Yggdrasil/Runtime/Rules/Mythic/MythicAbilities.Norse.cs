@@ -330,7 +330,7 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> HelO(AbilityContext c)
         {
-            yield return c.AskEnemy("Claim the Unworthy: Destroy an enemy mortal here with 3 or less Power and Banish it.", "Destroy", u => u.IsMortal && u.Power <= 3);
+            yield return c.AskEnemy("Claim the Unworthy: Destroy an enemy mortal with 3 or less Power here and Banish it.", "Destroy", u => u.IsMortal && u.Power <= 3);
             foreach (MythicUnit t in c.Picked) c.M.Destroy(c.Me, c.Seat, t, true, c.Ability);
         }
 

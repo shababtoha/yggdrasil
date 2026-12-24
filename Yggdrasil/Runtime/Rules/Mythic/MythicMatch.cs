@@ -174,6 +174,9 @@ namespace Yggdrasil.Rules.Mythic
                         return "Seat " + s + ": " + group.Key + " can't be in a mortal deck.";
                     int limit = card.Class == CardClass.Human ? 2 : 1;
                     if (group.Count() > limit) return "Seat " + s + ": at most " + limit + " " + card.Name + ".";
+                    string patronFaction = MythicCatalog.Get(seat.Gods[0]).Faction;
+                    if (card.Faction != patronFaction)
+                        return "Seat " + s + ": patrons must come from the deck's faction (" + card.Name + " is " + card.Faction + ", the patrons " + patronFaction + ").";
                 }
             }
             return null;

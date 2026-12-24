@@ -164,7 +164,6 @@ namespace Yggdrasil.Rules.Mythic
                 ragnarok = true;
                 remaining += 1;
             }
-            remaining += PatronDamageBonus(source, sourceSeat, target);
             bool parisArrow = false;
             if (target.Has(Passive.InvulnerableExceptRanged))
             {
@@ -175,13 +174,14 @@ namespace Yggdrasil.Rules.Mythic
             if (target.IsUnchanging) return Immune(source, sourceSeat, target, ability, target.Name + " is Unchanging; nothing can harm him.");
             if (kind == DamageKind.Lightning && target.Card.LightningImmune && !target.IsSilenced) return Immune(source, sourceSeat, target, ability, target.Name + " is immune to Lightning.");
             if (kind == DamageKind.Water && target.Card.WaterImmune && !target.IsSilenced) return Immune(source, sourceSeat, target, ability, target.Name + " is immune to Water.");
+            remaining += PatronDamageBonus(source, sourceSeat, target);
             int before = remaining;
             if (kind == DamageKind.Lightning) remaining -= target.LightningResistance;
             if (kind == DamageKind.Water) remaining -= target.WaterResistance;
             if (kind == DamageKind.Arcane) remaining -= target.ArcaneResistance;
             if (kind == DamageKind.Physical && !unblockable && (flags & DamageFlags.IgnoreArmor) == 0) remaining -= target.Armor;
             remaining = Math.Max(0, remaining);
-            remaining = Math.Max(0, remaining - PatronDamageReduction(target, remaining));
+            remaining = Math.Max(0, remaining - PatronDamageReduction(target, remaining, target.Ward && !unblockable));
             if (remaining > 0 && (target.Has(Passive.HalveAll) || (kind == DamageKind.Physical && target.Has(Passive.HalvePhysical)))) remaining = (remaining + 1) / 2;
             if (remaining <= 0)
             {

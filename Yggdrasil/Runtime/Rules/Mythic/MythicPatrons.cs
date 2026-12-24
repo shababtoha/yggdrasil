@@ -184,10 +184,10 @@ namespace Yggdrasil.Rules.Mythic
             return bonus;
         }
 
-        /// <summary>Reduction for the target's lane: Athena's first hit each round, Tyr every hit.</summary>
-        int PatronDamageReduction(MythicUnit target, int remaining)
+        /// <summary>Reduction for the target's lane: Athena's first hit each round, Tyr every hit. A hit Ward will block uses neither.</summary>
+        int PatronDamageReduction(MythicUnit target, int remaining, bool wardBlocks)
         {
-            if (remaining <= 0) return 0;
+            if (remaining <= 0 || wardBlocks) return 0;
             MythicGodRules rules = GodRules;
             int s = target.Seat, lane = target.Lane, reduction = 0;
             if (PassiveIn(s, lane, Athena) && OncePerRound("athena" + s + lane))

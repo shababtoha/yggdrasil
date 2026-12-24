@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Yggdrasil.Rules.Mythic
 {
@@ -83,7 +84,7 @@ namespace Yggdrasil.Rules.Mythic
                 M.Emit(new MythicEvent { Kind = MythicEventKind.CannotDealDamage, Seat = Seat, SourceUnitId = source.Id, Ability = Ability, Text = blocked });
                 return null;
             }
-            if (M.GodRules.OffenseReach && source.Lane == 0) eitherLane = true;
+            if (!eitherLane && Reaches(max, "Damage")) { eitherLane = true; prompt = ReachPrompt(prompt); }
             IEnumerable<int> lanes = eitherLane ? new[] { 0, 1 } : new[] { source.Lane };
             List<MythicUnit> targets = M.DamageTargets(source.Seat, lanes, filter, out int forcedBy);
             if (targets.Count == 0) { NoTarget(source, "enemy to hit"); return null; }
@@ -91,11 +92,21 @@ namespace Yggdrasil.Rules.Mythic
                 targets.Select(u => u.Id), min < 0 ? max : min, max, "Damage", source, forcedBy);
         }
 
+        /// <summary>
+        /// Offense reach: an Offense ability that picks exactly one enemy may pick it in either lane.
+        /// Picks of several enemies, moves of enemies, area effects and automatic targeting stay in their lane.
+        /// </summary>
+        internal bool Reaches(int max, string effect) =>
+            M.GodRules.OffenseReach && max == 1 && effect != "Move" && Ability != null && Ability == Me.Card.OffenseName;
+
+        static string ReachPrompt(string prompt) =>
+            prompt == null ? null : Regex.Replace(prompt, @"\b(enemy(?: mortal)?) here\b", "$1 in either lane");
+
         /// <summary>Ask for enemies for a non-damage effect (Silence, Destroy, move). Untargetable units are out; taunts don't apply.</summary>
         public ChoiceRequest AskEnemy(string prompt, string effect, Func<MythicUnit, bool> filter = null, bool eitherLane = false, int max = 1, int min = -1)
         {
             Answer = new int[0];
-            if (M.GodRules.OffenseReach && Lane == 0) eitherLane = true;
+            if (!eitherLane && Reaches(max, effect)) { eitherLane = true; prompt = ReachPrompt(prompt); }
             IEnumerable<MythicUnit> pool = eitherLane ? M.Units.Where(u => u.Seat == Foe) : EnemiesHere;
             List<MythicUnit> targets = pool.Where(u => !u.IsUntargetable && (filter == null || filter(u))).ToList();
             if (targets.Count == 0) { NoTarget(null, "enemy target"); return null; }

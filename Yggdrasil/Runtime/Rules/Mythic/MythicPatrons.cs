@@ -186,17 +186,18 @@ namespace Yggdrasil.Rules.Mythic
             return bonus;
         }
 
-        /// <summary>Reduction for the target's lane: Athena's first hit each round, Tyr every hit. A hit Ward will block uses neither.</summary>
+        /// <summary>Reduction for the target's lane: Athena's first hit each round (not spent on a hit Ward will block), Tyr every hit.</summary>
         int PatronDamageReduction(MythicUnit target, int remaining, bool wardBlocks)
         {
-            if (remaining <= 0 || wardBlocks) return 0;
+            if (remaining <= 0) return 0;
             MythicGodRules rules = GodRules;
             int s = target.Seat, lane = target.Lane, reduction = 0;
-            if (PassiveIn(s, lane, Athena) && OncePerRound("athena" + s + lane))
+            if (!wardBlocks && PassiveIn(s, lane, Athena) && OncePerRound("athena" + s + lane))
             {
                 PassiveFired(s, lane, Athena, "the hit on " + target.Name + " is reduced by " + rules.AthenaReduction + ".", rules.AthenaReduction, target.Id);
                 reduction += rules.AthenaReduction;
             }
+            // Tyr applies to every hit, even one Ward would block, so a hit he cancels doesn't strip Ward.
             if (PassiveIn(s, lane, Tyr))
             {
                 PassiveFired(s, lane, Tyr, "the hit on " + target.Name + " is reduced by " + rules.TyrReduction + ".", rules.TyrReduction, target.Id);
@@ -282,7 +283,7 @@ namespace Yggdrasil.Rules.Mythic
                     }
                     if (rules.JanusEveryRounds > 0 && Round % rules.JanusEveryRounds == 0 && PassiveIn(s, lane, Janus))
                     {
-                        MythicUnit t = UnitsIn(s, lane).Where(u => u.OnBoard && !u.Card.IsGod && UnderCap(Janus, u, rules.JanusPerAlly))
+                        MythicUnit t = UnitsIn(s, lane).Where(u => u.OnBoard && !u.Card.IsGod && !u.IsPetrified && !u.IsUnchanging && UnderCap(Janus, u, rules.JanusPerAlly))
                             .OrderBy(u => u.Power).ThenBy(u => u.Id).FirstOrDefault();
                         if (t != null)
                         {

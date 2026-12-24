@@ -100,7 +100,7 @@ namespace Yggdrasil.Rules.Mythic
             M.GodRules.OffenseReach && max == 1 && effect != "Move" && Ability != null && Ability == Me.Card.OffenseName;
 
         static string ReachPrompt(string prompt) =>
-            prompt == null ? null : Regex.Replace(prompt, @"\b(enemy(?: mortal)?) here\b", "$1 in either lane");
+            prompt == null ? null : Regex.Replace(prompt, @"\b(enem(?:y|ies)\b[^.;:]*?) here\b", "$1 in either lane");
 
         /// <summary>Ask for enemies for a non-damage effect (Silence, Destroy, move). Untargetable units are out; taunts don't apply.</summary>
         public ChoiceRequest AskEnemy(string prompt, string effect, Func<MythicUnit, bool> filter = null, bool eitherLane = false, int max = 1, int min = -1)

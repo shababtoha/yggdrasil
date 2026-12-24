@@ -178,6 +178,18 @@ namespace Yggdrasil.Rules.Tests.Mythic
             d.Enemy("GR02", 1);
             d.O("NO07", 0);
             Assert.That(d.M.Pending.Prompt, Does.Contain("either lane").And.Not.Contain(" here"));
+
+            var e = new Arena();
+            e.M.Setup.GodRules.OffenseReach = true;
+            MythicUnit low = e.Enemy("GR05", 1);
+            e.O("NO20", 0);
+            Assert.That(e.Offers(low) && !e.M.Pending.Prompt.Contains(" here"), Is.True, "Hel's Claim the Unworthy reaches and says so.");
+
+            var f = new Arena();
+            f.M.Setup.GodRules.OffenseReach = true;
+            MythicUnit farOne = f.Enemy("GR05", 1);
+            f.O("RO01", 0);
+            Assert.That(f.Offers(farOne), Is.True, "An Offense Strike reaches either lane.");
         }
 
         [Test]
@@ -336,6 +348,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Hit(a, 1, x, 3);
             Hit(a, 1, x, 1);
             Assert.That(x.Damage, Is.EqualTo(2));
+            x.Ward = true;
+            Hit(a, 1, x, 1);
+            Assert.That(x.Ward, Is.True, "A hit Tyr cancels leaves Ward in place.");
         }
 
         [Test]
@@ -451,6 +466,14 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.NextRound();
             Assert.That(low.Boost, Is.EqualTo(1), "Each ally once.");
             Assert.That(high.Boost, Is.EqualTo(1), "The next weakest ally gets it.");
+
+            var b = WithPatron(0, 1, MythicMatch.Janus);
+            MythicUnit stone = b.Ally("RO06", 1), next = b.Ally("RO09", 1);
+            stone.PetrifiedThrough = 9;
+            b.M.Setup.GodRules.JanusEveryRounds = 1;
+            b.NextRound();
+            Assert.That(stone.Boost + next.Boost, Is.EqualTo(1));
+            Assert.That(next.Boost, Is.EqualTo(1), "Petrified allies are skipped.");
         }
 
         [Test]

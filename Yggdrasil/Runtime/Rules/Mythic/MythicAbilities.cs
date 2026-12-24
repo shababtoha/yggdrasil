@@ -51,13 +51,14 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> Nothing(AbilityContext c) { yield break; }
 
-        /// <summary>A unit makes its Strike N at an enemy in its lane (Ranged strikers reach either lane).</summary>
+        /// <summary>A unit makes its Strike N at an enemy in its lane (Ranged strikers and Offense reach: either lane).</summary>
         static IEnumerable<ChoiceRequest> StrikeWith(AbilityContext c, MythicUnit striker, int strike, DamageKind kind = DamageKind.Physical, DamageFlags flags = DamageFlags.None, bool eitherLane = false, int lane = -1)
         {
             if (striker == null || !striker.OnBoard) yield break;
             int bonus = c.M.StrikeBonus(striker);
-            yield return c.AskDamage(source: striker, eitherLane: eitherLane || striker.Card.Ranged,
-                prompt: striker.Name + ": choose an enemy for Strike " + strike + (bonus > 0 ? "+" + bonus : "") + ".");
+            bool reach = eitherLane || striker.Card.Ranged || c.Reaches(1, "Damage");
+            yield return c.AskDamage(source: striker, eitherLane: reach,
+                prompt: striker.Name + ": choose an enemy" + (reach ? " in either lane" : "") + " for Strike " + strike + (bonus > 0 ? "+" + bonus : "") + ".");
             foreach (MythicUnit target in c.Picked) c.StrikeAt(target, strike, kind, flags, striker);
         }
 
@@ -80,7 +81,8 @@ namespace Yggdrasil.Rules.Mythic
                 c.M.Emit(new MythicEvent { Kind = MythicEventKind.CannotDealDamage, Seat = c.Seat, SourceUnitId = striker.Id, Ability = c.Ability, Text = blocked });
                 yield break;
             }
-            int[] lanes = striker.Card.Ranged ? new[] { 0, 1 } : new[] { lane };
+            bool reach = striker.Card.Ranged || c.Reaches(1, "Damage");
+            int[] lanes = reach ? new[] { 0, 1 } : new[] { lane };
             List<MythicUnit> targets = c.M.DamageTargets(c.Seat, lanes, null, out int forcedBy);
             if (targets.Count == 0)
             {
@@ -88,7 +90,7 @@ namespace Yggdrasil.Rules.Mythic
                 yield break;
             }
             int bonus = c.M.StrikeBonus(striker);
-            var request = new ChoiceRequest { Seat = c.Seat, Kind = ChoiceKind.Unit, Prompt = striker.Name + ": choose an enemy for Strike 1" + (bonus > 0 ? "+" + bonus : "") + ".", Min = 1, Max = 1, SourceUnitId = striker.Id, Ability = c.Ability, Effect = "Damage", ForcedBy = forcedBy };
+            var request = new ChoiceRequest { Seat = c.Seat, Kind = ChoiceKind.Unit, Prompt = striker.Name + ": choose an enemy" + (reach ? " in either lane" : "") + " for Strike 1" + (bonus > 0 ? "+" + bonus : "") + ".", Min = 1, Max = 1, SourceUnitId = striker.Id, Ability = c.Ability, Effect = "Damage", ForcedBy = forcedBy };
             request.Options.AddRange(targets.Select(u => u.Id));
             yield return request;
             foreach (MythicUnit target in c.Picked) c.StrikeAt(target, 1, kind, DamageFlags.None, striker);

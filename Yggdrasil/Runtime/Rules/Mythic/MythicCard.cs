@@ -320,12 +320,12 @@ namespace Yggdrasil.Rules.Mythic
 
             // ---------------- Roman: morale ----------------
             Add(new MythicCard("RO01", "Legionary", Roman, CardClass.Human, 2, 2)).P("Formation 1 (Rally: Formation 2).")
-                .O("Pilum", "Strike 1.")
+                .O("Pilum", "Strike 1 at an enemy in either lane.")
                 .D("Testudo", "A Roman here gets Armor 1 and Anchor through next round.")
                 .M("Heavy infantry; the tortoise shield formation.", "Spread damage, Arcane damage.").Formation = 1;
             Get("RO01").RallyFormation = 2;
             Add(new MythicCard("RO02", "Velites", Roman, CardClass.Human, 1, 2))
-                .O("Javelin and Fall Back", "Strike 1, then you may move it to your other lane.")
+                .O("Javelin and Fall Back", "Strike 1 at an enemy in either lane, then you may move it to your other lane.")
                 .D("Screen", "Give a Roman Human here Ward.")
                 .M("Young skirmishers who threw javelins and fell back.", "Anything; it is a cheap opener.");
             Add(new MythicCard("RO03", "Scorpio Crew", Roman, CardClass.Human, 3, 2, ranged: true)).P("Formation 2.")
@@ -333,12 +333,12 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Entrench", "A Roman here gets Armor 1 and Anchor through next round.")
                 .M("Crew of the torsion bolt-thrower.", "Kill it before Formation stacks.").Formation = 2;
             Add(new MythicCard("RO04", "Capsarius", Roman, CardClass.Human, 2, 2))
-                .O("Back to the Line", "A wounded Roman here makes its Strike 1.")
+                .O("Back to the Line", "A wounded Roman here makes its Strike 1 at an enemy in either lane.")
                 .D("Dress Wounds", "Cleanse a Roman here and heal it 3.")
                 .M("Legion medics who bandaged wounds in the field.", "Burst damage.");
             Add(new MythicCard("RO05", "Aquilifer", Roman, CardClass.Human, 2, 2))
                 .P("Lost Eagle: if Aquilifer is defeated, other allied Romans here are Weakened 1.", Passive.LostEagle)
-                .O("Command", "Another Roman here makes its Strike 1.")
+                .O("Command", "Another Roman here makes its Strike 1 at an enemy in either lane.")
                 .D("Raise the Eagle", "Boost two other Romans here 1.")
                 .M("Carried the legion's eagle; losing it was disgrace.", "Ranged damage, Destroy.");
             Add(new MythicCard("RO06", "Augur", Roman, CardClass.Human, 1, 1))
@@ -346,7 +346,7 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Read the Birds", "Look at the top 3 cards of your deck and reorder them.")
                 .M("Read the will of the gods from birds.", "Anything.");
             Add(new MythicCard("RO07", "Vestal Attendant", Roman, CardClass.Human, 2, 2))
-                .O("Command (Arcane)", "Another Roman here makes its Strike 1, dealing Arcane damage.")
+                .O("Command (Arcane)", "Another Roman here makes its Strike 1 at an enemy in either lane, dealing Arcane damage.")
                 .D("Vestal's Pardon", "Cleanse a Roman mortal here and give it Ward.")
                 .M("Vestals could pardon a condemned person they met.", "Silence.");
             Add(new MythicCard("RO08", "Numa Pompilius", Roman, CardClass.Human, 3, 3))
@@ -358,23 +358,23 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Shield of Vulcan", "Aeneas gets Armor 2 through next round; another Roman here gets Ward.")
                 .M("Carried his father out of Troy.", "Arcane damage.").Formation = 1;
             Add(new MythicCard("RO10", "Romulus", Roman, CardClass.Hero, 4, 4)).P("Formation 2.")
-                .O("Found the City", "Strike 2.")
+                .O("Found the City", "Strike 2 at an enemy in either lane.")
                 .D("Walls of Rome", "Two Romans here get Armor 1 and Anchor through next round.")
                 .M("Founder of Rome; built its walls.", "Go tall, Silence.").Formation = 2;
             Add(new MythicCard("RO11", "Remus", Roman, CardClass.Hero, 3, 3))
-                .O("Leap the Wall", "Strike 2, then you may move Remus to your other lane.")
+                .O("Leap the Wall", "Strike 2 at an enemy in either lane, then you may move Remus to your other lane.")
                 .D("The Other Twin", "If Romulus is here, Boost both 1; otherwise Boost Remus 1.")
                 .M("Mocked his brother's wall by jumping over it.", "Ward.");
             Add(new MythicCard("RO12", "Horatius Cocles", Roman, CardClass.Hero, 4, 4)).P("Armor 1.")
-                .O("At the Bridge", "Strike 1; Horatius gets Anchor through next round.")
+                .O("At the Bridge", "Strike 1 at an enemy in either lane; Horatius gets Anchor through next round.")
                 .D("Hold the Bridge", "Through next round, enemy damage aimed at allies in this lane must target Horatius.")
                 .M("Held the bridge alone against the Etruscan army.", "Armor-ignoring damage, Silence, Arcane damage.").Armor = 1;
             Add(new MythicCard("RO13", "Mucius Scaevola", Roman, CardClass.Hero, 3, 3))
-                .O("The Burned Hand", "Pay 1 Power, Strike 2 Arcane.")
+                .O("The Burned Hand", "Pay 1 Power, Strike 2 Arcane at an enemy in either lane.")
                 .D("Porsena's Dread", "Silence an enemy mortal here through next round.")
                 .M("Burned his own right hand to show Roman resolve.", "Cleanse.");
             Add(new MythicCard("RO14", "Camilla", Roman, CardClass.Hero, 3, 3)).P("Formation 1.")
-                .O("Volscian Spear", "Strike 1 ignoring Armor, then you may move her to your other lane.")
+                .O("Volscian Spear", "Strike 1 ignoring Armor at an enemy in either lane, then you may move her to your other lane.")
                 .D("Swift as the Wind", "Camilla gains Ward and you may move a Roman here to your other lane.")
                 .M("Warrior maiden so fast she could run over grain.", "Ward, Anchor.").Formation = 1;
             Add(new MythicCard("RO15", "Jupiter", Roman, CardClass.God, 6, 5)).P("Lightning Resistance 1.")
@@ -398,12 +398,12 @@ namespace Yggdrasil.Rules.Mythic
                 .G("Fair Winds", "At round end, Boost your lowest-Power Roman here 1 (each Roman at most twice).")
                 .M("Roman god of the sea.", "Water Resistance, Armor.").WaterImmune = true;
             Add(new MythicCard("RO19", "Janus", Roman, CardClass.God, 4, 4))
-                .O("Gates of War Open", "Move a Roman from your other lane here; it makes its Strike 1.")
+                .O("Gates of War Open", "Move a Roman from your other lane here; it makes its Strike 1 at an enemy in either lane.")
                 .D("Gates Closed", "Move two Romans here to your other lane; give one Ward.")
                 .G("Beginnings", "At the start of rounds 3, 6 and 9, Boost your weakest non-God ally here 1. Each ally can gain this only once.")
                 .M("Two-faced god of gates and beginnings.", "Silence turns off Beginnings where he stands.");
             Add(new MythicCard("RO20", "Vesta", Roman, CardClass.God, 4, 5))
-                .O("Eternal Flame", "Command twice: two different other Romans here each make their Strike 1.")
+                .O("Eternal Flame", "Command twice: two different other Romans here each make their Strike 1 at an enemy in either lane.")
                 .D("Keep the Hearth", "Heal three Romans here 2; give one Ward.")
                 .G("Sacred Hearth", "At round end, heal every wounded ally here 3.")
                 .M("Goddess of the hearth whose flame must never go out.", "Spread damage, Silence.");

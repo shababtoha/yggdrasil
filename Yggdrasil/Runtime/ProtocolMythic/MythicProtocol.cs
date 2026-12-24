@@ -23,7 +23,8 @@ namespace Yggdrasil.Protocol
                 {
                     Index = x.Index, Name = x.Name, Energy = x.Energy, SavableEnergy = x.SavableEnergy, PlaysThisRound = x.PlaysThisRound,
                     Passed = x.Passed, Done = x.Done, RoundWins = x.RoundWins, Rally = x.Rally, HandCount = x.HandCount, DeckCount = x.DeckCount,
-                    Hand = x.Hand.Select(Card).ToArray(), Gods = x.Gods.Select(Card).ToArray(),
+                    Hand = x.Hand.Select(Card).ToArray(), Patrons = x.Patrons.ToArray(), PantheonCount = x.PantheonCount,
+                    FavoursReceived = x.FavoursReceived, FavoursLeft = x.FavoursLeft,
                     Fallen = x.Fallen.Select(f => new V3FallenView { UnitId = f.UnitId, CardId = f.CardId }).ToArray(),
                     Banished = x.Banished.Select(f => new V3FallenView { UnitId = f.UnitId, CardId = f.CardId }).ToArray(),
                 }).ToArray(),
@@ -52,9 +53,26 @@ namespace Yggdrasil.Protocol
 
         static V3CardView Card(MythicHandCard c) => new V3CardView { InstanceId = c.InstanceId, CardId = c.CardId };
 
+        /// <summary>The events this seat may see. Private events of the other seat are left out, and secret cards (Divine Favour) are hidden.</summary>
         public static V3EventView[] Events(IEnumerable<MythicEvent> events, int seat) =>
-            events.Where(e => e.IsVisibleTo(seat)).Select(Event).ToArray();
+            events.Where(e => e.IsVisibleTo(seat)).Select(e => Event(e, seat)).ToArray();
 
+        /// <summary>One event as this seat may see it: a card shown only to its owner is replaced by the public text.</summary>
+        public static V3EventView Event(MythicEvent e, int seat)
+        {
+            V3EventView view = Event(e);
+            if (!e.ShowsCardTo(seat))
+            {
+                view.CardId = null;
+                view.CardInstanceId = -1;
+                view.CardIds = null;
+                view.CardInstanceIds = null;
+                view.Text = e.PublicText;
+            }
+            return view;
+        }
+
+        /// <summary>One event with nothing hidden. Use <see cref="Event(MythicEvent, int)"/> for anything sent to a seat.</summary>
         public static V3EventView Event(MythicEvent e) => new V3EventView
         {
             Index = e.Index, ActionIndex = e.ActionIndex, Round = e.Round, Kind = e.Kind.ToString(), Seat = e.Seat,
@@ -93,6 +111,27 @@ namespace Yggdrasil.Protocol
         /// <summary>Like TryPlay, but throws ArgumentException for an unknown stance.</summary>
         public static MythicAction Play(int seat, V3PlayPayload payload) =>
             TryPlay(seat, payload, out MythicAction? action) ? action! : throw new ArgumentException("Stance must be Offense or Defense, not '" + payload?.Stance + "'.", nameof(payload));
+
+        /// <summary>
+        /// Reads a seat's patron picks into the God list for <see cref="MythicSeatSetup.Gods"/>: Offense first, then Defense.
+        /// Picks are blind: a server collects both seats' picks before it shows either seat the other's.
+        /// </summary>
+        public static bool TryPatrons(V3PatronPicksPayload payload, out List<string>? gods, out string? error)
+        {
+            gods = null;
+            var picks = new List<string> { payload?.Offense ?? "", payload?.Defense ?? "" };
+            error = MythicMatch.ValidatePatrons(picks);
+            if (error != null) return false;
+            gods = picks;
+            return true;
+        }
+
+        /// <summary>The suggested starter patrons for a faction, as a pick payload.</summary>
+        public static V3PatronPicksPayload StarterPatrons(string faction)
+        {
+            string[] gods = MythicDecks.StarterPatrons(faction);
+            return new V3PatronPicksPayload { Offense = gods[0], Defense = gods[1] };
+        }
 
         public static MythicAction Choose(int seat, V3ChoosePayload payload) => MythicAction.Choose(seat, payload.Picks ?? new int[0]);
 

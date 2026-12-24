@@ -84,7 +84,7 @@ namespace Yggdrasil.Rules.Mythic
         /// <summary>Romans that count for this seat in this lane: Romans there, plus an unsilenced Janus in either lane.</summary>
         internal List<MythicUnit> RomansFor(int seat, int lane)
         {
-            return Units.Where(u => u.Seat == seat && u.OnBoard && u.IsRoman && (u.Lane == lane || u.Has(Passive.TwoFaces))).ToList();
+            return Units.Where(u => u.Seat == seat && u.OnBoard && u.IsRoman && u.Lane == lane).ToList();
         }
 
         internal MythicUnit Summon(string cardId, int seat, int lane, MythicUnit source, string ability)
@@ -126,7 +126,7 @@ namespace Yggdrasil.Rules.Mythic
 
         internal int StrikeBonus(MythicUnit striker)
         {
-            int cap = Units.Any(u => u.Seat == striker.Seat && u.Has(Passive.FatherOfRome)) ? MarsStrikeBonusCap : StrikeBonusCap;
+            int cap = StrikeBonusCap;
             return Math.Max(0, Math.Min(cap, striker.Boost));
         }
 
@@ -174,12 +174,14 @@ namespace Yggdrasil.Rules.Mythic
             if (target.IsUnchanging) return Immune(source, sourceSeat, target, ability, target.Name + " is Unchanging; nothing can harm him.");
             if (kind == DamageKind.Lightning && target.Card.LightningImmune && !target.IsSilenced) return Immune(source, sourceSeat, target, ability, target.Name + " is immune to Lightning.");
             if (kind == DamageKind.Water && target.Card.WaterImmune && !target.IsSilenced) return Immune(source, sourceSeat, target, ability, target.Name + " is immune to Water.");
+            remaining += PatronDamageBonus(source, sourceSeat, target);
             int before = remaining;
             if (kind == DamageKind.Lightning) remaining -= target.LightningResistance;
             if (kind == DamageKind.Water) remaining -= target.WaterResistance;
             if (kind == DamageKind.Arcane) remaining -= target.ArcaneResistance;
             if (kind == DamageKind.Physical && !unblockable && (flags & DamageFlags.IgnoreArmor) == 0) remaining -= target.Armor;
             remaining = Math.Max(0, remaining);
+            remaining = Math.Max(0, remaining - PatronDamageReduction(target, remaining, target.Ward && !unblockable));
             if (remaining > 0 && (target.Has(Passive.HalveAll) || (kind == DamageKind.Physical && target.Has(Passive.HalvePhysical)))) remaining = (remaining + 1) / 2;
             if (remaining <= 0)
             {
@@ -261,7 +263,7 @@ namespace Yggdrasil.Rules.Mythic
             Units.Remove(unit);
             MythicSeat seat = Seats[unit.Seat];
             bool byEnemy = killerSeat >= 0 && killerSeat != unit.Seat;
-            bool hades = Units.Any(h => h.Has(Passive.LordOfTheDead));
+            bool hades = PatronBanishes(unit, killerSeat);
             banish = (banish || hades) && !unit.IsToken;
             Emit(new MythicEvent { Kind = MythicEventKind.Defeated, Seat = unit.Seat, TargetUnitId = unit.Id, CardId = unit.CardId, Lane = unit.Lane, Text = unit.Name + " was defeated" + (cause != null ? " by " + cause : "") + "." });
             if (unit.IsToken) { }
@@ -269,9 +271,10 @@ namespace Yggdrasil.Rules.Mythic
             {
                 unit.Banished = true;
                 seat.Banished.Add(unit);
-                Emit(new MythicEvent { Kind = MythicEventKind.Banished, Seat = unit.Seat, TargetUnitId = unit.Id, CardId = unit.CardId, Status = hades ? "Lord of the Dead" : "Banish", Text = unit.Name + " was Banished and can never return." });
+                Emit(new MythicEvent { Kind = MythicEventKind.Banished, Seat = unit.Seat, TargetUnitId = unit.Id, CardId = unit.CardId, Status = hades ? "Realm of the Dead" : "Banish", Text = unit.Name + " was Banished and can never return." });
             }
             else seat.Fallen.Add(unit);
+            PatronsAfterDefeat(unit, killerSeat, banish);
 
             if (!banish && unit.IsHero)
             {
@@ -297,9 +300,6 @@ namespace Yggdrasil.Rules.Mythic
             if (unit.IsHuman && unit.Card.Faction == MythicCatalog.Norse)
                 foreach (MythicUnit jarl in UnitsIn(unit.Seat, unit.Lane).Where(u => u.Has(Passive.RememberTheFallen) && u.PassiveBoostGained < 2).ToList())
                     if (Boost(jarl, jarl, 1, "Remember the Fallen") > 0) jarl.PassiveBoostGained++;
-            if (unit.IsMortal && unit.Card.Faction == MythicCatalog.Norse)
-                foreach (MythicUnit freyja in Units.Where(u => u.Seat == unit.Seat && u.Has(Passive.Folkvangr) && u.PassiveBoostGained < 2).ToList())
-                    if (Boost(freyja, freyja, 1, "Folkvangr") > 0) freyja.PassiveBoostGained++;
         }
 
         // ------------------------------------------------------------ power changes

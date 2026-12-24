@@ -10,7 +10,8 @@ namespace Yggdrasil.Rules.Mythic
         public string Name = "";
         /// <summary>Mortal card ids (Humans and Heroes). At most 2 copies of a Human and 1 of a Hero.</summary>
         public List<string> Deck = new List<string>();
-        /// <summary>Exactly two different God ids. They sit in a public reserve and are played like hand cards.</summary>
+        /// <summary>The two patron Gods, of one faction: [0] is placed in the Offense lane, [1] in the Defense lane.
+        /// The faction's other Gods become the seat's pantheon (see Divine Favour).</summary>
         public List<string> Gods = new List<string>();
     }
 
@@ -21,6 +22,8 @@ namespace Yggdrasil.Rules.Mythic
         /// <summary>Seat that opens round 1. Null tosses a seeded coin.</summary>
         public int? FirstSeat;
         public bool ShuffleDecks = true;
+        /// <summary>God system switches and passive numbers. Null uses the defaults.</summary>
+        public MythicGodRules GodRules = new MythicGodRules();
     }
 
     public sealed class MythicSeat
@@ -29,7 +32,13 @@ namespace Yggdrasil.Rules.Mythic
         public string Name { get; internal set; }
         public readonly List<MythicHandCard> Hand = new List<MythicHandCard>();
         public readonly List<MythicHandCard> Deck = new List<MythicHandCard>();
-        public readonly List<MythicHandCard> Gods = new List<MythicHandCard>();
+        /// <summary>Patron God ids: [0] Offense lane, [1] Defense lane. Public from the start of the match.</summary>
+        public readonly string[] Patrons = new string[2];
+        /// <summary>The faction's other Gods, kept aside face down. Divine Favour takes one at random.</summary>
+        internal readonly List<MythicCard> Pantheon = new List<MythicCard>();
+        public int PantheonCount => Pantheon.Count;
+        /// <summary>Gods this seat has received through Divine Favour.</summary>
+        public int FavoursReceived { get; internal set; }
         /// <summary>Defeated units that can be revived, oldest first.</summary>
         public readonly List<MythicUnit> Fallen = new List<MythicUnit>();
         public readonly List<MythicUnit> Banished = new List<MythicUnit>();
@@ -104,7 +113,6 @@ namespace Yggdrasil.Rules.Mythic
         public const int CheapCardsInOpening = 2;
         public const int ArmorCap = 3;
         public const int StrikeBonusCap = 2;
-        public const int MarsStrikeBonusCap = 3;
 
         public MythicSetup Setup { get; }
         public readonly MythicSeat[] Seats = { new MythicSeat(0), new MythicSeat(1) };
@@ -140,7 +148,7 @@ namespace Yggdrasil.Rules.Mythic
                 MythicSeat seat = Seats[s];
                 seat.Name = string.IsNullOrEmpty(setup.Seats[s].Name) ? "Player " + (s + 1) : setup.Seats[s].Name;
                 foreach (string id in setup.Seats[s].Deck) seat.Deck.Add(new MythicHandCard(nextId++, MythicCatalog.Get(id)));
-                foreach (string id in setup.Seats[s].Gods) seat.Gods.Add(new MythicHandCard(nextId++, MythicCatalog.Get(id)));
+                SetUpPatrons(seat, setup.Seats[s]);
                 if (setup.ShuffleDecks) Shuffle(seat.Deck);
             }
             Emit(new MythicEvent { Kind = MythicEventKind.MatchStarted, Text = Seats[0].Name + " vs " + Seats[1].Name + "." });
@@ -157,9 +165,8 @@ namespace Yggdrasil.Rules.Mythic
             {
                 MythicSeatSetup seat = setup.Seats[s];
                 if (seat == null || seat.Deck == null || seat.Gods == null) return "Seat " + s + " is missing a deck or Gods.";
-                if (seat.Gods.Count != 2 || seat.Gods[0] == seat.Gods[1]) return "Seat " + s + " must choose two different Gods.";
-                foreach (string id in seat.Gods)
-                    if (!MythicCatalog.TryGet(id, out MythicCard god) || !god.IsGod) return "Seat " + s + ": " + id + " is not a God.";
+                string patronError = ValidatePatrons(seat.Gods);
+                if (patronError != null) return "Seat " + s + ": " + patronError;
                 if (seat.Deck.Count < OpeningHand) return "Seat " + s + " needs at least " + OpeningHand + " cards in the deck.";
                 foreach (IGrouping<string, string> group in seat.Deck.GroupBy(id => id))
                 {
@@ -167,6 +174,9 @@ namespace Yggdrasil.Rules.Mythic
                         return "Seat " + s + ": " + group.Key + " can't be in a mortal deck.";
                     int limit = card.Class == CardClass.Human ? 2 : 1;
                     if (group.Count() > limit) return "Seat " + s + ": at most " + limit + " " + card.Name + ".";
+                    string patronFaction = MythicCatalog.Get(seat.Gods[0]).Faction;
+                    if (card.Faction != patronFaction)
+                        return "Seat " + s + ": patrons must come from the deck's faction (" + card.Name + " is " + card.Faction + ", the patrons " + patronFaction + ").";
                 }
             }
             return null;
@@ -213,7 +223,7 @@ namespace Yggdrasil.Rules.Mythic
             LaneEffects.Find(e => e.Kind == kind && e.Seat == seat && e.Lane == lane && Active(e));
 
         public MythicHandCard FindPlayable(int seat, int instanceId) =>
-            Seats[seat].Hand.Find(c => c.InstanceId == instanceId) ?? Seats[seat].Gods.Find(c => c.InstanceId == instanceId);
+            Seats[seat].Hand.Find(c => c.InstanceId == instanceId);
 
         public string WhyCannotPlay(int seat, int instanceId, int lane)
         {
@@ -239,10 +249,14 @@ namespace Yggdrasil.Rules.Mythic
         {
             var list = new List<PlayOption>();
             if (Over || Pending != null || seat != ActiveSeat || Seats[seat].Done) return list;
-            foreach (MythicHandCard card in Seats[seat].Hand.Concat(Seats[seat].Gods))
+            foreach (MythicHandCard card in Seats[seat].Hand)
                 for (int lane = 0; lane < Lanes; lane++)
                     if (CanPlay(seat, card.InstanceId, lane))
+                    {
                         list.Add(new PlayOption(card.InstanceId, card.CardId, lane, LaneStance(lane)));
+                        PlayStance other = LaneStance(1 - lane);
+                        if (StanceAllowed(seat, lane, other)) list.Add(new PlayOption(card.InstanceId, card.CardId, lane, other));
+                    }
             return list;
         }
 
@@ -259,14 +273,14 @@ namespace Yggdrasil.Rules.Mythic
             string error = WhyCannotPlay(seat, instanceId, lane);
             if (error != null) return MythicResult.Fail(error);
             if (stance != PlayStance.Offense && stance != PlayStance.Defense) return MythicResult.Fail("Choose Offense or Defense.");
-            if (stance != LaneStance(lane) && !AnyStanceForTest) return MythicResult.Fail("Cards played in the " + LaneName(lane) + " use " + LaneStance(lane) + ".");
+            if (!StanceAllowed(seat, lane, stance)) return MythicResult.Fail("Cards played in the " + LaneName(lane) + " use " + LaneStance(lane) + ".");
             int first = BeginAction(MythicAction.Play(seat, instanceId, lane, stance));
             playingSeat = seat;
             MythicSeat s = Seats[seat];
             MythicHandCard card = FindPlayable(seat, instanceId);
             int before = s.Energy;
             s.Energy -= card.Card.Cost;
-            if (!s.Hand.Remove(card)) s.Gods.Remove(card);
+            s.Hand.Remove(card);
             s.PlaysThisRound++;
             MythicUnit unit = CreateUnit(card.Card, seat, lane);
             unit.Stance = stance;
@@ -275,9 +289,10 @@ namespace Yggdrasil.Rules.Mythic
                 Kind = MythicEventKind.CardPlayed, Seat = seat, SourceUnitId = unit.Id, CardId = card.CardId, CardInstanceId = instanceId,
                 Lane = lane, Stance = stance, Before = before, After = s.Energy, Amount = card.Card.Cost,
                 Ability = stance == PlayStance.Offense ? card.Card.OffenseName : card.Card.DefenseName,
-                Text = s.Name + " played " + card.Card.Name + " in the " + LaneName(lane) + "."
+                Text = s.Name + " played " + card.Card.Name + " in the " + LaneName(lane) + (stance != LaneStance(lane) ? " (" + stance + ")" : "") + "."
             });
             EnterBoard(unit, true);
+            PatronsOnPlay(unit);
             unit.LastDeedArmed = stance == PlayStance.Offense && (card.CardId == "NO04" || card.CardId == "NO07");
             MythicAbilities.Script script = MythicAbilities.For(card.CardId, stance);
             var ctx = new AbilityContext(this, unit, stance == PlayStance.Offense ? card.Card.OffenseName : card.Card.DefenseName);
@@ -435,6 +450,7 @@ namespace Yggdrasil.Rules.Mythic
                 seat.Passed = false;
                 Emit(new MythicEvent { Kind = MythicEventKind.EnergyGained, Seat = s, Amount = RoundEnergy + catchUp, Before = saved, After = seat.Energy, Text = seat.Name + " has " + seat.Energy + " Energy (" + saved + " saved" + (catchUp > 0 ? ", +" + catchUp + " catch-up" : "") + ")." });
                 if (Round > 1) DrawCard(seat);
+                DivineFavour(seat);
                 if (seat.Rally) Emit(new MythicEvent { Kind = MythicEventKind.Rally, Seat = s, Text = seat.Name + " lost the last round: Rally is on." });
             }
             foreach (MythicUnit unit in Units)
@@ -451,6 +467,7 @@ namespace Yggdrasil.Rules.Mythic
                             (flood ? DamageFlags.None : DamageFlags.Ranged) | DamageFlags.Repeating, flood ? "Tidal Wave" : "Plague Arrows");
             }
             LaneEffects.RemoveAll(e => !Active(e));
+            PatronsAtRoundStart();
             EmitLeadChanges();
             RunScripts(BeginFirstTurn);
         }
@@ -490,7 +507,8 @@ namespace Yggdrasil.Rules.Mythic
 
         void EndRound()
         {
-            // Bloodied (Berserker, Sigmund): a wounded unit deals 1 to an enemy in its lane, before scoring.
+            PatronsAtRoundEnd();
+            // Bloodied (Berserker): a wounded unit deals 1 to an enemy in its lane, before scoring.
             foreach (MythicUnit unit in Units.Where(u => u.OnBoard && u.Has(Passive.Bloodied)).OrderBy(u => u.Id).ToList())
             {
                 if (!unit.OnBoard || !unit.Wounded) continue;

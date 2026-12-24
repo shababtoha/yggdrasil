@@ -60,6 +60,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit athena = a.Ally("GR17"), heracles = a.Ally("GR09");
             a.M.DealDamage(null, 1, athena, 1, DamageKind.Lightning, DamageFlags.None, "t");
+            Assert.That(athena.Power, Is.EqualTo(4), "Her Aegis passive takes 1 off the first hit here this round.");
+            a.M.DealDamage(null, 1, athena, 1, DamageKind.Lightning, DamageFlags.None, "t");
             Assert.That(athena.Power, Is.EqualTo(3), "1 halved stays 1.");
             a.M.DealDamage(null, 1, heracles, 3, DamageKind.Physical, DamageFlags.None, "t");
             Assert.That(heracles.Power, Is.EqualTo(4), "3 halved rounds up to 2.");

@@ -292,6 +292,10 @@ namespace Yggdrasil.Protocol
             {
                 return Create_V3LaneEffectViewArray(options);
             }
+            if (type == typeof(global::Yggdrasil.Protocol.V3PatronPicksPayload))
+            {
+                return Create_V3PatronPicksPayload(options);
+            }
             if (type == typeof(global::Yggdrasil.Protocol.V3PlayOptionView))
             {
                 return Create_V3PlayOptionView(options);

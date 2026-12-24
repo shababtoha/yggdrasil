@@ -2,8 +2,9 @@
 
 namespace Yggdrasil.Protocol
 {
-    // v0.3 match wire contract (two lanes, best of 9). Seats are 0 and 1. Lanes are 0 (I) and 1 (II).
-    // Stances are "Offense" and "Defense". The server sends match.v3.resolved after every input with
+    // v0.3 match wire contract (two lanes, best of 9). Seats are 0 and 1. Lane 0 is the Offense lane and
+    // lane 1 the Defense lane. Stances are "Offense" and "Defense"; a card takes its lane's stance unless a
+    // Janus passive works in that lane, and LegalPlays lists what is allowed. The server sends match.v3.resolved after every input with
     // that input's events in resolution order, then the new state for the receiving seat.
 
     public sealed class V3PlayPayload
@@ -11,6 +12,15 @@ namespace Yggdrasil.Protocol
         public int CardInstanceId { get; set; }
         public int Lane { get; set; }
         public string? Stance { get; set; }
+    }
+
+    /// <summary>A seat's two patron Gods, picked blind before the match: God card ids of one faction.</summary>
+    public sealed class V3PatronPicksPayload
+    {
+        /// <summary>The God placed in the Offense lane.</summary>
+        public string? Offense { get; set; }
+        /// <summary>The God placed in the Defense lane.</summary>
+        public string? Defense { get; set; }
     }
 
     public sealed class V3ChoosePayload
@@ -89,7 +99,13 @@ namespace Yggdrasil.Protocol
         public int HandCount { get; set; }
         public int DeckCount { get; set; }
         public V3CardView[]? Hand { get; set; }
-        public V3CardView[]? Gods { get; set; }
+        /// <summary>Patron God ids: [0] Offense lane, [1] Defense lane.</summary>
+        public string[]? Patrons { get; set; }
+        /// <summary>Gods still kept aside. Which one Divine Favour gives is hidden from the other seat.</summary>
+        public int PantheonCount { get; set; }
+        public int FavoursReceived { get; set; }
+        /// <summary>Divine Favours this seat can still receive this match.</summary>
+        public int FavoursLeft { get; set; }
         public V3FallenView[]? Fallen { get; set; }
         public V3FallenView[]? Banished { get; set; }
     }

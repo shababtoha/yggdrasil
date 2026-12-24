@@ -41,6 +41,14 @@ namespace Yggdrasil.Rules.Mythic
             for (int s = 0; s < 2; s++) { Seats[s].Fallen.Clear(); Seats[s].Banished.Clear(); }
         }
 
+        /// <summary>Takes both seats' patrons and pantheons away, so a test sees only the cards it places.</summary>
+        internal void ClearPatronsForTest()
+        {
+            for (int s = 0; s < 2; s++) { Seats[s].Patrons[0] = Seats[s].Patrons[1] = null; Seats[s].Pantheon.Clear(); }
+        }
+
+        internal void SetPatronForTest(int seat, int lane, string godId) => Seats[seat].Patrons[lane] = godId;
+
         internal void EndRoundForTest()
         {
             for (int s = 0; s < 2; s++) Seats[s].Passed = true;

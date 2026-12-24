@@ -5,7 +5,7 @@ using System.Linq;
 namespace Yggdrasil.Rules.Mythic
 {
     /// <summary>
-    /// What one seat may see of a match right now: its own hand, both public God reserves,
+    /// What one seat may see of a match right now: its own hand, both seats' patron Gods,
     /// the board, scores, the pending choice when it is this seat's, and its legal plays.
     /// The opponent's hand shows only as a count, plus any cards this seat has been shown.
     /// </summary>
@@ -48,7 +48,8 @@ namespace Yggdrasil.Rules.Mythic
                     Passed = seat.Passed, Done = seat.Done, RoundWins = seat.RoundWins, Rally = seat.Rally,
                     HandCount = seat.Hand.Count, DeckCount = seat.Deck.Count,
                     Hand = own ? seat.Hand.ToList() : seat.Hand.Where(c => match.Seats[viewer].KnownOpponentCards.Contains(c.InstanceId)).ToList(),
-                    Gods = seat.Gods.ToList(),
+                    Patrons = seat.Patrons.ToArray(), PantheonCount = seat.PantheonCount, FavoursReceived = seat.FavoursReceived,
+                    FavoursLeft = System.Math.Max(0, System.Math.Min(seat.PantheonCount, match.GodRules.DivineFavourMax - seat.FavoursReceived)),
                     Fallen = seat.Fallen.Select(u => new FallenSnapshot { UnitId = u.Id, CardId = u.CardId }).ToList(),
                     Banished = seat.Banished.Select(u => new FallenSnapshot { UnitId = u.Id, CardId = u.CardId }).ToList(),
                 };
@@ -84,7 +85,13 @@ namespace Yggdrasil.Rules.Mythic
         public int DeckCount;
         /// <summary>Your own hand, or the opponent cards you have been shown.</summary>
         public List<MythicHandCard> Hand;
-        public List<MythicHandCard> Gods;
+        /// <summary>Patron God ids: [0] Offense lane, [1] Defense lane.</summary>
+        public string[] Patrons;
+        /// <summary>Gods still kept aside face down. Which one Divine Favour gives stays secret from the other seat.</summary>
+        public int PantheonCount;
+        public int FavoursReceived;
+        /// <summary>Divine Favours this seat can still receive this match.</summary>
+        public int FavoursLeft;
         public List<FallenSnapshot> Fallen;
         public List<FallenSnapshot> Banished;
     }

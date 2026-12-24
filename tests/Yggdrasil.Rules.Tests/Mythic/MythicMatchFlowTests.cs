@@ -23,7 +23,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
                     Assert.That(m.Seats[s].Hand.Count, Is.EqualTo(5));
                     Assert.That(m.Seats[s].Hand.Count(c => c.Card.Cost <= 3), Is.GreaterThanOrEqualTo(2), "seed " + seed);
                     Assert.That(m.Seats[s].Energy, Is.EqualTo(5));
-                    Assert.That(m.Seats[s].Gods.Count, Is.EqualTo(2));
+                    Assert.That(m.Seats[s].Patrons.All(p => p != null && MythicCatalog.Get(p).IsGod), Is.True);
+                    Assert.That(m.Seats[s].PantheonCount, Is.EqualTo(MythicCatalog.Gods(MythicCatalog.Get(m.Seats[s].Patrons[0]).Faction).Count - 2));
                     Assert.That(m.Seats[s].Hand.Concat(m.Seats[s].Deck).Count(), Is.EqualTo(22));
                 }
                 Assert.That(m.Round, Is.EqualTo(1));
@@ -126,9 +127,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void ExpensiveCardsNeedSavedEnergy()
         {
             var setup = MythicDecks.Match(MythicCatalog.Norse, MythicCatalog.Greek, 2, 0);
-            setup.Seats[0].Gods = new List<string> { "NO16", "NO15" };
             var m = new MythicMatch(setup);
-            MythicHandCard thor = m.Seats[0].Gods.First(g => g.CardId == "NO16");
+            MythicHandCard thor = m.GiveCardForTest(0, "NO16");
             Assert.That(m.CanPlay(0, thor.InstanceId, 0), Is.False);
             StringAssert.Contains("costs 7", m.WhyCannotPlay(0, thor.InstanceId, 0));
             m.Pass(0); m.Pass(1);
@@ -138,7 +138,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(m.CanPlay(0, thor.InstanceId, 1), Is.True);
             Assert.That(m.Play(0, thor.InstanceId, 1, PlayStance.Defense).Ok, Is.True);
             Assert.That(m.Seats[0].Energy, Is.EqualTo(0));
-            Assert.That(m.Seats[0].Gods.Any(g => g.CardId == "NO16"), Is.False, "Gods are once per match.");
+            Assert.That(m.Seats[0].Hand.Any(g => g.CardId == "NO16"), Is.False);
         }
 
         [Test]
@@ -158,12 +158,12 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = new Arena();
             a.Ally("GR01", 0); a.Ally("GR01", 1);
-            a.Enemy("NO02", 0); a.Enemy("NO16", 1); // 3+3 vs 2+5: lane0 3>2, lane1 3<5
+            a.Enemy("NO02", 0); a.Enemy("NO16", 1); // 3+3 vs 2+5: lane0 3>2, lane1 3<5; Thor's Mjolnir passive then hits a Hoplite for 1
             a.NextRound();
             RoundRecord r = a.M.Rounds.Last();
             Assert.That(r.LaneWinners, Is.EqualTo(new[] { 0, 1 }));
-            Assert.That(r.Winner, Is.EqualTo(1), "1-1 split goes to higher total Power: 7 > 6.");
-            StringAssert.Contains("Power 7 to 6", r.Reason);
+            Assert.That(r.Winner, Is.EqualTo(1), "1-1 split goes to higher total Power: 7 > 5.");
+            StringAssert.Contains("Power 7 to 5", r.Reason);
 
             var b = new Arena();
             b.Ally("GR01", 0); b.Ally("GR05", 1);

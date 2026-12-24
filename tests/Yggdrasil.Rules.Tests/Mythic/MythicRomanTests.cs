@@ -296,7 +296,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void MarsRaisesTheStrikeCapAndCallsToWar()
+        public void MarsCallsToWarAndGradivusAddsOneToRomans()
         {
             var a = new Arena();
             MythicUnit r = a.Ally("RO01");
@@ -305,16 +305,15 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2));
             MythicUnit mars = a.O("RO17");
             a.Pick(r);
-            Assert.That(a.M.StrikeBonus(r), Is.EqualTo(3), "Father of Rome.");
+            Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2), "Father of Rome is gone: the cap stays 2.");
             a.D("RO17");
             a.Pick(r, mars);
             Assert.That(r.Armor, Is.EqualTo(1));
             a.Pick(e);
-            Assert.That(e.Power, Is.EqualTo(2), "Strike 1 + 3.");
+            Assert.That(e.Power, Is.EqualTo(2), "Strike 1 + 2, +1 from Mars's Gradivus passive.");
             a.Pick(e);
-            Assert.That(e.Power, Is.EqualTo(1), "Mars has no Boost: Strike 1.");
-            foreach (MythicUnit m in a.M.Units.Where(u => u.CardId == "RO17").ToList()) a.M.SilenceUnit(m, null, "t");
-            Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2), "A silenced Mars lifts no cap.");
+            Assert.That(e.Power, Is.EqualTo(0), "Mars has no Boost: Strike 1, +1 Gradivus.");
+            Assert.That(a.All(MythicEventKind.PatronPassive).Any(x => x.CardId == "RO17" && x.Status == "Unit"), Is.True);
         }
 
         [Test]
@@ -351,16 +350,12 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void JanusCountsInBothLanesOpensAndClosesTheGates()
+        public void JanusOpensAndClosesTheGates()
         {
             var a = new Arena();
-            MythicUnit janus = a.Ally("RO19", 1);
+            a.Ally("RO19", 1);
             MythicUnit leg = a.O("RO01");
-            Assert.That(leg.Power, Is.EqualTo(3), "Two Faces counts for Formation in the other lane.");
-            a.M.SilenceUnit(janus, null, "t");
-            a.M.Defeat(leg, 1, "t", false);
-            MythicUnit leg2 = a.O("RO01");
-            Assert.That(leg2.Power, Is.EqualTo(2), "Silence turns Two Faces off.");
+            Assert.That(leg.Power, Is.EqualTo(2), "Janus no longer counts for Formation in the other lane.");
 
             var b = new Arena();
             MythicUnit r = b.Ally("RO01", 1), e = b.Enemy("GR12");

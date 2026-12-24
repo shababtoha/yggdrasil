@@ -68,16 +68,20 @@ namespace Yggdrasil.Rules.Mythic
     {
         public static readonly string[] Factions = { MythicCatalog.Greek, MythicCatalog.Norse, MythicCatalog.Roman };
 
-        public static string[] DefaultGods(string faction)
+        /// <summary>Suggested starter patrons, Offense lane first: Athena and Zeus, Tyr and Loki, Jupiter and Neptune.</summary>
+        public static string[] StarterPatrons(string faction)
         {
             switch (faction)
             {
-                case MythicCatalog.Greek: return new[] { "GR15", "GR17" };
-                case MythicCatalog.Norse: return new[] { "NO15", "NO18" };
-                case MythicCatalog.Roman: return new[] { "RO15", "RO17" };
+                case MythicCatalog.Greek: return new[] { MythicMatch.Athena, MythicMatch.Zeus };
+                case MythicCatalog.Norse: return new[] { MythicMatch.Tyr, MythicMatch.Loki };
+                case MythicCatalog.Roman: return new[] { MythicMatch.Jupiter, MythicMatch.Neptune };
                 default: throw new ArgumentException("Unknown faction " + faction);
             }
         }
+
+        /// <summary>Same as <see cref="StarterPatrons"/>.</summary>
+        public static string[] DefaultGods(string faction) => StarterPatrons(faction);
 
         /// <summary>Two of each Human and one of each Hero: 22 cards.</summary>
         public static List<string> StarterDeck(string faction)
@@ -94,7 +98,7 @@ namespace Yggdrasil.Rules.Mythic
         public static MythicSeatSetup Starter(string faction, string name = null) =>
             new MythicSeatSetup { Name = name ?? faction, Deck = StarterDeck(faction), Gods = DefaultGods(faction).ToList() };
 
-        /// <summary>A starter deck with two random Gods of the faction.</summary>
+        /// <summary>A starter deck with two random patron Gods of the faction, in random lanes.</summary>
         public static MythicSeatSetup RandomGods(string faction, Random random, string name = null)
         {
             List<MythicCard> gods = MythicCatalog.Gods(faction);

@@ -12,7 +12,8 @@ namespace Yggdrasil.Protocol
     /// </summary>
     public static class Protocol
     {
-        public const int Version = 1;
+        /// <summary>Wire format version. 2: the God system (patron picks, seat patrons and pantheon, PatronPassive and DivineFavour events).</summary>
+        public const int Version = 2;
 
         public static string Serialize(Envelope envelope)
         {

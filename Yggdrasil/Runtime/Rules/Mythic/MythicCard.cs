@@ -296,7 +296,7 @@ namespace Yggdrasil.Rules.Mythic
                 .G("Oath of Tyr", "Allies here take 1 less damage from every hit, but never less than 1.")
                 .M("God of law; gave his hand so Fenrir could be bound.", "Cleanse.");
             Add(new MythicCard("NO18", "Freyja", Norse, CardClass.God, 5, 4))
-                .O("Falcon Cloak", "Move a Hero from your other lane here, Boost it 1; it deals 2 to an enemy in either lane. If no Hero can move, Freyja deals 3 to an enemy instead.")
+                .O("Falcon Cloak", "Move a Hero from your other lane here, Boost it 1; it deals 2 to an enemy in either lane. If no Hero can move, Freyja deals 3 to an enemy in either lane instead.")
                 .D("Half the Slain", "Revive an allied Norse mortal here at 4 Power.")
                 .G("Half the Slain", "When any mortal here is defeated, on either side, Boost your strongest ally here 2 (each ally at most twice).")
                 .M("Takes half the battle-dead to her hall.", "Hades's banish, Silence.");

@@ -383,6 +383,18 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
+        public void TyrAndArmorTogether()
+        {
+            var a = WithPatron(0, 1, MythicMatch.Tyr);
+            MythicUnit x = a.Ally("NO12", 1);
+            a.M.GiveArmor(x, null, 1, "t");
+            Hit(a, 1, x, 2);
+            Assert.That(x.Damage, Is.EqualTo(1), "Armor takes 2 to 1; Tyr never goes below 1.");
+            Hit(a, 1, x, 1);
+            Assert.That(x.Damage, Is.EqualTo(1), "Armor alone still blocks a 1-damage hit fully.");
+        }
+
+        [Test]
         public void TyrTakesOneOffEveryHitHere()
         {
             var a = WithPatron(0, 1, MythicMatch.Tyr);

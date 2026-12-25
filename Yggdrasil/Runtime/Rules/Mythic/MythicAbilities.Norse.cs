@@ -318,7 +318,7 @@ namespace Yggdrasil.Rules.Mythic
             if (!c.M.Units.Any(u => u.OnBoard && u.Seat == c.Seat && u.Lane == c.OtherLane && u.IsHero && c.CanMoveHere(u)))
             {
                 // No Hero can come: Freyja strikes herself.
-                yield return c.AskDamage(prompt: "Falcon Cloak: no Hero can come, so Freyja deals 3 to an enemy.");
+                yield return c.AskDamage(prompt: "Falcon Cloak: no Hero can come, so Freyja deals 3 to an enemy in either lane.");
                 foreach (MythicUnit t in c.Picked) c.Hit(t, 3);
                 yield break;
             }

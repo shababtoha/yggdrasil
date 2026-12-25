@@ -83,16 +83,49 @@ namespace Yggdrasil.Rules.Mythic
         /// <summary>Same as <see cref="StarterPatrons"/>.</summary>
         public static string[] DefaultGods(string faction) => StarterPatrons(faction);
 
-        /// <summary>
-        /// The starter draw pile: two each of the faction's first five Humans and its first three Heroes (13 cards).
-        /// A legal placeholder until the balance team picks the starter decks.
-        /// </summary>
-        public static List<string> StarterDeck(string faction)
+        static readonly Dictionary<string, string[]> starterLists = new Dictionary<string, string[]>
         {
-            var deck = new List<string>();
-            foreach (MythicCard card in MythicCatalog.Mortals(faction).Where(c => c.Class == CardClass.Human).Take(5)) { deck.Add(card.Id); deck.Add(card.Id); }
-            deck.AddRange(MythicCatalog.Mortals(faction).Where(c => c.Class == CardClass.Hero).Take(3).Select(c => c.Id));
-            return deck;
+            // The balance team's starter decks (25 Dec 2026), for the starter patrons; starter against starter is 49-51%.
+            { MythicCatalog.Greek, new[] { "GR01", "GR02", "GR03", "GR04", "GR05", "GR06", "GR07", "GR08", "GR09", "GR10", "GR11", "GR12", "GR14", "GR19", "GR20" } },
+            { MythicCatalog.Norse, new[] { "NO01", "NO02", "NO03", "NO04", "NO05", "NO06", "NO07", "NO08", "NO10", "NO11", "NO12", "NO13", "NO14", "NO15", "NO16" } },
+            { MythicCatalog.Roman, new[] { "RO01", "RO02", "RO03", "RO04", "RO05", "RO06", "RO07", "RO08", "RO10", "RO11", "RO12", "RO13", "RO14", "RO18", "RO20" } },
+        };
+
+        /// <summary>
+        /// The faction's starter deck as the client shows it: 15 card ids, Gods included, built for the starter patrons
+        /// (<see cref="StarterPatrons"/>). A new copy each call.
+        /// </summary>
+        public static List<string> StarterList(string faction) =>
+            starterLists.TryGetValue(faction ?? "", out string[] list) ? list.ToList() : throw new ArgumentException("Unknown faction " + faction);
+
+        /// <summary>The starter deck's draw pile: its Humans and Heroes.</summary>
+        public static List<string> StarterDeck(string faction) => StarterList(faction).Where(id => !MythicCatalog.Get(id).IsGod).ToList();
+
+        /// <summary>
+        /// The starter deck's Gods for these patrons. A starter God that is also a patron is swapped for the faction's next God
+        /// in catalog order that is neither a patron nor already in the deck. Fixed, never from the client.
+        /// </summary>
+        public static List<string> StarterDeckGods(string faction, IList<string> patrons)
+        {
+            List<string> listed = StarterList(faction).Where(id => MythicCatalog.Get(id).IsGod).ToList();
+            var gods = listed.Where(id => patrons == null || !patrons.Contains(id)).ToList();
+            foreach (MythicCard spare in MythicCatalog.Gods(faction))
+            {
+                if (gods.Count >= listed.Count) break;
+                if ((patrons == null || !patrons.Contains(spare.Id)) && !listed.Contains(spare.Id)) gods.Add(spare.Id);
+            }
+            return gods;
+        }
+
+        /// <summary>The full 15-card starter deck (draw pile and Gods) for these patrons.</summary>
+        public static List<string> StarterCards(string faction, IList<string> patrons) =>
+            StarterDeck(faction).Concat(StarterDeckGods(faction, patrons)).ToList();
+
+        /// <summary>A seat with the starter deck and these patrons.</summary>
+        public static MythicSeatSetup StarterSeat(IList<string> patrons, string name = null)
+        {
+            string faction = MythicCatalog.Get(patrons[0]).Faction;
+            return new MythicSeatSetup { Name = name ?? faction, Deck = StarterDeck(faction), Gods = patrons.ToList(), DeckGods = StarterDeckGods(faction, patrons) };
         }
 
         /// <summary>Every mortal of the faction, Humans twice (22 cards). Needs <see cref="MythicDeckRules.Unlimited"/>; for tests and simulations.</summary>
@@ -105,21 +138,6 @@ namespace Yggdrasil.Rules.Mythic
                 if (card.Class == CardClass.Human) deck.Add(card.Id);
             }
             return deck;
-        }
-
-        /// <summary>The starter deck's Gods for Divine Favour: the faction's first two Gods that aren't the patrons. Fixed, never from the client.</summary>
-        public static List<string> StarterDeckGods(string faction, IList<string> patrons) =>
-            MythicCatalog.Gods(faction).Where(g => patrons == null || !patrons.Contains(g.Id)).Take(2).Select(g => g.Id).ToList();
-
-        /// <summary>The full 15-card starter deck (draw pile and Gods) for these patrons.</summary>
-        public static List<string> StarterCards(string faction, IList<string> patrons) =>
-            StarterDeck(faction).Concat(StarterDeckGods(faction, patrons)).ToList();
-
-        /// <summary>A seat with the starter deck and these patrons.</summary>
-        public static MythicSeatSetup StarterSeat(IList<string> patrons, string name = null)
-        {
-            string faction = MythicCatalog.Get(patrons[0]).Faction;
-            return new MythicSeatSetup { Name = name ?? faction, Deck = StarterDeck(faction), Gods = patrons.ToList(), DeckGods = StarterDeckGods(faction, patrons) };
         }
 
         /// <summary>
@@ -149,10 +167,10 @@ namespace Yggdrasil.Rules.Mythic
             }
             if (rules.MaxGods.HasValue && gods > rules.MaxGods.Value) return "Too many Gods: at most " + rules.MaxGods.Value + " besides the patrons (this deck has " + gods + ").";
             if (rules.MaxHeroes.HasValue && heroes > rules.MaxHeroes.Value) return "Too many Heroes: at most " + rules.MaxHeroes.Value + " (this deck has " + heroes + ").";
-            if (rules.MaxHumans.HasValue && humans > rules.MaxHumans.Value) return "Too many Humans: at most " + rules.MaxHumans.Value + " (this deck has " + humans + ").";
+            if (rules.MaxHumans.HasValue && humans > rules.MaxHumans.Value) return "Too many Mortals: at most " + rules.MaxHumans.Value + " (this deck has " + humans + ").";
             int mortals = heroes + humans;
             int minMortals = Math.Max(rules.MinMortals, rules.OpeningHand);
-            if (mortals < minMortals) return "Too few Humans and Heroes: at least " + minMortals + " (this deck has " + mortals + ").";
+            if (mortals < minMortals) return "Too few Mortals and Heroes: at least " + minMortals + " (this deck has " + mortals + ").";
             return null;
         }
 

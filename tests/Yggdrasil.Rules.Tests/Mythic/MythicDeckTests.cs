@@ -42,7 +42,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             List<string> threeCopies = deck.Where(id => id != MythicMatch.Vesta).Append(human).ToList();
             Assert.That(MythicDecks.CheckDeck(threeCopies, RomanPatrons), Does.Contain("At most 2"));
             List<string> elevenHumans = deck.Where(id => id != MythicMatch.Vesta).Append("RO07").ToList();
-            Assert.That(MythicDecks.CheckDeck(elevenHumans, RomanPatrons), Does.StartWith("Too many Humans: at most 10"));
+            Assert.That(MythicDecks.CheckDeck(elevenHumans, RomanPatrons), Does.StartWith("Too many Mortals: at most 10"));
             List<string> sixHeroes = deck.Where(id => MythicCatalog.Get(id).Class != CardClass.Human).Concat(new[] { "RO12", "RO13", "RO14" })
                 .Concat(deck.Where(id => MythicCatalog.Get(id).Class == CardClass.Human).Take(7)).ToList();
             Assert.That(MythicDecks.CheckDeck(sixHeroes, RomanPatrons), Does.StartWith("Too many Heroes: at most 5"));
@@ -140,6 +140,38 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(MythicSnapshot.For(m, 1).Seats[0].PantheonCount, Is.EqualTo(-1));
             Assert.That(MythicSnapshot.For(m, 1).Seats[0].FavoursLeft, Is.EqualTo(-1));
             Assert.That(MythicSnapshot.For(m, 0).Seats[0].PantheonCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void TheStarterDecksAreTheBalanceTeamsListsAndLegal()
+        {
+            foreach (string faction in MythicDecks.Factions)
+            {
+                string[] patrons = MythicDecks.StarterPatrons(faction);
+                List<string> list = MythicDecks.StarterList(faction);
+                Assert.That(list.Count, Is.EqualTo(15), faction);
+                Assert.That(MythicDecks.CheckDeck(list, patrons), Is.Null, faction);
+                Assert.That(MythicDecks.StarterCards(faction, patrons), Is.EquivalentTo(list), faction);
+                foreach (MythicCard p1 in MythicCatalog.Gods(faction))
+                    foreach (MythicCard p2 in MythicCatalog.Gods(faction).Where(g => g != p1))
+                    {
+                        var picks = new[] { p1.Id, p2.Id };
+                        Assert.That(MythicDecks.CheckDeck(MythicDecks.StarterCards(faction, picks), picks), Is.Null, faction + " " + p1.Id + "/" + p2.Id);
+                    }
+            }
+            Assert.That(MythicDecks.StarterList(MythicCatalog.Greek), Does.Contain("GR19").And.Contain("GR20"));
+        }
+
+        [Test]
+        public void APatronFromTheStarterDeckIsSwappedForTheNextGodInOrder()
+        {
+            // Roman starter Gods are Minerva and Vesta; with Vesta as a patron the next free Roman God fills in.
+            var picks = new[] { MythicMatch.Jupiter, MythicMatch.Vesta };
+            List<string> gods = MythicDecks.StarterDeckGods(MythicCatalog.Roman, picks);
+            string next = MythicCatalog.Gods(MythicCatalog.Roman).Select(g => g.Id)
+                .First(id => !picks.Contains(id) && id != MythicMatch.Minerva && id != MythicMatch.Vesta);
+            Assert.That(gods, Is.EqualTo(new[] { MythicMatch.Minerva, next }));
+            Assert.That(MythicDecks.StarterDeckGods(MythicCatalog.Roman, picks), Is.EqualTo(gods), "Fixed: the same every time.");
         }
     }
 }

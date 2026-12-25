@@ -202,7 +202,7 @@ namespace Yggdrasil.Rules.Mythic
                 if (patronError != null) return "Seat " + s + ": " + patronError;
                 foreach (string id in seat.Deck)
                     if (!MythicCatalog.TryGet(id, out MythicCard card) || !card.IsMortal)
-                        return "Seat " + s + ": " + id + " can't be in the draw pile; only Humans and Heroes are drawn.";
+                        return "Seat " + s + ": " + id + " can't be in the draw pile; only Mortals and Heroes are drawn.";
                 if (seat.DeckGods != null)
                     foreach (string id in seat.DeckGods)
                         if (!MythicCatalog.TryGet(id, out MythicCard card) || !card.IsGod) return "Seat " + s + ": " + id + " is not a God.";

@@ -33,11 +33,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var m = new MythicMatch(MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, 3, firstSeat: 0));
             Assert.That(m.Seats[0].Patrons, Is.EqualTo(new[] { MythicMatch.Athena, MythicMatch.Zeus }));
-            Assert.That(m.Seats[1].Patrons, Is.EqualTo(new[] { MythicMatch.Tyr, MythicMatch.Loki }));
-            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(4));
-            Assert.That(m.Seats[1].PantheonCount, Is.EqualTo(5));
-            Assert.That(m.Units.All(u => u.CardId == MythicCatalog.IllusionTokenId && u.Seat == 1 && u.Lane == 1), Is.True,
-                "Patrons are not units: no Power, nothing can target them. Only Loki's round 1 Illusion is on the board.");
+            Assert.That(m.Seats[1].Patrons, Is.EqualTo(new[] { MythicMatch.Hel, MythicMatch.Baldr }));
+            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(2), "The starter deck's two other Gods.");
+            Assert.That(m.Seats[1].PantheonCount, Is.EqualTo(2));
+            Assert.That(m.Units, Is.Empty, "Patrons are not units: no Power, nothing can target them.");
             Assert.That(m.Seats.SelectMany(s => s.Hand.Concat(s.Deck)).Any(c => c.Card.IsGod), Is.False, "No Gods in decks or hands at the start.");
             Assert.That(MythicDecks.StarterPatrons(MythicCatalog.Roman), Is.EqualTo(new[] { MythicMatch.Jupiter, MythicMatch.Neptune }));
         }
@@ -54,7 +53,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             setup.Seats[1].Gods = new List<string> { "NO15", "RO15" };
             Assert.That(MythicMatch.Validate(setup), Does.StartWith("Seat 1"));
             setup.Seats[1].Gods = new List<string> { "RO15", "RO16" };
-            Assert.That(MythicMatch.Validate(setup), Does.Contain("deck's faction"), "Norse deck, Roman patrons.");
+            Assert.That(MythicMatch.Validate(setup), Does.Contain("this deck is ROMAN"), "Norse deck, Roman patrons.");
         }
 
         [Test]
@@ -103,7 +102,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
                 Assert.That(m.Rounds.Last().Winner, Is.EqualTo(1));
             }
             Assert.That(m.Seats[0].FavoursReceived, Is.EqualTo(2));
-            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(2));
+            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(0), "Both of the starter deck's Gods were given.");
             List<MythicHandCard> gods = m.Seats[0].Hand.Where(c => c.Card.IsGod).ToList();
             Assert.That(gods.Count, Is.EqualTo(2));
             Assert.That(gods.All(g => g.Card.Faction == MythicCatalog.Roman && !m.Seats[0].Patrons.Contains(g.CardId)), Is.True);
@@ -116,6 +115,49 @@ namespace Yggdrasil.Rules.Tests.Mythic
 
             var replay = MythicMatch.Replay(m.Setup, m.Actions);
             Assert.That(replay.Seats[0].Hand.Select(c => c.CardId), Is.EqualTo(m.Seats[0].Hand.Select(c => c.CardId)), "Favour is seeded and replays.");
+        }
+
+        [Test]
+        public void DivineFavourGivesOnlyGodsFromTheDeck()
+        {
+            var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0);
+            setup.DeckRules.DeckSize = null; // a deck with fewer Gods than the starter's
+            setup.Seats[0].DeckGods = new List<string> { MythicMatch.Mars };
+            var m = new MythicMatch(setup);
+            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(1));
+            for (int i = 0; i < 2; i++) LoseRoundAsSeatZero(m);
+            Assert.That(m.Seats[0].Hand.Where(c => c.Card.IsGod).Select(c => c.CardId), Is.EqualTo(new[] { MythicMatch.Mars }));
+            Assert.That(m.Seats[0].FavoursReceived, Is.EqualTo(1), "Nothing left to give after Mars: no Favour.");
+            Assert.That(m.Events.Count(e => e.Kind == MythicEventKind.DivineFavour), Is.EqualTo(1));
+            Assert.That(MythicSnapshot.For(m, 0).Seats[0].FavoursLeft, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ADeckWithNoOtherGodsGetsNoFavour()
+        {
+            var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0);
+            setup.DeckRules.DeckSize = null; // a deck with fewer Gods than the starter's
+            setup.Seats[0].DeckGods = new List<string>();
+            var m = new MythicMatch(setup);
+            LoseRoundAsSeatZero(m);
+            Assert.That(m.Seats[0].FavoursReceived, Is.EqualTo(0));
+            Assert.That(m.Seats[0].Hand.Any(c => c.Card.IsGod), Is.False);
+        }
+
+        [Test]
+        public void TheMatchChecksTheDeckGods()
+        {
+            MythicSetup Setup(params string[] gods)
+            {
+                var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9);
+                setup.Seats[0].DeckGods = gods.ToList();
+                return setup;
+            }
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Mars, MythicMatch.Vesta)), Is.Null);
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Zeus, MythicMatch.Vesta)), Does.Contain("GREEK"));
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Jupiter, MythicMatch.Vesta)), Does.Contain("patron"));
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Mars, MythicMatch.Mars)), Does.Contain("At most 1"));
+            Assert.That(MythicMatch.Validate(Setup("RO01", MythicMatch.Vesta)), Does.Contain("not a God"));
         }
 
         [Test]
@@ -281,7 +323,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             x.Damage = 3; y.Damage = 1;
             a.M.SilenceUnit(x, null, "t");
             a.NextRound();
-            Assert.That(x.Damage, Is.EqualTo(0));
+            Assert.That(x.Damage, Is.EqualTo(2), "Healer heals 1 (25 Dec 2026).");
             Assert.That(x.IsSilenced, Is.False);
             Assert.That(y.Damage, Is.EqualTo(1));
         }
@@ -311,7 +353,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = WithPatron(0, 0, MythicMatch.Odin);
             a.O("NO10");
-            Assert.That(a.All(MythicEventKind.Boosted).Any(e => e.Ability == "Valhalla" && e.Amount == 3), Is.True);
+            Assert.That(a.All(MythicEventKind.Boosted).Any(e => e.Ability == "Valhalla" && e.Amount == 2), Is.True);
             a.M.ClearBoardForTest();
             MythicUnit h1 = a.Ally("NO12"), h2 = a.Ally("NO11"), human = a.Ally("NO03");
             int hand = a.M.Seats[0].Hand.Count;
@@ -341,16 +383,31 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
+        public void TyrAndArmorTogether()
+        {
+            var a = WithPatron(0, 1, MythicMatch.Tyr);
+            MythicUnit x = a.Ally("NO12", 1);
+            a.M.GiveArmor(x, null, 1, "t");
+            Hit(a, 1, x, 2);
+            Assert.That(x.Damage, Is.EqualTo(1), "Armor takes 2 to 1; Tyr never goes below 1.");
+            Hit(a, 1, x, 1);
+            Assert.That(x.Damage, Is.EqualTo(1), "Armor alone still blocks a 1-damage hit fully.");
+        }
+
+        [Test]
         public void TyrTakesOneOffEveryHitHere()
         {
             var a = WithPatron(0, 1, MythicMatch.Tyr);
             MythicUnit x = a.Ally("NO12", 1);
             Hit(a, 1, x, 3);
-            Hit(a, 1, x, 1);
             Assert.That(x.Damage, Is.EqualTo(2));
+            Hit(a, 1, x, 1);
+            Assert.That(x.Damage, Is.EqualTo(3), "Never below 1: a 1-damage hit stays 1.");
+            Assert.That(a.All(MythicEventKind.PatronPassive).Count(e => e.CardId == MythicMatch.Tyr), Is.EqualTo(1), "Tyr fires only when he takes something off.");
             x.Ward = true;
             Hit(a, 1, x, 1);
-            Assert.That(x.Ward, Is.True, "A hit Tyr cancels leaves Ward in place.");
+            Assert.That(x.Ward, Is.False, "Tyr no longer cancels a hit, so Ward takes it.");
+            Assert.That(x.Damage, Is.EqualTo(3));
         }
 
         [Test]
@@ -483,7 +540,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit x = a.Ally("RO09"), y = a.Ally("RO10"), far = a.Ally("RO12", 1);
             x.Damage = 4; y.Damage = 1; far.Damage = 1;
             a.NextRound();
-            Assert.That(x.Damage, Is.EqualTo(1));
+            Assert.That(x.Damage, Is.EqualTo(3), "Sacred Hearth heals 1 (25 Dec 2026).");
             Assert.That(y.Damage, Is.EqualTo(0));
             Assert.That(far.Damage, Is.EqualTo(1));
         }

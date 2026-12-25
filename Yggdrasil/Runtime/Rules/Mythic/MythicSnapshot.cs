@@ -48,8 +48,8 @@ namespace Yggdrasil.Rules.Mythic
                     Passed = seat.Passed, Done = seat.Done, RoundWins = seat.RoundWins, Rally = seat.Rally,
                     HandCount = seat.Hand.Count, DeckCount = seat.Deck.Count,
                     Hand = own ? seat.Hand.ToList() : seat.Hand.Where(c => match.Seats[viewer].KnownOpponentCards.Contains(c.InstanceId)).ToList(),
-                    Patrons = seat.Patrons.ToArray(), PantheonCount = seat.PantheonCount, FavoursReceived = seat.FavoursReceived,
-                    FavoursLeft = System.Math.Max(0, System.Math.Min(seat.PantheonCount, match.GodRules.DivineFavourMax - seat.FavoursReceived)),
+                    Patrons = seat.Patrons.ToArray(), PantheonCount = own ? seat.PantheonCount : -1, FavoursReceived = seat.FavoursReceived,
+                    FavoursLeft = own ? System.Math.Max(0, System.Math.Min(seat.PantheonCount, match.GodRules.DivineFavourMax - seat.FavoursReceived)) : -1,
                     Fallen = seat.Fallen.Select(u => new FallenSnapshot { UnitId = u.Id, CardId = u.CardId }).ToList(),
                     Banished = seat.Banished.Select(u => new FallenSnapshot { UnitId = u.Id, CardId = u.CardId }).ToList(),
                 };
@@ -87,10 +87,10 @@ namespace Yggdrasil.Rules.Mythic
         public List<MythicHandCard> Hand;
         /// <summary>Patron God ids: [0] Offense lane, [1] Defense lane.</summary>
         public string[] Patrons;
-        /// <summary>Gods still kept aside face down. Which one Divine Favour gives stays secret from the other seat.</summary>
+        /// <summary>Gods from the deck still kept aside for Divine Favour. -1 for the opponent: it would reveal part of their deck.</summary>
         public int PantheonCount;
         public int FavoursReceived;
-        /// <summary>Divine Favours this seat can still receive this match.</summary>
+        /// <summary>Divine Favours this seat can still receive this match. -1 for the opponent.</summary>
         public int FavoursLeft;
         public List<FallenSnapshot> Fallen;
         public List<FallenSnapshot> Banished;

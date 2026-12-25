@@ -82,7 +82,13 @@ namespace Yggdrasil.Rules.Tests.Mythic
             for (int seed = 0; seed < 300; seed++)
             {
                 string a = MythicDecks.Factions[seed % 3], b = MythicDecks.Factions[(seed / 3) % 3];
-                var setup = new MythicSetup { Seats = new[] { MythicDecks.RandomGods(a, rng), MythicDecks.RandomGods(b, rng) }, Seed = seed };
+                var setup = new MythicSetup { Seats = new[] { MythicDecks.RandomGods(a, rng), MythicDecks.RandomGods(b, rng) }, Seed = seed, DeckRules = MythicDeckRules.Unlimited };
+                foreach (MythicSeatSetup seat in setup.Seats)
+                {
+                    string faction = MythicCatalog.Get(seat.Gods[0]).Faction;
+                    seat.Deck = MythicDecks.FullDeck(faction);
+                    seat.DeckGods = MythicCatalog.Gods(faction).Select(g => g.Id).Where(id => !seat.Gods.Contains(id)).ToList();
+                }
                 MythicMatch m = MythicRandomAI.PlayOut(new MythicMatch(setup), new MythicRandomAI(seed), new MythicRandomAI(seed + 1000));
                 foreach (MythicEvent e in m.Events.Where(e => e.Kind == MythicEventKind.CardPlayed)) seen.Add(e.CardId + ":" + e.Stance);
             }

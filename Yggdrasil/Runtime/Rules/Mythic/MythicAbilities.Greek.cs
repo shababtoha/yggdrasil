@@ -258,6 +258,9 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> PoseidonO(AbilityContext c)
         {
+            string blocked = c.M.CannotDeal(c.Me);
+            if (blocked != null) c.M.Emit(new MythicEvent { Kind = MythicEventKind.CannotDealDamage, Seat = c.Seat, SourceUnitId = c.Me.Id, Ability = c.Ability, Text = blocked });
+            else foreach (MythicUnit t in c.EnemiesHere.ToList()) c.Hit(t, 1, DamageKind.Water);
             c.M.LaneEffects.RemoveAll(e => e.Kind == LaneEffectKind.Flood && e.Seat == c.Foe && e.Lane == c.Lane);
             c.M.AddLaneEffect(LaneEffectKind.Flood, c.Foe, c.Lane, c.Me, c.Round + 2,
                 "Poseidon floods the enemy side of the " + MythicMatch.LaneName(c.Lane) + " for 2 rounds.", c.Round + 1, c.Round + 2);
@@ -279,10 +282,10 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> HadesD(AbilityContext c)
         {
-            yield return c.AskFallen("Orpheus's Bargain: revive an allied mortal here at 2 Power.", u => u.IsMortal);
+            yield return c.AskFallen("Orpheus's Bargain: revive an allied mortal here at 4 Power.", u => u.IsMortal);
             foreach (MythicUnit f in c.Picked)
             {
-                MythicUnit back = c.M.Revive(f, c.Lane, 2, c.Me, c.Ability);
+                MythicUnit back = c.M.Revive(f, c.Lane, 4, c.Me, c.Ability);
                 if (back != null)
                 {
                     c.M.MythMoment("Orpheus Looks Back", back, back.Name + " gains Ward.");
@@ -293,8 +296,8 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> AthenaO(AbilityContext c)
         {
-            yield return c.AskEnemy("Outmaneuver: move up to two enemies here to their other lane; deal 1 to each one moved.", "Move", u => c.CanMoveToOther(u), max: 2, min: 0);
-            foreach (MythicUnit t in c.Picked) if (c.M.Move(t, 1 - t.Lane, c.Me, c.Ability)) c.Hit(t, 1);
+            yield return c.AskEnemy("Outmaneuver: move up to two enemies here to their other lane; deal 2 to each one moved.", "Move", u => c.CanMoveToOther(u), max: 2, min: 0);
+            foreach (MythicUnit t in c.Picked) if (c.M.Move(t, 1 - t.Lane, c.Me, c.Ability)) c.Hit(t, 2);
         }
 
         static IEnumerable<ChoiceRequest> AthenaD(AbilityContext c) => ArmorAnchor(c, "Owl's Counsel: two allies here get Armor 1 and Anchor.", null, 2);

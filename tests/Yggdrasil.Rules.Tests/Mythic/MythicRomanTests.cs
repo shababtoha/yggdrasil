@@ -290,7 +290,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(x.Power, Is.EqualTo(3));
             Assert.That(y.Power, Is.EqualTo(3));
             Assert.That(z.Power, Is.EqualTo(zBefore));
-            Assert.That(jup.Power, Is.EqualTo(5));
+            Assert.That(jup.Power, Is.EqualTo(4));
             a.D("RO15"); a.Pick(x, y);
             Assert.That(x.Ward && y.Ward, Is.True);
         }
@@ -303,16 +303,23 @@ namespace Yggdrasil.Rules.Tests.Mythic
             r.Boost = 5;
             MythicUnit e = a.Enemy("NO16"); e.Boost = 1;
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2));
+            MythicCard card = MythicCatalog.Get("RO17");
+            Assert.That((card.Cost, card.Power), Is.EqualTo((5, 5)));
+            MythicUnit other = a.Ally("RO02");
             MythicUnit mars = a.O("RO17");
-            a.Pick(r);
+            Assert.That(a.Pending.Max, Is.EqualTo(2), "Call to War Boosts two other Romans.");
+            a.Pick(r, other);
+            Assert.That(r.Boost, Is.EqualTo(6));
+            Assert.That(other.Boost, Is.EqualTo(1));
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2), "Father of Rome is gone: the cap stays 2.");
             a.D("RO17");
-            a.Pick(r, mars);
+            Assert.That(a.Pending.Max, Is.EqualTo(1), "Gradivus arms one Roman.");
+            a.Pick(r);
             Assert.That(r.Armor, Is.EqualTo(1));
+            Assert.That(mars.Armor + other.Armor, Is.EqualTo(0));
             a.Pick(e);
             Assert.That(e.Power, Is.EqualTo(2), "Strike 1 + 2, +1 from Mars's Gradivus passive.");
-            a.Pick(e);
-            Assert.That(e.Power, Is.EqualTo(0), "Mars has no Boost: Strike 1, +1 Gradivus.");
+            Assert.That(a.Pending, Is.Null, "Only one Roman strikes.");
             Assert.That(a.All(MythicEventKind.PatronPassive).Any(x => x.CardId == "RO17" && x.Status == "Unit"), Is.True);
         }
 
@@ -326,10 +333,11 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(a.Offers(god), Is.True, "Strategy can Silence a God.");
             a.Pick(god);
             Assert.That(god.IsSilenced, Is.True);
-            Assert.That(god.Power, Is.EqualTo(4));
+            Assert.That(god.Power, Is.EqualTo(2), "Owl of Minerva deals 3 Arcane (25 Dec 2026).");
             MythicUnit r = a.Ally("RO01"); a.M.SilenceUnit(r, null, "t");
+            int boost = r.Boost;
             a.D("RO18"); a.Pick(r, a.Last);
-            Assert.That(!r.IsSilenced && r.Armor == 1, Is.True);
+            Assert.That(!r.IsSilenced && r.Armor == 1 && r.Boost == boost + 1, Is.True, "Craftwork also Boosts 1.");
         }
 
         [Test]
@@ -343,7 +351,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(x.Power == 1 && y.Power == 1 && !z.OnBoard && w.Power == 2, Is.True);
             MythicUnit poseidon = a.Enemy("GR16");
             a.O("RO16"); a.Pick(poseidon);
-            Assert.That(poseidon.Power, Is.EqualTo(5), "Water Immunity.");
+            Assert.That(poseidon.Power, Is.EqualTo(4), "Water Immunity.");
             MythicUnit r1 = a.Ally("RO01"), r2 = a.Ally("RO02");
             a.D("RO16"); a.Pick(r1, r2); a.Pick(r2);
             Assert.That(r1.Lane == 1 && r2.Lane == 1 && r2.Ward && !r1.Ward, Is.True);
@@ -357,15 +365,24 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit leg = a.O("RO01");
             Assert.That(leg.Power, Is.EqualTo(2), "Janus no longer counts for Formation in the other lane.");
 
+            // 25 Dec 2026: Gates of War Open commands two other Romans here; Gates Closed Wards and Boosts two, no move.
             var b = new Arena();
-            MythicUnit r = b.Ally("RO01", 1), e = b.Enemy("GR12");
+            MythicUnit r1 = b.Ally("RO01"), r2 = b.Ally("RO02"), far = b.Ally("RO03", 1), e = b.Enemy("NO15");
             MythicUnit j = b.O("RO19");
-            b.Pick(r); b.Pick(e);
-            Assert.That(r.Lane, Is.EqualTo(0));
-            Assert.That(e.Power, Is.EqualTo(3));
-            MythicUnit x = b.Ally("RO02");
-            b.D("RO19"); b.Pick(x, r); b.Pick(x);
-            Assert.That(x.Lane == 1 && r.Lane == 1 && x.Ward, Is.True);
+            Assert.That(b.Pending.Max, Is.EqualTo(2));
+            Assert.That(b.Offers(j) || b.Offers(far), Is.False, "Other Romans here only.");
+            b.Pick(r1, r2);
+            b.Pick(e);
+            int first = e.Damage;
+            Assert.That(first, Is.GreaterThan(0));
+            b.Pick(e);
+            Assert.That(e.Damage, Is.GreaterThan(first), "Both Romans strike.");
+            int boost1 = r1.Boost, boost2 = r2.Boost;
+            b.D("RO19");
+            Assert.That(b.Pending.Max, Is.EqualTo(2));
+            b.Pick(r1, r2);
+            Assert.That(r1.Ward && r2.Ward && r1.Boost == boost1 + 1 && r2.Boost == boost2 + 1, Is.True);
+            Assert.That(r1.Lane == 0 && r2.Lane == 0, Is.True, "Gates Closed no longer moves anyone.");
             Assert.That(j.OnBoard, Is.True);
         }
 

@@ -163,6 +163,7 @@ namespace Yggdrasil.Protocol
         private static readonly global::System.Text.Json.JsonEncodedText PropName_text = global::System.Text.Json.JsonEncodedText.Encode("text");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_ownerSeat = global::System.Text.Json.JsonEncodedText.Encode("ownerSeat");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_roundsLeft = global::System.Text.Json.JsonEncodedText.Encode("roundsLeft");
+        private static readonly global::System.Text.Json.JsonEncodedText PropName_deck = global::System.Text.Json.JsonEncodedText.Encode("deck");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_state = global::System.Text.Json.JsonEncodedText.Encode("state");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_laneWinners = global::System.Text.Json.JsonEncodedText.Encode("laneWinners");
         private static readonly global::System.Text.Json.JsonEncodedText PropName_scores = global::System.Text.Json.JsonEncodedText.Encode("scores");

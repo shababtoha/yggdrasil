@@ -262,13 +262,14 @@ namespace Yggdrasil.Rules.Mythic
             MythicSeat seat = c.M.Seats[c.Seat];
             c.M.DrawCard(seat);
             c.M.DrawCard(seat);
-            if (seat.Hand.Count > 0)
+            // Gods never go into the draw pile: they come only through Divine Favour.
+            if (seat.Hand.Any(h => !h.Card.IsGod))
             {
-                yield return c.AskHandCard("Hugin and Munin: return a card to the bottom of your deck.", "Return");
+                yield return c.AskHandCard("Hugin and Munin: return a Human or Hero to the bottom of your deck.", "Return", h => !h.Card.IsGod);
                 foreach (int id in c.Answer)
                 {
                     MythicHandCard card = seat.Hand.Find(h => h.InstanceId == id);
-                    if (card == null) continue;
+                    if (card == null || card.Card.IsGod) continue;
                     seat.Hand.Remove(card);
                     seat.Deck.Add(card);
                     c.M.Emit(new MythicEvent { Kind = MythicEventKind.CardReturnedToDeck, Seat = c.Seat, CardId = card.CardId, CardInstanceId = card.InstanceId, VisibleTo = c.Seat, Text = card.Card.Name + " went to the bottom of your deck." });
@@ -314,6 +315,13 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> FreyjaO(AbilityContext c)
         {
+            if (!c.M.Units.Any(u => u.OnBoard && u.Seat == c.Seat && u.Lane == c.OtherLane && u.IsHero && c.CanMoveHere(u)))
+            {
+                // No Hero can come: Freyja strikes herself.
+                yield return c.AskDamage(prompt: "Falcon Cloak: no Hero can come, so Freyja deals 3 to an enemy in either lane.");
+                foreach (MythicUnit t in c.Picked) c.Hit(t, 3);
+                yield break;
+            }
             yield return c.AskAlly("Falcon Cloak: move a Hero from your other lane here (Boost 1, then it deals 2).", "Move", u => u.IsHero && c.CanMoveHere(u), lane: c.OtherLane);
             MythicUnit hero = c.First;
             if (hero == null || !c.M.Move(hero, c.Lane, c.Me, c.Ability)) yield break;
@@ -324,8 +332,8 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> FreyjaD(AbilityContext c)
         {
-            yield return c.AskFallen("Half the Slain: revive an allied Norse mortal here at 2 Power.", u => u.IsMortal && IsNorse(u));
-            foreach (MythicUnit f in c.Picked) c.M.Revive(f, c.Lane, 2, c.Me, c.Ability);
+            yield return c.AskFallen("Half the Slain: revive an allied Norse mortal here at 4 Power.", u => u.IsMortal && IsNorse(u));
+            foreach (MythicUnit f in c.Picked) c.M.Revive(f, c.Lane, 4, c.Me, c.Ability);
         }
 
         static IEnumerable<ChoiceRequest> HelO(AbilityContext c)
@@ -342,7 +350,7 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> LokiO(AbilityContext c)
         {
-            yield return c.AskDamage(prompt: "Mistletoe: Destroy an enemy here that can't be damaged; otherwise deal 2.");
+            yield return c.AskDamage(prompt: "Mistletoe: Destroy an enemy here that can't be damaged; otherwise deal 3.");
             foreach (MythicUnit t in c.Picked)
             {
                 if (t.CannotBeDamaged)
@@ -354,7 +362,7 @@ namespace Yggdrasil.Rules.Mythic
                         c.M.Boost(c.Me, c.Me, 1, "The Mistletoe");
                     }
                 }
-                else c.Hit(t, 2);
+                else c.Hit(t, 3);
             }
         }
 
@@ -367,8 +375,9 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> BaldrD(AbilityContext c)
         {
-            foreach (MythicUnit u in c.AlliesHere.ToList()) c.M.Heal(u, c.Me, 2, c.Ability);
-            yield break;
+            foreach (MythicUnit u in c.AlliesHere.ToList()) c.M.Heal(u, c.Me, 3, c.Ability);
+            yield return c.AskAlly("Light of Asgard: give Ward to two other allies here.", "Ward", max: 2, includeSelf: false);
+            foreach (MythicUnit u in c.Picked) c.M.GiveWard(u, c.Me, c.Ability);
         }
     }
 }

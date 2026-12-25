@@ -3,8 +3,7 @@
 namespace Yggdrasil.Protocol
 {
     // v0.3 match wire contract (two lanes, best of 9). Seats are 0 and 1. Lane 0 is the Offense lane and
-    // lane 1 the Defense lane. Stances are "Offense" and "Defense"; a card takes its lane's stance unless a
-    // Janus passive works in that lane, and LegalPlays lists what is allowed. The server sends match.v3.resolved after every input with
+    // lane 1 the Defense lane. Stances are "Offense" and "Defense"; a card always takes its lane's stance. The server sends match.v3.resolved after every input with
     // that input's events in resolution order, then the new state for the receiving seat.
 
     public sealed class V3PlayPayload
@@ -21,6 +20,11 @@ namespace Yggdrasil.Protocol
         public string? Offense { get; set; }
         /// <summary>The God placed in the Defense lane.</summary>
         public string? Defense { get; set; }
+        /// <summary>
+        /// The player-built deck the player brings (card ids, 15 by default): Humans, Heroes and any Gods other than the patrons.
+        /// The deck's Gods are the Divine Favour pantheon. Null: the faction's fixed starter deck.
+        /// </summary>
+        public string[]? Deck { get; set; }
     }
 
     public sealed class V3ChoosePayload

@@ -126,6 +126,26 @@ namespace Yggdrasil.Protocol
             return true;
         }
 
+        /// <summary>
+        /// Builds a seat from a patron pick payload. With a Deck it checks the player-built deck (<see cref="MythicDecks.CheckDeck"/>)
+        /// and uses it; without one it uses the faction's fixed starter deck. Ownership of the cards is the server's check.
+        /// </summary>
+        public static bool TrySeat(V3PatronPicksPayload payload, string name, MythicDeckRules? rules, out MythicSeatSetup? seat, out string? error)
+        {
+            seat = null;
+            if (payload?.Deck != null)
+            {
+                var patrons = new List<string> { payload.Offense ?? "", payload.Defense ?? "" };
+                error = MythicDecks.CheckDeck(payload.Deck, patrons, rules);
+                if (error != null) return false;
+                seat = MythicDecks.FromDeck(payload.Deck, patrons, name, rules);
+                return true;
+            }
+            if (!TryPatrons(payload!, out List<string>? gods, out error)) return false;
+            seat = MythicDecks.StarterSeat(gods!, name);
+            return true;
+        }
+
         /// <summary>The suggested starter patrons for a faction, as a pick payload.</summary>
         public static V3PatronPicksPayload StarterPatrons(string faction)
         {

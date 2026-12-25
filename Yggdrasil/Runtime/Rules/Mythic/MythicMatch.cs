@@ -11,8 +11,13 @@ namespace Yggdrasil.Rules.Mythic
         /// <summary>Mortal card ids (Humans and Heroes). At most 2 copies of a Human and 1 of a Hero.</summary>
         public List<string> Deck = new List<string>();
         /// <summary>The two patron Gods, of one faction: [0] is placed in the Offense lane, [1] in the Defense lane.
-        /// The faction's other Gods become the seat's pantheon (see Divine Favour).</summary>
+        /// The seat's pantheon for Divine Favour is <see cref="DeckGods"/>.</summary>
         public List<string> Gods = new List<string>();
+        /// <summary>
+        /// The Gods in the player's deck besides the patrons: Divine Favour gives only these, at random. They are never drawn.
+        /// Empty or null: no Favour for this seat.
+        /// </summary>
+        public List<string> DeckGods = new List<string>();
     }
 
     public sealed class MythicSetup
@@ -24,6 +29,34 @@ namespace Yggdrasil.Rules.Mythic
         public bool ShuffleDecks = true;
         /// <summary>God system switches and passive numbers. Null uses the defaults.</summary>
         public MythicGodRules GodRules = new MythicGodRules();
+        /// <summary>Deck building and opening hand numbers. Null uses the defaults.</summary>
+        public MythicDeckRules DeckRules = new MythicDeckRules();
+    }
+
+    /// <summary>
+    /// Deck building and opening hand numbers. Kept on the setup so a replay uses the values the match was played with.
+    /// A player-built deck is <see cref="DeckSize"/> cards of one faction: mortals and any Gods other than the two patrons.
+    /// Mortals form the draw pile; the Gods stay out of it and come only through Divine Favour.
+    /// </summary>
+    public sealed class MythicDeckRules
+    {
+        /// <summary>Exact deck size, draw pile and Gods together. Null: any size (test setups).</summary>
+        public int? DeckSize = 15;
+        public int HumanCopies = 2, HeroCopies = 1, GodCopies = 1;
+        /// <summary>Most cards of each type a deck may hold. Gods count without the two patrons; heroes are the demigods. Null: no limit.</summary>
+        public int? MaxGods = 2, MaxHeroes = 5, MaxHumans = 10;
+        /// <summary>Fewest Gods a deck must hold besides the patrons. 0: no minimum.</summary>
+        public int MinGods = 0;
+        /// <summary>Fewest mortals a deck needs, so there is an opening hand to draw.</summary>
+        public int MinMortals = 5;
+        public int OpeningHand = 5;
+        /// <summary>The opening deal swaps in cards costing CheapCardCost or less until the hand has this many, when the deck has them.</summary>
+        public int CheapCardsInOpening = 2, CheapCardCost = 3;
+
+        public static MythicDeckRules Default => new MythicDeckRules();
+
+        /// <summary>No deck size or per-type limits; copy limits stay. For tests and simulations that use every card.</summary>
+        public static MythicDeckRules Unlimited => new MythicDeckRules { DeckSize = null, MaxGods = null, MaxHeroes = null, MaxHumans = null };
     }
 
     public sealed class MythicSeat
@@ -108,9 +141,11 @@ namespace Yggdrasil.Rules.Mythic
         public const int MaxSavedEnergy = 2;
         public const int RoundsToWin = 5;
         public const int MaxRounds = 9;
+        /// <summary>Default opening hand; a match uses <see cref="MythicDeckRules.OpeningHand"/>.</summary>
         public const int OpeningHand = 5;
         public const int CheapCardCost = 3;
         public const int CheapCardsInOpening = 2;
+        public MythicDeckRules DeckRules => Setup.DeckRules ?? MythicDeckRules.Default;
         public const int ArmorCap = 3;
         public const int StrikeBonusCap = 2;
 
@@ -167,17 +202,15 @@ namespace Yggdrasil.Rules.Mythic
                 if (seat == null || seat.Deck == null || seat.Gods == null) return "Seat " + s + " is missing a deck or Gods.";
                 string patronError = ValidatePatrons(seat.Gods);
                 if (patronError != null) return "Seat " + s + ": " + patronError;
-                if (seat.Deck.Count < OpeningHand) return "Seat " + s + " needs at least " + OpeningHand + " cards in the deck.";
-                foreach (IGrouping<string, string> group in seat.Deck.GroupBy(id => id))
-                {
-                    if (!MythicCatalog.TryGet(group.Key, out MythicCard card) || !card.IsMortal || card.IsToken)
-                        return "Seat " + s + ": " + group.Key + " can't be in a mortal deck.";
-                    int limit = card.Class == CardClass.Human ? 2 : 1;
-                    if (group.Count() > limit) return "Seat " + s + ": at most " + limit + " " + card.Name + ".";
-                    string patronFaction = MythicCatalog.Get(seat.Gods[0]).Faction;
-                    if (card.Faction != patronFaction)
-                        return "Seat " + s + ": patrons must come from the deck's faction (" + card.Name + " is " + card.Faction + ", the patrons " + patronFaction + ").";
-                }
+                foreach (string id in seat.Deck)
+                    if (!MythicCatalog.TryGet(id, out MythicCard card) || !card.IsMortal)
+                        return "Seat " + s + ": " + id + " can't be in the draw pile; only Mortals and Heroes are drawn.";
+                if (seat.DeckGods != null)
+                    foreach (string id in seat.DeckGods)
+                        if (!MythicCatalog.TryGet(id, out MythicCard card) || !card.IsGod) return "Seat " + s + ": " + id + " is not a God.";
+                // The whole deck (draw pile and Gods) follows the same rules as a player-built deck.
+                string deckError = MythicDecks.CheckDeck(seat.Deck.Concat(seat.DeckGods ?? new List<string>()).ToList(), seat.Gods, setup.DeckRules);
+                if (deckError != null) return "Seat " + s + ": " + deckError;
             }
             return null;
         }
@@ -399,13 +432,15 @@ namespace Yggdrasil.Rules.Mythic
 
         void DealOpening(MythicSeat seat)
         {
-            for (int i = 0; i < OpeningHand && seat.Deck.Count > 0; i++) DrawCard(seat, false);
+            MythicDeckRules rules = DeckRules;
+            int cheapCost = rules.CheapCardCost;
+            for (int i = 0; i < rules.OpeningHand && seat.Deck.Count > 0; i++) DrawCard(seat, false);
             // Opening deal guarantee: at least two cards that cost 3 or less, when the deck has them.
-            while (seat.Hand.Count(c => c.Card.Cost <= CheapCardCost) < CheapCardsInOpening)
+            while (seat.Hand.Count(c => c.Card.Cost <= cheapCost) < rules.CheapCardsInOpening && seat.Hand.Any(c => c.Card.Cost > cheapCost))
             {
-                List<MythicHandCard> cheap = seat.Deck.FindAll(c => c.Card.Cost <= CheapCardCost);
+                List<MythicHandCard> cheap = seat.Deck.FindAll(c => c.Card.Cost <= cheapCost);
                 if (cheap.Count == 0) break;
-                MythicHandCard swapOut = seat.Hand.Where(c => c.Card.Cost > CheapCardCost).OrderByDescending(c => c.Card.Cost).ThenBy(c => c.InstanceId).First();
+                MythicHandCard swapOut = seat.Hand.Where(c => c.Card.Cost > cheapCost).OrderByDescending(c => c.Card.Cost).ThenBy(c => c.InstanceId).First();
                 MythicHandCard swapIn = cheap[random.Next(cheap.Count)];
                 seat.Hand.Remove(swapOut);
                 seat.Deck.Remove(swapIn);

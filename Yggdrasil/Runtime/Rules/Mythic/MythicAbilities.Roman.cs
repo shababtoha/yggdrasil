@@ -26,7 +26,7 @@ namespace Yggdrasil.Rules.Mythic
             Add("RO17", MarsO, MarsD);
             Add("RO18", MinervaO, MinervaD);
             Add("RO16", NeptuneO, MoveRomansOutThenWardOne);
-            Add("RO19", JanusO, MoveRomansOutThenWardOne);
+            Add("RO19", c => Command(c, DamageKind.Physical, 2), JanusD);
             Add("RO20", c => Command(c, DamageKind.Physical, 2), VestaD);
         }
 
@@ -193,7 +193,7 @@ namespace Yggdrasil.Rules.Mythic
 
         static IEnumerable<ChoiceRequest> MarsD(AbilityContext c)
         {
-            yield return c.AskAlly("Gradivus: two Romans here get Armor 1; each makes its Strike 1.", "Armor", u => u.IsRoman, max: 2);
+            yield return c.AskAlly("Gradivus: a Roman here gets Armor 1 and makes its Strike 1.", "Armor", u => u.IsRoman, max: 1);
             List<MythicUnit> chosen = c.Picked;
             foreach (MythicUnit u in chosen) c.M.GiveArmor(u, c.Me, 1, c.Ability);
             foreach (MythicUnit u in chosen)
@@ -203,21 +203,22 @@ namespace Yggdrasil.Rules.Mythic
         static IEnumerable<ChoiceRequest> MinervaO(AbilityContext c)
         {
             c.RevealOpponentHand(-1);
-            yield return c.AskEnemy("Owl of Minerva: Silence an enemy here, then deal 1 Arcane.", "Silence");
+            yield return c.AskEnemy("Owl of Minerva: Silence an enemy here, then deal 3 Arcane.", "Silence");
             foreach (MythicUnit t in c.Picked)
             {
                 c.M.SilenceUnit(t, c.Me, c.Ability);
-                c.Hit(t, 1, DamageKind.Arcane);
+                c.Hit(t, 3, DamageKind.Arcane);
             }
         }
 
         static IEnumerable<ChoiceRequest> MinervaD(AbilityContext c)
         {
-            yield return c.AskAlly("Craftwork: Cleanse two Romans here; each gets Armor 1.", "Cleanse", u => u.IsRoman, max: 2);
+            yield return c.AskAlly("Craftwork: Cleanse two Romans here; each gets Armor 1 and Boost 1.", "Cleanse", u => u.IsRoman, max: 2);
             foreach (MythicUnit u in c.Picked)
             {
                 c.M.Cleanse(u, c.Me, c.Ability);
                 c.M.GiveArmor(u, c.Me, 1, c.Ability);
+                c.M.Boost(u, c.Me, 1, c.Ability);
             }
         }
 
@@ -227,12 +228,14 @@ namespace Yggdrasil.Rules.Mythic
             foreach (MythicUnit t in c.Picked) c.StrikeAt(t, 1, DamageKind.Water);
         }
 
-        static IEnumerable<ChoiceRequest> JanusO(AbilityContext c)
+        static IEnumerable<ChoiceRequest> JanusD(AbilityContext c)
         {
-            yield return c.AskAlly("Gates of War Open: move a Roman from your other lane here; it makes its Strike 1.", "Move", u => u.IsRoman && c.CanMoveHere(u), lane: c.OtherLane);
-            MythicUnit roman = c.First;
-            if (roman == null || !c.M.Move(roman, c.Lane, c.Me, c.Ability)) yield break;
-            foreach (ChoiceRequest r in StrikeAtLane(c, roman, DamageKind.Physical, c.Lane)) yield return r;
+            yield return c.AskAlly("Gates Closed: two Romans here get Ward and Boost 1.", "Ward", u => u.IsRoman, max: 2);
+            foreach (MythicUnit u in c.Picked)
+            {
+                c.M.GiveWard(u, c.Me, c.Ability);
+                c.M.Boost(u, c.Me, 1, c.Ability);
+            }
         }
 
         static IEnumerable<ChoiceRequest> VestaD(AbilityContext c)

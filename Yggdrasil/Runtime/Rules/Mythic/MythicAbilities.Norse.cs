@@ -262,13 +262,14 @@ namespace Yggdrasil.Rules.Mythic
             MythicSeat seat = c.M.Seats[c.Seat];
             c.M.DrawCard(seat);
             c.M.DrawCard(seat);
-            if (seat.Hand.Count > 0)
+            // Gods never go into the draw pile: they come only through Divine Favour.
+            if (seat.Hand.Any(h => !h.Card.IsGod))
             {
-                yield return c.AskHandCard("Hugin and Munin: return a card to the bottom of your deck.", "Return");
+                yield return c.AskHandCard("Hugin and Munin: return a Human or Hero to the bottom of your deck.", "Return", h => !h.Card.IsGod);
                 foreach (int id in c.Answer)
                 {
                     MythicHandCard card = seat.Hand.Find(h => h.InstanceId == id);
-                    if (card == null) continue;
+                    if (card == null || card.Card.IsGod) continue;
                     seat.Hand.Remove(card);
                     seat.Deck.Add(card);
                     c.M.Emit(new MythicEvent { Kind = MythicEventKind.CardReturnedToDeck, Seat = c.Seat, CardId = card.CardId, CardInstanceId = card.InstanceId, VisibleTo = c.Seat, Text = card.Card.Name + " went to the bottom of your deck." });

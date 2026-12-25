@@ -24,8 +24,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
                     Assert.That(m.Seats[s].Hand.Count(c => c.Card.Cost <= 3), Is.GreaterThanOrEqualTo(2), "seed " + seed);
                     Assert.That(m.Seats[s].Energy, Is.EqualTo(5));
                     Assert.That(m.Seats[s].Patrons.All(p => p != null && MythicCatalog.Get(p).IsGod), Is.True);
-                    Assert.That(m.Seats[s].PantheonCount, Is.EqualTo(MythicCatalog.Gods(MythicCatalog.Get(m.Seats[s].Patrons[0]).Faction).Count - 2));
-                    Assert.That(m.Seats[s].Hand.Concat(m.Seats[s].Deck).Count(), Is.EqualTo(22));
+                    Assert.That(m.Seats[s].PantheonCount, Is.EqualTo(2), "The starter deck holds two Gods besides the patrons.");
+                    Assert.That(m.Seats[s].Hand.Concat(m.Seats[s].Deck).Count(), Is.EqualTo(13), "The starter draw pile: 10 Humans and 3 Heroes.");
                 }
                 Assert.That(m.Round, Is.EqualTo(1));
                 Assert.That(m.ActiveSeat, Is.EqualTo(0));
@@ -36,6 +36,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void OpeningHandGuaranteeHoldsEvenForAnExpensiveDeck()
         {
             var setup = MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, 5, 0);
+            setup.DeckRules = MythicDeckRules.Unlimited;
             setup.Seats[0].Deck = new List<string> { "GR10", "GR09", "GR11", "GR12", "GR13", "GR08", "GR08", "GR01", "GR02" };
             for (int seed = 0; seed < 100; seed++)
             {

@@ -34,8 +34,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var m = new MythicMatch(MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, 3, firstSeat: 0));
             Assert.That(m.Seats[0].Patrons, Is.EqualTo(new[] { MythicMatch.Athena, MythicMatch.Zeus }));
             Assert.That(m.Seats[1].Patrons, Is.EqualTo(new[] { MythicMatch.Tyr, MythicMatch.Loki }));
-            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(4));
-            Assert.That(m.Seats[1].PantheonCount, Is.EqualTo(5));
+            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(2), "The starter deck's two other Gods.");
+            Assert.That(m.Seats[1].PantheonCount, Is.EqualTo(2));
             Assert.That(m.Units.All(u => u.CardId == MythicCatalog.IllusionTokenId && u.Seat == 1 && u.Lane == 1), Is.True,
                 "Patrons are not units: no Power, nothing can target them. Only Loki's round 1 Illusion is on the board.");
             Assert.That(m.Seats.SelectMany(s => s.Hand.Concat(s.Deck)).Any(c => c.Card.IsGod), Is.False, "No Gods in decks or hands at the start.");
@@ -54,7 +54,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             setup.Seats[1].Gods = new List<string> { "NO15", "RO15" };
             Assert.That(MythicMatch.Validate(setup), Does.StartWith("Seat 1"));
             setup.Seats[1].Gods = new List<string> { "RO15", "RO16" };
-            Assert.That(MythicMatch.Validate(setup), Does.Contain("deck's faction"), "Norse deck, Roman patrons.");
+            Assert.That(MythicMatch.Validate(setup), Does.Contain("this deck is ROMAN"), "Norse deck, Roman patrons.");
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
                 Assert.That(m.Rounds.Last().Winner, Is.EqualTo(1));
             }
             Assert.That(m.Seats[0].FavoursReceived, Is.EqualTo(2));
-            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(2));
+            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(0), "Both of the starter deck's Gods were given.");
             List<MythicHandCard> gods = m.Seats[0].Hand.Where(c => c.Card.IsGod).ToList();
             Assert.That(gods.Count, Is.EqualTo(2));
             Assert.That(gods.All(g => g.Card.Faction == MythicCatalog.Roman && !m.Seats[0].Patrons.Contains(g.CardId)), Is.True);
@@ -122,6 +122,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void DivineFavourGivesOnlyGodsFromTheDeck()
         {
             var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0);
+            setup.DeckRules.DeckSize = null; // a deck with fewer Gods than the starter's
             setup.Seats[0].DeckGods = new List<string> { MythicMatch.Mars };
             var m = new MythicMatch(setup);
             Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(1));
@@ -136,6 +137,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void ADeckWithNoOtherGodsGetsNoFavour()
         {
             var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0);
+            setup.DeckRules.DeckSize = null; // a deck with fewer Gods than the starter's
             setup.Seats[0].DeckGods = new List<string>();
             var m = new MythicMatch(setup);
             LoseRoundAsSeatZero(m);
@@ -144,18 +146,19 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void DeckGodsAreValidated()
+        public void TheMatchChecksTheDeckGods()
         {
-            var patrons = new[] { MythicMatch.Jupiter, MythicMatch.Neptune };
-            Assert.That(MythicMatch.ValidateDeckGods(patrons, null), Is.Null);
-            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Mars, MythicMatch.Vesta }), Is.Null);
-            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Zeus }), Does.Contain("faction"));
-            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Jupiter }), Does.Contain("patron"));
-            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Mars, MythicMatch.Mars }), Does.Contain("once"));
-            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { "RO01" }), Does.Contain("not a God"));
-            var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9);
-            setup.Seats[1].DeckGods = new List<string> { MythicMatch.Odin };
-            Assert.That(MythicMatch.Validate(setup), Does.StartWith("Seat 1"));
+            MythicSetup Setup(params string[] gods)
+            {
+                var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9);
+                setup.Seats[0].DeckGods = gods.ToList();
+                return setup;
+            }
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Mars, MythicMatch.Vesta)), Is.Null);
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Zeus, MythicMatch.Vesta)), Does.Contain("GREEK"));
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Jupiter, MythicMatch.Vesta)), Does.Contain("patron"));
+            Assert.That(MythicMatch.Validate(Setup(MythicMatch.Mars, MythicMatch.Mars)), Does.Contain("At most 1"));
+            Assert.That(MythicMatch.Validate(Setup("RO01", MythicMatch.Vesta)), Does.Contain("not a God"));
         }
 
         [Test]

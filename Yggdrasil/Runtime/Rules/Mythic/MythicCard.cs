@@ -282,7 +282,7 @@ namespace Yggdrasil.Rules.Mythic
                 .M("The legendary master smith.", "Kill the boosted ally; Rune Carver.");
             Add(new MythicCard("NO15", "Odin", Norse, CardClass.God, 6, 5))
                 .O("Gungnir", "Deal 4 to an enemy in either lane. Ward and Armor can't block it.")
-                .D("Hugin and Munin", "Draw 2 cards, return 1 to the bottom of your deck, and see the opponent's hand.")
+                .D("Hugin and Munin", "Draw 2 cards, return a Human or Hero to the bottom of your deck, and see the opponent's hand.")
                 .G("Valhalla", "Heroes played here get Boost 3. The first allied Hero defeated here each round returns to your hand.")
                 .M("The Allfather; his spear never missed.", "Baldr, Invulnerable, Tyr's Binding.");
             Add(new MythicCard("NO16", "Thor", Norse, CardClass.God, 7, 5)).P("Lightning Resistance 1.")

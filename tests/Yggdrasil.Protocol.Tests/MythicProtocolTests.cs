@@ -99,14 +99,6 @@ namespace Yggdrasil.Protocol.Tests
             Assert.Contains("one faction", error);
             Assert.False(MythicProtocol.TryPatrons(new V3PatronPicksPayload { Offense = "NO18" }, out _, out _));
 
-            var withDeck = new V3PatronPicksPayload { Offense = "NO18", Defense = "NO15", DeckGods = new[] { "NO16", "NO20" } };
-            V3PatronPicksPayload? back = Protocol.Deserialize(Protocol.Serialize(Envelope.Command(Msg.V3Patrons, withDeck, "p2")))!.ReadPayload<V3PatronPicksPayload>();
-            Assert.True(MythicProtocol.TryPatrons(back!, out _, out var deckGods, out error), error);
-            Assert.Equal(new[] { "NO16", "NO20" }, deckGods);
-            Assert.True(MythicProtocol.TryPatrons(picks!, out _, out deckGods, out _));
-            Assert.Null(deckGods);
-            Assert.False(MythicProtocol.TryPatrons(new V3PatronPicksPayload { Offense = "NO18", Defense = "NO15", DeckGods = new[] { "NO18" } }, out _, out _, out error));
-            Assert.Contains("patron", error);
             V3PatronPicksPayload starter = MythicProtocol.StarterPatrons(MythicCatalog.Greek);
             Assert.Equal("GR17", starter.Offense);
             Assert.Equal("GR15", starter.Defense);
@@ -129,8 +121,11 @@ namespace Yggdrasil.Protocol.Tests
             Assert.Equal(new[] { "RO15", "RO16" }, forOpponent.Seats![0].Patrons);
             Assert.Equal(new[] { "GR17", "GR15" }, forOpponent.Seats![1].Patrons);
             Assert.Equal(1, forOpponent.Seats![0].FavoursReceived);
-            Assert.Equal(1, forOpponent.Seats![0].FavoursLeft);
-            Assert.Equal(3, forOpponent.Seats![0].PantheonCount);
+            Assert.Equal(-1, forOpponent.Seats![0].FavoursLeft);
+            Assert.Equal(-1, forOpponent.Seats![0].PantheonCount);
+            V3StateView forOwner = MythicProtocol.State(match, 0);
+            Assert.Equal(1, forOwner.Seats![0].PantheonCount);
+            Assert.Equal(1, forOwner.Seats![0].FavoursLeft);
 
             MythicEvent favour = match.Events.Single(e => e.Kind == MythicEventKind.DivineFavour);
             V3EventView own = MythicProtocol.Events(match.Events, 0).Single(e => e.Kind == "DivineFavour");
@@ -158,11 +153,12 @@ namespace Yggdrasil.Protocol.Tests
 
             Assert.False(MythicProtocol.TrySeat(new V3PatronPicksPayload { Offense = "NO19", Defense = "NO17", Deck = deck.Take(10).ToArray() }, "P1", null, out _, out error));
             Assert.Contains("exactly 15", error);
-            Assert.False(MythicProtocol.TrySeat(new V3PatronPicksPayload { Offense = "NO19", Defense = "NO17", Deck = deck, DeckGods = new[] { "NO16" } }, "P1", null, out _, out _));
 
+            // No deck sent: the fixed, legal starter deck, whatever the client might want.
             Assert.True(MythicProtocol.TrySeat(new V3PatronPicksPayload { Offense = "NO19", Defense = "NO17" }, "P1", null, out seat, out error), error);
-            Assert.Null(seat!.DeckGods);
-            Assert.Equal(MythicDecks.StarterDeck(MythicCatalog.Norse), seat.Deck);
+            Assert.Equal(MythicDecks.StarterDeck(MythicCatalog.Norse), seat!.Deck);
+            Assert.Equal(MythicDecks.StarterDeckGods(MythicCatalog.Norse, new[] { "NO19", "NO17" }), seat.DeckGods);
+            Assert.Null(MythicDecks.CheckDeck(seat.Deck.Concat(seat.DeckGods).ToList(), seat.Gods));
         }
     }
 }

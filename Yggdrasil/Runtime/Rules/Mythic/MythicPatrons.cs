@@ -70,31 +70,11 @@ namespace Yggdrasil.Rules.Mythic
             return null;
         }
 
-        /// <summary>Checks the Gods a deck holds for Divine Favour: Gods of the patrons' faction, each once, not a patron. Null is allowed.</summary>
-        public static string ValidateDeckGods(IList<string> patrons, IList<string> deckGods)
-        {
-            if (deckGods == null) return null;
-            string faction = patrons != null && patrons.Count > 0 && MythicCatalog.TryGet(patrons[0], out MythicCard patron) ? patron.Faction : null;
-            var seen = new HashSet<string>();
-            foreach (string id in deckGods)
-            {
-                if (!MythicCatalog.TryGet(id, out MythicCard god) || !god.IsGod) return id + " is not a God.";
-                if (god.Faction != faction) return god.Name + " is not of the patrons' faction.";
-                if (patrons.Contains(id)) return god.Name + " is already a patron.";
-                if (!seen.Add(id)) return "A deck holds each God at most once.";
-            }
-            return null;
-        }
-
         void SetUpPatrons(MythicSeat seat, MythicSeatSetup setup)
         {
             seat.Patrons[0] = setup.Gods[0];
             seat.Patrons[1] = setup.Gods[1];
-            string faction = MythicCatalog.Get(setup.Gods[0]).Faction;
-            if (setup.DeckGods == null)
-                seat.Pantheon.AddRange(MythicCatalog.Gods(faction).Where(g => !setup.Gods.Contains(g.Id)));
-            else
-                seat.Pantheon.AddRange(setup.DeckGods.Select(MythicCatalog.Get));
+            if (setup.DeckGods != null) seat.Pantheon.AddRange(setup.DeckGods.Select(MythicCatalog.Get));
         }
 
         /// <summary>Is this God's passive working for that seat in that lane: as its patron, or as an unsilenced unit standing there.</summary>

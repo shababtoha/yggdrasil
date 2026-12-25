@@ -104,5 +104,42 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             Assert.Throws<System.ArgumentException>(() => MythicDecks.FromDeck(RomanDeck().Take(10).ToList(), RomanPatrons));
         }
+
+        [Test]
+        public void HuginAndMuninNeverPutAGodIntoTheDrawPile()
+        {
+            var a = new Arena();
+            MythicSeat seat = a.M.Seats[0];
+            seat.Hand.Clear();
+            a.M.GiveCardForTest(0, MythicMatch.Thor);
+            a.D(MythicMatch.Odin);
+            if (a.M.Pending != null)
+                Assert.That(a.M.Pending.Options.All(id => !seat.Hand.Find(h => h.InstanceId == id).Card.IsGod), Is.True, "Only Humans and Heroes are offered.");
+            while (a.M.Pending != null) a.M.Choose(a.M.Pending.Seat, a.M.Pending.Options.Take(a.M.Pending.Min).ToArray());
+            Assert.That(seat.Deck.Any(c => c.Card.IsGod), Is.False);
+            Assert.That(seat.Hand.Any(c => c.CardId == MythicMatch.Thor), Is.True);
+        }
+
+        [Test]
+        public void TheEngineRefusesADeckThatBreaksTheDeckRules()
+        {
+            MythicSetup setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 1);
+            setup.Seats[0].Deck = MythicDecks.FullDeck(MythicCatalog.Roman);
+            Assert.That(MythicMatch.Validate(setup), Does.Contain("exactly 15"));
+            setup.Seats[0] = MythicDecks.Starter(MythicCatalog.Roman);
+            setup.Seats[0].Deck.Add(MythicMatch.Mars);
+            Assert.That(MythicMatch.Validate(setup), Does.Contain("draw pile"));
+            setup.Seats[0] = MythicDecks.Starter(MythicCatalog.Roman);
+            Assert.That(MythicMatch.Validate(setup), Is.Null);
+        }
+
+        [Test]
+        public void TheOpponentDoesNotSeeHowManyGodsAreLeftForFavour()
+        {
+            var m = new MythicMatch(MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 1));
+            Assert.That(MythicSnapshot.For(m, 1).Seats[0].PantheonCount, Is.EqualTo(-1));
+            Assert.That(MythicSnapshot.For(m, 1).Seats[0].FavoursLeft, Is.EqualTo(-1));
+            Assert.That(MythicSnapshot.For(m, 0).Seats[0].PantheonCount, Is.EqualTo(2));
+        }
     }
 }

@@ -139,10 +139,10 @@ namespace Yggdrasil.Rules.Mythic
             return Request(ChoiceKind.YesNo, prompt, new[] { 0, 1 }, 1, 1, effect);
         }
 
-        public ChoiceRequest AskHandCard(string prompt, string effect)
+        public ChoiceRequest AskHandCard(string prompt, string effect, Func<MythicHandCard, bool> filter = null)
         {
             Answer = new int[0];
-            return Request(ChoiceKind.HandCard, prompt, M.Seats[Seat].Hand.Select(c => c.InstanceId), 1, 1, effect);
+            return Request(ChoiceKind.HandCard, prompt, M.Seats[Seat].Hand.Where(c => filter == null || filter(c)).Select(c => c.InstanceId), 1, 1, effect);
         }
 
         public ChoiceRequest AskDeckCard(string prompt, IEnumerable<MythicHandCard> cards, string effect)

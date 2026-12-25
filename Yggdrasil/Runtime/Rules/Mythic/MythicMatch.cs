@@ -14,10 +14,10 @@ namespace Yggdrasil.Rules.Mythic
         /// The seat's pantheon for Divine Favour is <see cref="DeckGods"/>.</summary>
         public List<string> Gods = new List<string>();
         /// <summary>
-        /// The other Gods the player put in their deck: Divine Favour gives only these, at random. Patrons don't count.
-        /// Empty: no Favour for this seat. Null (no deck list given): every other God of the patrons' faction.
+        /// The Gods in the player's deck besides the patrons: Divine Favour gives only these, at random. They are never drawn.
+        /// Empty or null: no Favour for this seat.
         /// </summary>
-        public List<string> DeckGods;
+        public List<string> DeckGods = new List<string>();
     }
 
     public sealed class MythicSetup
@@ -40,7 +40,8 @@ namespace Yggdrasil.Rules.Mythic
     /// </summary>
     public sealed class MythicDeckRules
     {
-        public int DeckSize = 15;
+        /// <summary>Exact deck size, draw pile and Gods together. Null: any size (test setups).</summary>
+        public int? DeckSize = 15;
         public int HumanCopies = 2, HeroCopies = 1, GodCopies = 1;
         /// <summary>Most cards of each type a deck may hold. Gods count without the two patrons; heroes are the demigods. Null: no limit.</summary>
         public int? MaxGods = 3, MaxHeroes = 5, MaxHumans = 10;
@@ -51,6 +52,9 @@ namespace Yggdrasil.Rules.Mythic
         public int CheapCardsInOpening = 2, CheapCardCost = 3;
 
         public static MythicDeckRules Default => new MythicDeckRules();
+
+        /// <summary>No deck size or per-type limits; copy limits stay. For tests and simulations that use every card.</summary>
+        public static MythicDeckRules Unlimited => new MythicDeckRules { DeckSize = null, MaxGods = null, MaxHeroes = null, MaxHumans = null };
     }
 
     public sealed class MythicSeat
@@ -196,20 +200,15 @@ namespace Yggdrasil.Rules.Mythic
                 if (seat == null || seat.Deck == null || seat.Gods == null) return "Seat " + s + " is missing a deck or Gods.";
                 string patronError = ValidatePatrons(seat.Gods);
                 if (patronError != null) return "Seat " + s + ": " + patronError;
-                string deckGodsError = ValidateDeckGods(seat.Gods, seat.DeckGods);
-                if (deckGodsError != null) return "Seat " + s + ": " + deckGodsError;
-                int opening = (setup.DeckRules ?? MythicDeckRules.Default).OpeningHand;
-                if (seat.Deck.Count < opening) return "Seat " + s + " needs at least " + opening + " cards in the deck.";
-                foreach (IGrouping<string, string> group in seat.Deck.GroupBy(id => id))
-                {
-                    if (!MythicCatalog.TryGet(group.Key, out MythicCard card) || !card.IsMortal || card.IsToken)
-                        return "Seat " + s + ": " + group.Key + " can't be in a mortal deck.";
-                    int limit = card.Class == CardClass.Human ? 2 : 1;
-                    if (group.Count() > limit) return "Seat " + s + ": at most " + limit + " " + card.Name + ".";
-                    string patronFaction = MythicCatalog.Get(seat.Gods[0]).Faction;
-                    if (card.Faction != patronFaction)
-                        return "Seat " + s + ": patrons must come from the deck's faction (" + card.Name + " is " + card.Faction + ", the patrons " + patronFaction + ").";
-                }
+                foreach (string id in seat.Deck)
+                    if (!MythicCatalog.TryGet(id, out MythicCard card) || !card.IsMortal)
+                        return "Seat " + s + ": " + id + " can't be in the draw pile; only Humans and Heroes are drawn.";
+                if (seat.DeckGods != null)
+                    foreach (string id in seat.DeckGods)
+                        if (!MythicCatalog.TryGet(id, out MythicCard card) || !card.IsGod) return "Seat " + s + ": " + id + " is not a God.";
+                // The whole deck (draw pile and Gods) follows the same rules as a player-built deck.
+                string deckError = MythicDecks.CheckDeck(seat.Deck.Concat(seat.DeckGods ?? new List<string>()).ToList(), seat.Gods, setup.DeckRules);
+                if (deckError != null) return "Seat " + s + ": " + deckError;
             }
             return null;
         }

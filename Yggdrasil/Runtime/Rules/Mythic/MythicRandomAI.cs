@@ -83,8 +83,20 @@ namespace Yggdrasil.Rules.Mythic
         /// <summary>Same as <see cref="StarterPatrons"/>.</summary>
         public static string[] DefaultGods(string faction) => StarterPatrons(faction);
 
-        /// <summary>Two of each Human and one of each Hero: 22 cards.</summary>
+        /// <summary>
+        /// The starter draw pile: two each of the faction's first five Humans and its first three Heroes (13 cards).
+        /// A legal placeholder until the balance team picks the starter decks.
+        /// </summary>
         public static List<string> StarterDeck(string faction)
+        {
+            var deck = new List<string>();
+            foreach (MythicCard card in MythicCatalog.Mortals(faction).Where(c => c.Class == CardClass.Human).Take(5)) { deck.Add(card.Id); deck.Add(card.Id); }
+            deck.AddRange(MythicCatalog.Mortals(faction).Where(c => c.Class == CardClass.Hero).Take(3).Select(c => c.Id));
+            return deck;
+        }
+
+        /// <summary>Every mortal of the faction, Humans twice (22 cards). Needs <see cref="MythicDeckRules.Unlimited"/>; for tests and simulations.</summary>
+        public static List<string> FullDeck(string faction)
         {
             var deck = new List<string>();
             foreach (MythicCard card in MythicCatalog.Mortals(faction))
@@ -93,6 +105,21 @@ namespace Yggdrasil.Rules.Mythic
                 if (card.Class == CardClass.Human) deck.Add(card.Id);
             }
             return deck;
+        }
+
+        /// <summary>The starter deck's Gods for Divine Favour: the faction's first two Gods that aren't the patrons. Fixed, never from the client.</summary>
+        public static List<string> StarterDeckGods(string faction, IList<string> patrons) =>
+            MythicCatalog.Gods(faction).Where(g => patrons == null || !patrons.Contains(g.Id)).Take(2).Select(g => g.Id).ToList();
+
+        /// <summary>The full 15-card starter deck (draw pile and Gods) for these patrons.</summary>
+        public static List<string> StarterCards(string faction, IList<string> patrons) =>
+            StarterDeck(faction).Concat(StarterDeckGods(faction, patrons)).ToList();
+
+        /// <summary>A seat with the starter deck and these patrons.</summary>
+        public static MythicSeatSetup StarterSeat(IList<string> patrons, string name = null)
+        {
+            string faction = MythicCatalog.Get(patrons[0]).Faction;
+            return new MythicSeatSetup { Name = name ?? faction, Deck = StarterDeck(faction), Gods = patrons.ToList(), DeckGods = StarterDeckGods(faction, patrons) };
         }
 
         /// <summary>
@@ -105,7 +132,8 @@ namespace Yggdrasil.Rules.Mythic
             rules = rules ?? MythicDeckRules.Default;
             string patronError = MythicMatch.ValidatePatrons(patrons);
             if (patronError != null) return patronError;
-            if (cards == null || cards.Count != rules.DeckSize) return "A deck has exactly " + rules.DeckSize + " cards (this one has " + (cards?.Count ?? 0) + ").";
+            if (cards == null) return "The deck is empty.";
+            if (rules.DeckSize.HasValue && cards.Count != rules.DeckSize.Value) return "A deck has exactly " + rules.DeckSize.Value + " cards (this one has " + cards.Count + ").";
             string faction = MythicCatalog.Get(patrons[0]).Faction;
             int gods = 0, heroes = 0, humans = 0;
             foreach (IGrouping<string, string> group in cards.GroupBy(id => id))
@@ -159,8 +187,7 @@ namespace Yggdrasil.Rules.Mythic
             };
         }
 
-        public static MythicSeatSetup Starter(string faction, string name = null) =>
-            new MythicSeatSetup { Name = name ?? faction, Deck = StarterDeck(faction), Gods = DefaultGods(faction).ToList() };
+        public static MythicSeatSetup Starter(string faction, string name = null) => StarterSeat(DefaultGods(faction), name ?? faction);
 
         /// <summary>A starter deck with two random patron Gods of the faction, in random lanes.</summary>
         public static MythicSeatSetup RandomGods(string faction, Random random, string name = null)
@@ -169,7 +196,7 @@ namespace Yggdrasil.Rules.Mythic
             int a = random.Next(gods.Count);
             int b = random.Next(gods.Count - 1);
             if (b >= a) b++;
-            return new MythicSeatSetup { Name = name ?? faction, Deck = StarterDeck(faction), Gods = new List<string> { gods[a].Id, gods[b].Id } };
+            return StarterSeat(new List<string> { gods[a].Id, gods[b].Id }, name ?? faction);
         }
 
         public static MythicSetup Match(string factionA, string factionB, int seed, int? firstSeat = null) =>

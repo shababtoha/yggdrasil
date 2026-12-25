@@ -12,8 +12,8 @@ namespace Yggdrasil.Protocol
     /// </summary>
     public static class Protocol
     {
-        /// <summary>Wire format version. 2: the God system (patron picks, seat patrons and pantheon, PatronPassive and DivineFavour events).</summary>
-        public const int Version = 2;
+        /// <summary>Wire format version. 2: the God system (patron picks, seat patrons and pantheon, PatronPassive and DivineFavour events). 3: player-built 15-card decks, opponent pantheon hidden.</summary>
+        public const int Version = 3;
 
         public static string Serialize(Envelope envelope)
         {

@@ -74,7 +74,7 @@ namespace Yggdrasil.Rules.Mythic
             switch (faction)
             {
                 case MythicCatalog.Greek: return new[] { MythicMatch.Athena, MythicMatch.Zeus };
-                case MythicCatalog.Norse: return new[] { MythicMatch.Tyr, MythicMatch.Loki };
+                case MythicCatalog.Norse: return new[] { MythicMatch.Hel, MythicMatch.Baldr };
                 case MythicCatalog.Roman: return new[] { MythicMatch.Jupiter, MythicMatch.Neptune };
                 default: throw new ArgumentException("Unknown faction " + faction);
             }
@@ -85,10 +85,10 @@ namespace Yggdrasil.Rules.Mythic
 
         static readonly Dictionary<string, string[]> starterLists = new Dictionary<string, string[]>
         {
-            // The balance team's starter decks (25 Dec 2026), for the starter patrons; starter against starter is 49-51%.
+            // The balance team's final starter decks (25 Dec 2026), for the starter patrons; starter against starter is 45-55%.
             { MythicCatalog.Greek, new[] { "GR01", "GR02", "GR03", "GR04", "GR05", "GR06", "GR07", "GR08", "GR09", "GR10", "GR11", "GR12", "GR14", "GR19", "GR20" } },
             { MythicCatalog.Norse, new[] { "NO01", "NO02", "NO03", "NO04", "NO05", "NO06", "NO07", "NO08", "NO10", "NO11", "NO12", "NO13", "NO14", "NO15", "NO16" } },
-            { MythicCatalog.Roman, new[] { "RO01", "RO02", "RO03", "RO04", "RO05", "RO06", "RO07", "RO08", "RO10", "RO11", "RO12", "RO13", "RO14", "RO18", "RO20" } },
+            { MythicCatalog.Roman, new[] { "RO01", "RO02", "RO03", "RO04", "RO05", "RO06", "RO07", "RO08", "RO10", "RO11", "RO12", "RO13", "RO14", "RO17", "RO18" } },
         };
 
         /// <summary>

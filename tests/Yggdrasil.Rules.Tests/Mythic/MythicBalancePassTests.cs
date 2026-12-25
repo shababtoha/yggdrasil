@@ -60,9 +60,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit athena = a.Ally("GR17"), heracles = a.Ally("GR09");
             a.M.DealDamage(null, 1, athena, 1, DamageKind.Lightning, DamageFlags.None, "t");
-            Assert.That(athena.Power, Is.EqualTo(4), "Her Aegis passive takes 1 off the first hit here this round.");
+            Assert.That(athena.Power, Is.EqualTo(5), "Her Aegis passive takes 1 off the first hit here this round.");
             a.M.DealDamage(null, 1, athena, 1, DamageKind.Lightning, DamageFlags.None, "t");
-            Assert.That(athena.Power, Is.EqualTo(3), "1 halved stays 1.");
+            Assert.That(athena.Power, Is.EqualTo(4), "1 halved stays 1.");
             a.M.DealDamage(null, 1, heracles, 3, DamageKind.Physical, DamageFlags.None, "t");
             Assert.That(heracles.Power, Is.EqualTo(4), "3 halved rounds up to 2.");
         }
@@ -87,13 +87,13 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void MarsCallsOneAndRaiderStrikesForOne()
+        public void MarsCallsTwoAndRaiderStrikesForOne()
         {
             var a = new Arena();
             a.Ally("RO01"); a.Ally("RO02"); a.Ally("RO06");
             a.O("RO17");
-            Assert.That(a.M.Pending.Max, Is.EqualTo(1), "Balance 25 Dec 2026: Call to War Boosts one Roman.");
-            Assert.That(a.M.Pending.Min, Is.EqualTo(1));
+            Assert.That(a.M.Pending.Max, Is.EqualTo(2));
+            Assert.That(a.M.Pending.Min, Is.EqualTo(2));
 
             var b = new Arena();
             MythicUnit e = b.Enemy("GR12");
@@ -246,8 +246,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(b.Offers(stuck), Is.False);
             b.Pick(x, y);
             Assert.That(x.Lane == 1 && y.Lane == 1, Is.True);
-            Assert.That(x.Damage, Is.EqualTo(1), "Outmaneuver deals 1 to each enemy moved.");
-            Assert.That(y.Damage, Is.EqualTo(1));
+            Assert.That(x.Damage, Is.EqualTo(2), "Outmaneuver deals 2 to each enemy moved (25 Dec 2026).");
+            Assert.That(y.Damage, Is.EqualTo(2));
 
             var c = new Arena();
             MythicUnit peltasted = c.Ally("GR01");

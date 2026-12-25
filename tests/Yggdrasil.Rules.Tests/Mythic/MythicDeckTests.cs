@@ -168,11 +168,11 @@ namespace Yggdrasil.Rules.Tests.Mythic
         [Test]
         public void APatronFromTheStarterDeckIsSwappedForTheNextGodInOrder()
         {
-            // Roman starter Gods are Minerva and Vesta; with Vesta as a patron the next free Roman God fills in.
-            var picks = new[] { MythicMatch.Jupiter, MythicMatch.Vesta };
+            // Roman starter Gods are Mars and Minerva; with Mars as a patron the next free Roman God fills in.
+            var picks = new[] { MythicMatch.Jupiter, MythicMatch.Mars };
             List<string> gods = MythicDecks.StarterDeckGods(MythicCatalog.Roman, picks);
             string next = MythicCatalog.Gods(MythicCatalog.Roman).Select(g => g.Id)
-                .First(id => !picks.Contains(id) && id != MythicMatch.Minerva && id != MythicMatch.Vesta);
+                .First(id => !picks.Contains(id) && id != MythicMatch.Minerva && id != MythicMatch.Mars);
             Assert.That(gods, Is.EqualTo(new[] { MythicMatch.Minerva, next }));
             Assert.That(MythicDecks.StarterDeckGods(MythicCatalog.Roman, picks), Is.EqualTo(gods), "Fixed: the same every time.");
         }

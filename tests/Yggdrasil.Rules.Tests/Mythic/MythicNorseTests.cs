@@ -379,7 +379,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = new Arena();
             MythicUnit e = a.Enemy("GR10");
             MythicUnit tyr = a.O("NO19"); a.Pick(e);
-            Assert.That(tyr.Power, Is.EqualTo(2));
+            Assert.That(tyr.Power, Is.EqualTo(3));
             Assert.That(e.IsSilenced && e.IsAnchored && e.CannotDealDamage, Is.True);
             MythicUnit target = a.Ally("NO01");
             a.M.DealDamage(e, 1, target, 3, DamageKind.Physical, DamageFlags.None, "t");
@@ -405,7 +405,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(fr.Power, Is.EqualTo(4), "Folkvangr is gone; Half the Slain works only in Freyja's lane.");
             a.D("NO18");
             a.PickIds(r.Id);
-            Assert.That(a.M.Units.Single(u => u.CardId == "NO01").Power, Is.EqualTo(2));
+            Assert.That(a.M.Units.Single(u => u.CardId == "NO01").Power, Is.EqualTo(4));
         }
 
         [Test]
@@ -445,7 +445,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit baldr = a.Enemy("NO21"), ach = a.Enemy("GR10");
             MythicUnit loki = a.O("NO17"); a.Pick(baldr);
             Assert.That(baldr.OnBoard, Is.False);
-            Assert.That(loki.Power, Is.EqualTo(4), "The Mistletoe Myth Moment.");
+            Assert.That(loki.Power, Is.EqualTo(5), "The Mistletoe Myth Moment.");
             a.O("NO17"); a.Pick(ach);
             Assert.That(ach.OnBoard, Is.False);
             MythicUnit d = a.D("NO17");
@@ -458,20 +458,21 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = new Arena();
             MythicUnit ally = a.Enemy("NO16");
+            a.M.Boost(ally, null, 1, "t"); // Thor 6, above Baldr's 5, so Zeus aims at Thor.
             MythicUnit baldr = a.O("NO21", 0, seat: 1);
             Assert.That(baldr.Ward, Is.True, "His Beloved passive Wards the first ally played here this round: himself.");
             a.M.DealDamage(null, 0, baldr, 5, DamageKind.Physical, DamageFlags.None, "t");
             a.M.Boost(baldr, null, 2, "t");
-            Assert.That(baldr.Power, Is.EqualTo(4));
+            Assert.That(baldr.Power, Is.EqualTo(5));
             a.O("GR01");
             Assert.That(a.Options, Is.EqualTo(new[] { baldr.Id }), "Must target Baldr.");
             Assert.That(a.Pending.ForcedBy, Is.EqualTo(baldr.Id));
             a.Pick(baldr);
             a.O("GR15");
-            Assert.That(ally.Power, Is.EqualTo(5), "Zeus's bolt aimed at the highest (Thor) is pulled to Baldr.");
+            Assert.That(ally.Power, Is.EqualTo(6), "Zeus's bolt aimed at the highest (Thor) is pulled to Baldr.");
             Assert.That(a.All(MythicEventKind.LaneEffectTriggered).Any(e => e.Status == "Taunt"), Is.True);
             a.O("GR19");
-            Assert.That(ally.Power, Is.EqualTo(4), "Area damage is not aimed, so the Oath doesn't pull it.");
+            Assert.That(ally.Power, Is.EqualTo(5), "Area damage is not aimed, so the Oath doesn't pull it.");
             a.NextRound();
             a.O("GR01");
             Assert.That(a.Offers(ally), Is.True, "The Oath lasted this round only.");
@@ -479,7 +480,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.M.SilenceUnit(baldr, null, "t");
             baldr.Ward = false;
             a.M.DealDamage(null, 0, baldr, 2, DamageKind.Physical, DamageFlags.None, "t");
-            Assert.That(baldr.Power, Is.EqualTo(2), "Silence turns Unchanging off.");
+            Assert.That(baldr.Power, Is.EqualTo(3), "Silence turns Unchanging off.");
         }
 
         [Test]
@@ -492,6 +493,35 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(x.Power, Is.EqualTo(2));
             Assert.That(y.Power, Is.EqualTo(4));
             Assert.That(far.Power, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GodPassTwentyFifthDecember()
+        {
+            // Falcon Cloak with no Hero to move: Freyja deals 3 herself.
+            var a = new Arena();
+            MythicUnit e = a.Enemy("NO15");
+            a.O("NO18");
+            Assert.That(a.Pending, Is.Not.Null, "She aims at an enemy instead.");
+            a.Pick(e);
+            Assert.That(e.Power, Is.EqualTo(2));
+
+            // Light of Asgard: heal every ally here 3, then Ward two other allies here.
+            var b = new Arena();
+            MythicUnit x = b.Ally("NO01"), y = b.Ally("NO02"), z = b.Ally("NO03");
+            x.Damage = 3;
+            MythicUnit baldr = b.D("NO21");
+            Assert.That(x.Damage, Is.EqualTo(0));
+            Assert.That(b.Pending.Max, Is.EqualTo(2));
+            Assert.That(b.Offers(baldr), Is.False, "Other allies only.");
+            b.Pick(y, z);
+            Assert.That(y.Ward && z.Ward, Is.True);
+
+            // Mistletoe deals 3 to a target that can be damaged.
+            var c = new Arena();
+            MythicUnit t = c.Enemy("NO15");
+            c.O("NO17"); c.Pick(t);
+            Assert.That(t.Power, Is.EqualTo(2));
         }
     }
 }

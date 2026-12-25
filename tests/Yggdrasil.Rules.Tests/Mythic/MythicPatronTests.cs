@@ -33,11 +33,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var m = new MythicMatch(MythicDecks.Match(MythicCatalog.Greek, MythicCatalog.Norse, 3, firstSeat: 0));
             Assert.That(m.Seats[0].Patrons, Is.EqualTo(new[] { MythicMatch.Athena, MythicMatch.Zeus }));
-            Assert.That(m.Seats[1].Patrons, Is.EqualTo(new[] { MythicMatch.Tyr, MythicMatch.Loki }));
+            Assert.That(m.Seats[1].Patrons, Is.EqualTo(new[] { MythicMatch.Hel, MythicMatch.Baldr }));
             Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(2), "The starter deck's two other Gods.");
             Assert.That(m.Seats[1].PantheonCount, Is.EqualTo(2));
-            Assert.That(m.Units.All(u => u.CardId == MythicCatalog.IllusionTokenId && u.Seat == 1 && u.Lane == 1), Is.True,
-                "Patrons are not units: no Power, nothing can target them. Only Loki's round 1 Illusion is on the board.");
+            Assert.That(m.Units, Is.Empty, "Patrons are not units: no Power, nothing can target them.");
             Assert.That(m.Seats.SelectMany(s => s.Hand.Concat(s.Deck)).Any(c => c.Card.IsGod), Is.False, "No Gods in decks or hands at the start.");
             Assert.That(MythicDecks.StarterPatrons(MythicCatalog.Roman), Is.EqualTo(new[] { MythicMatch.Jupiter, MythicMatch.Neptune }));
         }
@@ -324,7 +323,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             x.Damage = 3; y.Damage = 1;
             a.M.SilenceUnit(x, null, "t");
             a.NextRound();
-            Assert.That(x.Damage, Is.EqualTo(0));
+            Assert.That(x.Damage, Is.EqualTo(2), "Healer heals 1 (25 Dec 2026).");
             Assert.That(x.IsSilenced, Is.False);
             Assert.That(y.Damage, Is.EqualTo(1));
         }
@@ -354,7 +353,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         {
             var a = WithPatron(0, 0, MythicMatch.Odin);
             a.O("NO10");
-            Assert.That(a.All(MythicEventKind.Boosted).Any(e => e.Ability == "Valhalla" && e.Amount == 3), Is.True);
+            Assert.That(a.All(MythicEventKind.Boosted).Any(e => e.Ability == "Valhalla" && e.Amount == 2), Is.True);
             a.M.ClearBoardForTest();
             MythicUnit h1 = a.Ally("NO12"), h2 = a.Ally("NO11"), human = a.Ally("NO03");
             int hand = a.M.Seats[0].Hand.Count;
@@ -389,11 +388,14 @@ namespace Yggdrasil.Rules.Tests.Mythic
             var a = WithPatron(0, 1, MythicMatch.Tyr);
             MythicUnit x = a.Ally("NO12", 1);
             Hit(a, 1, x, 3);
-            Hit(a, 1, x, 1);
             Assert.That(x.Damage, Is.EqualTo(2));
+            Hit(a, 1, x, 1);
+            Assert.That(x.Damage, Is.EqualTo(3), "Never below 1: a 1-damage hit stays 1.");
+            Assert.That(a.All(MythicEventKind.PatronPassive).Count(e => e.CardId == MythicMatch.Tyr), Is.EqualTo(1), "Tyr fires only when he takes something off.");
             x.Ward = true;
             Hit(a, 1, x, 1);
-            Assert.That(x.Ward, Is.True, "A hit Tyr cancels leaves Ward in place.");
+            Assert.That(x.Ward, Is.False, "Tyr no longer cancels a hit, so Ward takes it.");
+            Assert.That(x.Damage, Is.EqualTo(3));
         }
 
         [Test]
@@ -526,7 +528,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             MythicUnit x = a.Ally("RO09"), y = a.Ally("RO10"), far = a.Ally("RO12", 1);
             x.Damage = 4; y.Damage = 1; far.Damage = 1;
             a.NextRound();
-            Assert.That(x.Damage, Is.EqualTo(1));
+            Assert.That(x.Damage, Is.EqualTo(3), "Sacred Hearth heals 1 (25 Dec 2026).");
             Assert.That(y.Damage, Is.EqualTo(0));
             Assert.That(far.Damage, Is.EqualTo(1));
         }

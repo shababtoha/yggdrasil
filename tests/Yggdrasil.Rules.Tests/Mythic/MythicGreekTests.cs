@@ -315,7 +315,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void ZeusThunderboltFindsTheHighestInEitherLaneAndOathKeeperWards()
         {
             var a = new Arena();
-            MythicUnit small = a.Enemy("NO02", 0), big = a.Enemy("NO19", 1);
+            MythicUnit small = a.Enemy("NO02", 0), big = a.Enemy("NO18", 1);
             a.O("GR15");
             Assert.That(big.OnBoard, Is.False);
             Assert.That(small.Power, Is.EqualTo(2));
@@ -335,9 +335,10 @@ namespace Yggdrasil.Rules.Tests.Mythic
         public void PoseidonFloodsTheEnemySideForTwoRoundsAndCalmSeasMovesWithWard()
         {
             var a = new Arena();
-            MythicUnit e = a.Enemy("NO09"), mine = a.Ally("GR01");
+            MythicUnit e = a.Enemy("NO15"), mine = a.Ally("GR01");
             a.O("GR16");
-            Assert.That(e.Power, Is.EqualTo(4), "Nothing happens now.");
+            Assert.That(e.Power, Is.EqualTo(4), "Tidal Wave deals 1 Water to every enemy here now.");
+            Assert.That(mine.Power, Is.EqualTo(3));
             a.NextRound();
             Assert.That(e.Power, Is.EqualTo(3));
             Assert.That(mine.Power, Is.EqualTo(3), "Only the enemy side floods.");
@@ -377,7 +378,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             Assert.That(b.Pending.Kind, Is.EqualTo(ChoiceKind.FallenUnit));
             b.PickIds(dead.Id);
             MythicUnit back = b.M.Units.First(u => u.CardId == "GR10");
-            Assert.That(back.Power, Is.EqualTo(2));
+            Assert.That(back.Power, Is.EqualTo(4));
             Assert.That(back.Ward, Is.True, "Orpheus Looks Back.");
             Assert.That(hades.OnBoard, Is.True);
         }
@@ -392,7 +393,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             a.Pick(x, y);
             Assert.That(x.Lane == 1 && y.Lane == 1 && z.Lane == 0, Is.True, "Only the two chosen move.");
             a.M.DealDamage(null, 1, at, 4, DamageKind.Arcane, DamageFlags.None, "t");
-            Assert.That(at.Power, Is.EqualTo(2), "Aegis halves all damage.");
+            Assert.That(at.Power, Is.EqualTo(3), "Aegis halves all damage.");
             MythicUnit p = a.Ally("GR05");
             a.D("GR17"); a.Pick(p, at);
             Assert.That(p.Armor == 1 && p.IsAnchored, Is.True);

@@ -22,11 +22,12 @@ namespace Yggdrasil.Rules.Mythic
         public int PoseidonEveryRounds = 3, PoseidonDamage = 1;
         public int HadesBoost = 1;
         public int AthenaReduction = 1;
-        public int ApolloHeal = 3;
+        public int ApolloHeal = 1;
         public int ArtemisBonus = 2;
-        public int OdinHeroBoost = 3;
+        public int OdinHeroBoost = 2;
         public int ThorDamage = 1, ThorMaxHits = 3;
-        public int TyrReduction = 1;
+        /// <summary>Tyr reduces each hit on an ally in his lane by this much, but never below TyrFloor damage.</summary>
+        public int TyrReduction = 1, TyrFloor = 1;
         public int FreyjaBoost = 2, FreyjaPerAlly = 2;
         public int HelDamage = 2;
         public int LokiMaxIllusions = 3;
@@ -36,7 +37,7 @@ namespace Yggdrasil.Rules.Mythic
         public int MarsUltorBoost = 1;
         public int MinervaDamage = 1;
         public int NeptuneBoost = 1, NeptunePerRoman = 2;
-        public int VestaHeal = 3;
+        public int VestaHeal = 1;
         /// <summary>Janus's Beginnings: every JanusEveryRounds rounds, Boost the weakest non-God ally in his lane; each ally at most JanusPerAlly times.</summary>
         public int JanusEveryRounds = 3, JanusBoost = 1, JanusPerAlly = 1;
 
@@ -185,7 +186,7 @@ namespace Yggdrasil.Rules.Mythic
             return bonus;
         }
 
-        /// <summary>Reduction for the target's lane: Athena's first hit each round (not spent on a hit Ward will block), Tyr every hit.</summary>
+        /// <summary>Reduction for the target's lane: Athena's first hit each round (not spent on a hit Ward will block), Tyr every hit (never below 1).</summary>
         int PatronDamageReduction(MythicUnit target, int remaining, bool wardBlocks)
         {
             if (remaining <= 0) return 0;
@@ -196,11 +197,12 @@ namespace Yggdrasil.Rules.Mythic
                 PassiveFired(s, lane, Athena, "the hit on " + target.Name + " is reduced by " + rules.AthenaReduction + ".", rules.AthenaReduction, target.Id);
                 reduction += rules.AthenaReduction;
             }
-            // Tyr applies to every hit, even one Ward would block, so a hit he cancels doesn't strip Ward.
-            if (PassiveIn(s, lane, Tyr))
+            // Tyr applies to every hit, even one Ward would block, but never takes a hit below TyrFloor.
+            int tyrCut = Math.Min(rules.TyrReduction, remaining - reduction - rules.TyrFloor);
+            if (tyrCut > 0 && PassiveIn(s, lane, Tyr))
             {
-                PassiveFired(s, lane, Tyr, "the hit on " + target.Name + " is reduced by " + rules.TyrReduction + ".", rules.TyrReduction, target.Id);
-                reduction += rules.TyrReduction;
+                PassiveFired(s, lane, Tyr, "the hit on " + target.Name + " is reduced by " + tyrCut + ".", tyrCut, target.Id);
+                reduction += tyrCut;
             }
             return reduction;
         }

@@ -46,8 +46,8 @@ namespace Yggdrasil.Rules.Tests.Mythic
             List<string> sixHeroes = deck.Where(id => MythicCatalog.Get(id).Class != CardClass.Human).Concat(new[] { "RO12", "RO13", "RO14" })
                 .Concat(deck.Where(id => MythicCatalog.Get(id).Class == CardClass.Human).Take(7)).ToList();
             Assert.That(MythicDecks.CheckDeck(sixHeroes, RomanPatrons), Does.StartWith("Too many Heroes: at most 5"));
-            List<string> fourGods = deck.Skip(2).Concat(new[] { MythicMatch.Minerva, MythicMatch.Janus }).ToList();
-            Assert.That(MythicDecks.CheckDeck(fourGods, RomanPatrons), Does.StartWith("Too many Gods: at most 3"));
+            List<string> threeGods = deck.Skip(1).Append(MythicMatch.Minerva).ToList();
+            Assert.That(MythicDecks.CheckDeck(threeGods, RomanPatrons), Does.StartWith("Too many Gods: at most 2"));
             Assert.That(MythicDecks.CountDeck(deck), Is.EqualTo((2, 3, 10)));
             Assert.That(MythicDecks.CheckDeck(deck.Take(14).Append(MythicCatalog.IllusionTokenId).ToList(), RomanPatrons), Does.Contain("can't be in a deck"));
             Assert.That(MythicDecks.CheckDeck(deck, new[] { "GR15", "GR17" }), Does.Contain("ROMAN"));
@@ -59,6 +59,9 @@ namespace Yggdrasil.Rules.Tests.Mythic
             List<string> deck = RomanDeck();
             var rules = new MythicDeckRules { MaxGods = 1 };
             Assert.That(MythicDecks.CheckDeck(deck, RomanPatrons, rules), Does.StartWith("Too many Gods: at most 1"));
+            rules = new MythicDeckRules { MinGods = 3, MaxGods = 3 };
+            Assert.That(MythicDecks.CheckDeck(deck, RomanPatrons, rules), Does.StartWith("Too few Gods: at least 3"));
+            Assert.That(new MythicDeckRules().MinGods, Is.EqualTo(0));
             rules = new MythicDeckRules { MaxHumans = 12, MaxHeroes = null };
             Assert.That(MythicDecks.CheckDeck(deck, RomanPatrons, rules), Is.Null);
             rules = new MythicDeckRules { DeckSize = 14 };

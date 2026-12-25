@@ -44,7 +44,9 @@ namespace Yggdrasil.Rules.Mythic
         public int? DeckSize = 15;
         public int HumanCopies = 2, HeroCopies = 1, GodCopies = 1;
         /// <summary>Most cards of each type a deck may hold. Gods count without the two patrons; heroes are the demigods. Null: no limit.</summary>
-        public int? MaxGods = 3, MaxHeroes = 5, MaxHumans = 10;
+        public int? MaxGods = 2, MaxHeroes = 5, MaxHumans = 10;
+        /// <summary>Fewest Gods a deck must hold besides the patrons. 0: no minimum.</summary>
+        public int MinGods = 0;
         /// <summary>Fewest mortals a deck needs, so there is an opening hand to draw.</summary>
         public int MinMortals = 5;
         public int OpeningHand = 5;

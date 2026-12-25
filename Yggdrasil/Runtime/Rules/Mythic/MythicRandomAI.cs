@@ -165,6 +165,7 @@ namespace Yggdrasil.Rules.Mythic
                 else if (card.Class == CardClass.Hero) heroes += group.Count();
                 else humans += group.Count();
             }
+            if (gods < rules.MinGods) return "Too few Gods: at least " + rules.MinGods + " besides the patrons (this deck has " + gods + ").";
             if (rules.MaxGods.HasValue && gods > rules.MaxGods.Value) return "Too many Gods: at most " + rules.MaxGods.Value + " besides the patrons (this deck has " + gods + ").";
             if (rules.MaxHeroes.HasValue && heroes > rules.MaxHeroes.Value) return "Too many Heroes: at most " + rules.MaxHeroes.Value + " (this deck has " + heroes + ").";
             if (rules.MaxHumans.HasValue && humans > rules.MaxHumans.Value) return "Too many Mortals: at most " + rules.MaxHumans.Value + " (this deck has " + humans + ").";

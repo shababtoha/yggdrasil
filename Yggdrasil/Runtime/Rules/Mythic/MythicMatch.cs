@@ -29,6 +29,28 @@ namespace Yggdrasil.Rules.Mythic
         public bool ShuffleDecks = true;
         /// <summary>God system switches and passive numbers. Null uses the defaults.</summary>
         public MythicGodRules GodRules = new MythicGodRules();
+        /// <summary>Deck building and opening hand numbers. Null uses the defaults.</summary>
+        public MythicDeckRules DeckRules = new MythicDeckRules();
+    }
+
+    /// <summary>
+    /// Deck building and opening hand numbers. Kept on the setup so a replay uses the values the match was played with.
+    /// A player-built deck is <see cref="DeckSize"/> cards of one faction: mortals and any Gods other than the two patrons.
+    /// Mortals form the draw pile; the Gods stay out of it and come only through Divine Favour.
+    /// </summary>
+    public sealed class MythicDeckRules
+    {
+        public int DeckSize = 15;
+        public int HumanCopies = 2, HeroCopies = 1, GodCopies = 1;
+        /// <summary>Most cards of each type a deck may hold. Gods count without the two patrons; heroes are the demigods. Null: no limit.</summary>
+        public int? MaxGods = 3, MaxHeroes = 5, MaxHumans = 10;
+        /// <summary>Fewest mortals a deck needs, so there is an opening hand to draw.</summary>
+        public int MinMortals = 5;
+        public int OpeningHand = 5;
+        /// <summary>The opening deal swaps in cards costing CheapCardCost or less until the hand has this many, when the deck has them.</summary>
+        public int CheapCardsInOpening = 2, CheapCardCost = 3;
+
+        public static MythicDeckRules Default => new MythicDeckRules();
     }
 
     public sealed class MythicSeat
@@ -113,9 +135,11 @@ namespace Yggdrasil.Rules.Mythic
         public const int MaxSavedEnergy = 2;
         public const int RoundsToWin = 5;
         public const int MaxRounds = 9;
+        /// <summary>Default opening hand; a match uses <see cref="MythicDeckRules.OpeningHand"/>.</summary>
         public const int OpeningHand = 5;
         public const int CheapCardCost = 3;
         public const int CheapCardsInOpening = 2;
+        public MythicDeckRules DeckRules => Setup.DeckRules ?? MythicDeckRules.Default;
         public const int ArmorCap = 3;
         public const int StrikeBonusCap = 2;
 
@@ -174,7 +198,8 @@ namespace Yggdrasil.Rules.Mythic
                 if (patronError != null) return "Seat " + s + ": " + patronError;
                 string deckGodsError = ValidateDeckGods(seat.Gods, seat.DeckGods);
                 if (deckGodsError != null) return "Seat " + s + ": " + deckGodsError;
-                if (seat.Deck.Count < OpeningHand) return "Seat " + s + " needs at least " + OpeningHand + " cards in the deck.";
+                int opening = (setup.DeckRules ?? MythicDeckRules.Default).OpeningHand;
+                if (seat.Deck.Count < opening) return "Seat " + s + " needs at least " + opening + " cards in the deck.";
                 foreach (IGrouping<string, string> group in seat.Deck.GroupBy(id => id))
                 {
                     if (!MythicCatalog.TryGet(group.Key, out MythicCard card) || !card.IsMortal || card.IsToken)
@@ -406,13 +431,15 @@ namespace Yggdrasil.Rules.Mythic
 
         void DealOpening(MythicSeat seat)
         {
-            for (int i = 0; i < OpeningHand && seat.Deck.Count > 0; i++) DrawCard(seat, false);
+            MythicDeckRules rules = DeckRules;
+            int cheapCost = rules.CheapCardCost;
+            for (int i = 0; i < rules.OpeningHand && seat.Deck.Count > 0; i++) DrawCard(seat, false);
             // Opening deal guarantee: at least two cards that cost 3 or less, when the deck has them.
-            while (seat.Hand.Count(c => c.Card.Cost <= CheapCardCost) < CheapCardsInOpening)
+            while (seat.Hand.Count(c => c.Card.Cost <= cheapCost) < rules.CheapCardsInOpening && seat.Hand.Any(c => c.Card.Cost > cheapCost))
             {
-                List<MythicHandCard> cheap = seat.Deck.FindAll(c => c.Card.Cost <= CheapCardCost);
+                List<MythicHandCard> cheap = seat.Deck.FindAll(c => c.Card.Cost <= cheapCost);
                 if (cheap.Count == 0) break;
-                MythicHandCard swapOut = seat.Hand.Where(c => c.Card.Cost > CheapCardCost).OrderByDescending(c => c.Card.Cost).ThenBy(c => c.InstanceId).First();
+                MythicHandCard swapOut = seat.Hand.Where(c => c.Card.Cost > cheapCost).OrderByDescending(c => c.Card.Cost).ThenBy(c => c.InstanceId).First();
                 MythicHandCard swapIn = cheap[random.Next(cheap.Count)];
                 seat.Hand.Remove(swapOut);
                 seat.Deck.Remove(swapIn);

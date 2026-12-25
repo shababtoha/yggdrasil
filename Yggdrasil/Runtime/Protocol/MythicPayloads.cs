@@ -25,6 +25,11 @@ namespace Yggdrasil.Protocol
         /// Null (not sent): every other God of the faction. The server checks these against the player's collection.
         /// </summary>
         public string[]? DeckGods { get; set; }
+        /// <summary>
+        /// The player-built deck the player brings (card ids, 15 by default): mortals and any Gods other than the patrons.
+        /// When sent, DeckGods is left out: the deck's Gods are the Divine Favour pantheon. Null: the faction's starter deck.
+        /// </summary>
+        public string[]? Deck { get; set; }
     }
 
     public sealed class V3ChoosePayload

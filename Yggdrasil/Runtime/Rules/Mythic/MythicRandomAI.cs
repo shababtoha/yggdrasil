@@ -95,6 +95,70 @@ namespace Yggdrasil.Rules.Mythic
             return deck;
         }
 
+        /// <summary>
+        /// Checks a player-built deck against <paramref name="rules"/> (defaults if null): exactly DeckSize cards of the patrons'
+        /// faction, copy limits, no tokens, no patrons, enough mortals and at most MaxGods other Gods. Returns an error or null.
+        /// Whether the player owns the cards is the server's check.
+        /// </summary>
+        public static string CheckDeck(IList<string> cards, IList<string> patrons, MythicDeckRules rules = null)
+        {
+            rules = rules ?? MythicDeckRules.Default;
+            string patronError = MythicMatch.ValidatePatrons(patrons);
+            if (patronError != null) return patronError;
+            if (cards == null || cards.Count != rules.DeckSize) return "A deck has exactly " + rules.DeckSize + " cards (this one has " + (cards?.Count ?? 0) + ").";
+            string faction = MythicCatalog.Get(patrons[0]).Faction;
+            int gods = 0, heroes = 0, humans = 0;
+            foreach (IGrouping<string, string> group in cards.GroupBy(id => id))
+            {
+                if (!MythicCatalog.TryGet(group.Key, out MythicCard card) || card.IsToken) return group.Key + " can't be in a deck.";
+                if (card.Faction != faction) return card.Name + " is " + card.Faction + "; this deck is " + faction + ".";
+                if (patrons.Contains(card.Id)) return card.Name + " is a patron, so it can't also be in the deck.";
+                int limit = card.IsGod ? rules.GodCopies : card.Class == CardClass.Human ? rules.HumanCopies : rules.HeroCopies;
+                if (group.Count() > limit) return "At most " + limit + " " + card.Name + ".";
+                if (card.IsGod) gods += group.Count();
+                else if (card.Class == CardClass.Hero) heroes += group.Count();
+                else humans += group.Count();
+            }
+            if (rules.MaxGods.HasValue && gods > rules.MaxGods.Value) return "Too many Gods: at most " + rules.MaxGods.Value + " besides the patrons (this deck has " + gods + ").";
+            if (rules.MaxHeroes.HasValue && heroes > rules.MaxHeroes.Value) return "Too many Heroes: at most " + rules.MaxHeroes.Value + " (this deck has " + heroes + ").";
+            if (rules.MaxHumans.HasValue && humans > rules.MaxHumans.Value) return "Too many Humans: at most " + rules.MaxHumans.Value + " (this deck has " + humans + ").";
+            int mortals = heroes + humans;
+            int minMortals = Math.Max(rules.MinMortals, rules.OpeningHand);
+            if (mortals < minMortals) return "Too few Humans and Heroes: at least " + minMortals + " (this deck has " + mortals + ").";
+            return null;
+        }
+
+        /// <summary>How many Gods, Heroes and Humans a deck list holds, for a deck screen's counters. Unknown ids are skipped.</summary>
+        public static (int Gods, int Heroes, int Humans) CountDeck(IEnumerable<string> cards)
+        {
+            int gods = 0, heroes = 0, humans = 0;
+            foreach (string id in cards ?? Enumerable.Empty<string>())
+            {
+                if (!MythicCatalog.TryGet(id, out MythicCard card)) continue;
+                if (card.IsGod) gods++;
+                else if (card.Class == CardClass.Hero) heroes++;
+                else if (card.Class == CardClass.Human) humans++;
+            }
+            return (gods, heroes, humans);
+        }
+
+        /// <summary>
+        /// A seat from a checked player-built deck: mortals become the draw pile, the other Gods the Divine Favour pantheon.
+        /// Throws ArgumentException when <see cref="CheckDeck"/> fails.
+        /// </summary>
+        public static MythicSeatSetup FromDeck(IList<string> cards, IList<string> patrons, string name = null, MythicDeckRules rules = null)
+        {
+            string error = CheckDeck(cards, patrons, rules);
+            if (error != null) throw new ArgumentException(error, nameof(cards));
+            return new MythicSeatSetup
+            {
+                Name = name ?? "",
+                Deck = cards.Where(id => !MythicCatalog.Get(id).IsGod).ToList(),
+                Gods = patrons.ToList(),
+                DeckGods = cards.Where(id => MythicCatalog.Get(id).IsGod).ToList(),
+            };
+        }
+
         public static MythicSeatSetup Starter(string faction, string name = null) =>
             new MythicSeatSetup { Name = name ?? faction, Deck = StarterDeck(faction), Gods = DefaultGods(faction).ToList() };
 

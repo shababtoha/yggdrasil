@@ -142,5 +142,27 @@ namespace Yggdrasil.Protocol.Tests
             Assert.Contains(MythicProtocol.State(match, 0).Seats![0].Hand!, c => c.CardId == favour.CardId);
             Assert.DoesNotContain(forOpponent.Seats![0].Hand!, c => c.CardId == favour.CardId);
         }
+
+        [Fact]
+        public void APlayerBuiltDeckMakesTheSeat()
+        {
+            var norse = MythicCatalog.Mortals(MythicCatalog.Norse);
+            var deck = norse.Where(c => c.Class == CardClass.Human).Take(5).SelectMany(c => new[] { c.Id, c.Id })
+                .Concat(norse.Where(c => c.Class == CardClass.Hero).Take(4).Select(c => c.Id)).Append("NO16").ToArray();
+            var payload = new V3PatronPicksPayload { Offense = "NO19", Defense = "NO17", Deck = deck };
+            V3PatronPicksPayload? back = Protocol.Deserialize(Protocol.Serialize(Envelope.Command(Msg.V3Patrons, payload, "d1")))!.ReadPayload<V3PatronPicksPayload>();
+            Assert.True(MythicProtocol.TrySeat(back!, "P1", null, out MythicSeatSetup? seat, out string? error), error);
+            Assert.Equal(14, seat!.Deck.Count);
+            Assert.Equal(new[] { "NO16" }, seat.DeckGods);
+            Assert.Equal(new[] { "NO19", "NO17" }, seat.Gods);
+
+            Assert.False(MythicProtocol.TrySeat(new V3PatronPicksPayload { Offense = "NO19", Defense = "NO17", Deck = deck.Take(10).ToArray() }, "P1", null, out _, out error));
+            Assert.Contains("exactly 15", error);
+            Assert.False(MythicProtocol.TrySeat(new V3PatronPicksPayload { Offense = "NO19", Defense = "NO17", Deck = deck, DeckGods = new[] { "NO16" } }, "P1", null, out _, out _));
+
+            Assert.True(MythicProtocol.TrySeat(new V3PatronPicksPayload { Offense = "NO19", Defense = "NO17" }, "P1", null, out seat, out error), error);
+            Assert.Null(seat!.DeckGods);
+            Assert.Equal(MythicDecks.StarterDeck(MythicCatalog.Norse), seat.Deck);
+        }
     }
 }

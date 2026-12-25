@@ -98,6 +98,15 @@ namespace Yggdrasil.Protocol.Tests
             Assert.False(MythicProtocol.TryPatrons(new V3PatronPicksPayload { Offense = "NO18", Defense = "RO15" }, out _, out error));
             Assert.Contains("one faction", error);
             Assert.False(MythicProtocol.TryPatrons(new V3PatronPicksPayload { Offense = "NO18" }, out _, out _));
+
+            var withDeck = new V3PatronPicksPayload { Offense = "NO18", Defense = "NO15", DeckGods = new[] { "NO16", "NO20" } };
+            V3PatronPicksPayload? back = Protocol.Deserialize(Protocol.Serialize(Envelope.Command(Msg.V3Patrons, withDeck, "p2")))!.ReadPayload<V3PatronPicksPayload>();
+            Assert.True(MythicProtocol.TryPatrons(back!, out _, out var deckGods, out error), error);
+            Assert.Equal(new[] { "NO16", "NO20" }, deckGods);
+            Assert.True(MythicProtocol.TryPatrons(picks!, out _, out deckGods, out _));
+            Assert.Null(deckGods);
+            Assert.False(MythicProtocol.TryPatrons(new V3PatronPicksPayload { Offense = "NO18", Defense = "NO15", DeckGods = new[] { "NO18" } }, out _, out _, out error));
+            Assert.Contains("patron", error);
             V3PatronPicksPayload starter = MythicProtocol.StarterPatrons(MythicCatalog.Greek);
             Assert.Equal("GR17", starter.Offense);
             Assert.Equal("GR15", starter.Defense);

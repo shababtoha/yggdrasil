@@ -44,7 +44,7 @@ namespace Yggdrasil.Protocol
 
         private static global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] V3PatronPicksPayloadPropInit(global::System.Text.Json.JsonSerializerOptions options)
         {
-            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[2];
+            var properties = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfo[3];
 
             var info0 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string>
             {
@@ -84,6 +84,25 @@ namespace Yggdrasil.Protocol
             
             properties[1] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string>(options, info1);
 
+            var info2 = new global::System.Text.Json.Serialization.Metadata.JsonPropertyInfoValues<string[]>
+            {
+                IsProperty = true,
+                IsPublic = true,
+                IsVirtual = false,
+                DeclaringType = typeof(global::Yggdrasil.Protocol.V3PatronPicksPayload),
+                Converter = null,
+                Getter = static obj => ((global::Yggdrasil.Protocol.V3PatronPicksPayload)obj).DeckGods,
+                Setter = static (obj, value) => ((global::Yggdrasil.Protocol.V3PatronPicksPayload)obj).DeckGods = value!,
+                IgnoreCondition = null,
+                HasJsonInclude = false,
+                IsExtensionData = false,
+                NumberHandling = null,
+                PropertyName = "DeckGods",
+                JsonPropertyName = null
+            };
+            
+            properties[2] = global::System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreatePropertyInfo<string[]>(options, info2);
+
             return properties;
         }
 
@@ -108,6 +127,12 @@ namespace Yggdrasil.Protocol
             if (__value_Defense != null)
             {
                 writer.WriteString(PropName_defense, __value_Defense);
+            }
+            string[] __value_DeckGods = ((global::Yggdrasil.Protocol.V3PatronPicksPayload)value).DeckGods;
+            if (__value_DeckGods != null)
+            {
+                writer.WritePropertyName(PropName_deckGods);
+                StringArraySerializeHandler(writer, __value_DeckGods);
             }
 
             writer.WriteEndObject();

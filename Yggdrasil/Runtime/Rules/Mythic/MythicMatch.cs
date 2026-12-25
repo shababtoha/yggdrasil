@@ -11,8 +11,13 @@ namespace Yggdrasil.Rules.Mythic
         /// <summary>Mortal card ids (Humans and Heroes). At most 2 copies of a Human and 1 of a Hero.</summary>
         public List<string> Deck = new List<string>();
         /// <summary>The two patron Gods, of one faction: [0] is placed in the Offense lane, [1] in the Defense lane.
-        /// The faction's other Gods become the seat's pantheon (see Divine Favour).</summary>
+        /// The seat's pantheon for Divine Favour is <see cref="DeckGods"/>.</summary>
         public List<string> Gods = new List<string>();
+        /// <summary>
+        /// The other Gods the player put in their deck: Divine Favour gives only these, at random. Patrons don't count.
+        /// Empty: no Favour for this seat. Null (no deck list given): every other God of the patrons' faction.
+        /// </summary>
+        public List<string> DeckGods;
     }
 
     public sealed class MythicSetup
@@ -167,6 +172,8 @@ namespace Yggdrasil.Rules.Mythic
                 if (seat == null || seat.Deck == null || seat.Gods == null) return "Seat " + s + " is missing a deck or Gods.";
                 string patronError = ValidatePatrons(seat.Gods);
                 if (patronError != null) return "Seat " + s + ": " + patronError;
+                string deckGodsError = ValidateDeckGods(seat.Gods, seat.DeckGods);
+                if (deckGodsError != null) return "Seat " + s + ": " + deckGodsError;
                 if (seat.Deck.Count < OpeningHand) return "Seat " + s + " needs at least " + OpeningHand + " cards in the deck.";
                 foreach (IGrouping<string, string> group in seat.Deck.GroupBy(id => id))
                 {

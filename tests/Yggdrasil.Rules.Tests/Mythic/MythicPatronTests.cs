@@ -119,6 +119,46 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
+        public void DivineFavourGivesOnlyGodsFromTheDeck()
+        {
+            var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0);
+            setup.Seats[0].DeckGods = new List<string> { MythicMatch.Mars };
+            var m = new MythicMatch(setup);
+            Assert.That(m.Seats[0].PantheonCount, Is.EqualTo(1));
+            for (int i = 0; i < 2; i++) LoseRoundAsSeatZero(m);
+            Assert.That(m.Seats[0].Hand.Where(c => c.Card.IsGod).Select(c => c.CardId), Is.EqualTo(new[] { MythicMatch.Mars }));
+            Assert.That(m.Seats[0].FavoursReceived, Is.EqualTo(1), "Nothing left to give after Mars: no Favour.");
+            Assert.That(m.Events.Count(e => e.Kind == MythicEventKind.DivineFavour), Is.EqualTo(1));
+            Assert.That(MythicSnapshot.For(m, 0).Seats[0].FavoursLeft, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ADeckWithNoOtherGodsGetsNoFavour()
+        {
+            var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0);
+            setup.Seats[0].DeckGods = new List<string>();
+            var m = new MythicMatch(setup);
+            LoseRoundAsSeatZero(m);
+            Assert.That(m.Seats[0].FavoursReceived, Is.EqualTo(0));
+            Assert.That(m.Seats[0].Hand.Any(c => c.Card.IsGod), Is.False);
+        }
+
+        [Test]
+        public void DeckGodsAreValidated()
+        {
+            var patrons = new[] { MythicMatch.Jupiter, MythicMatch.Neptune };
+            Assert.That(MythicMatch.ValidateDeckGods(patrons, null), Is.Null);
+            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Mars, MythicMatch.Vesta }), Is.Null);
+            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Zeus }), Does.Contain("faction"));
+            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Jupiter }), Does.Contain("patron"));
+            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { MythicMatch.Mars, MythicMatch.Mars }), Does.Contain("once"));
+            Assert.That(MythicMatch.ValidateDeckGods(patrons, new[] { "RO01" }), Does.Contain("not a God"));
+            var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9);
+            setup.Seats[1].DeckGods = new List<string> { MythicMatch.Odin };
+            Assert.That(MythicMatch.Validate(setup), Does.StartWith("Seat 1"));
+        }
+
+        [Test]
         public void DivineFavourCanBeTurnedOff()
         {
             var setup = MythicDecks.Match(MythicCatalog.Roman, MythicCatalog.Greek, 9, firstSeat: 0);

@@ -303,16 +303,23 @@ namespace Yggdrasil.Rules.Tests.Mythic
             r.Boost = 5;
             MythicUnit e = a.Enemy("NO16"); e.Boost = 1;
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2));
+            MythicCard card = MythicCatalog.Get("RO17");
+            Assert.That((card.Cost, card.Power), Is.EqualTo((6, 4)));
+            MythicUnit other = a.Ally("RO02");
             MythicUnit mars = a.O("RO17");
+            Assert.That(a.Pending.Max, Is.EqualTo(1), "Call to War Boosts one other Roman.");
             a.Pick(r);
+            Assert.That(r.Boost, Is.EqualTo(6));
+            Assert.That(other.Boost, Is.EqualTo(0));
             Assert.That(a.M.StrikeBonus(r), Is.EqualTo(2), "Father of Rome is gone: the cap stays 2.");
             a.D("RO17");
-            a.Pick(r, mars);
+            Assert.That(a.Pending.Max, Is.EqualTo(1), "Gradivus arms one Roman.");
+            a.Pick(r);
             Assert.That(r.Armor, Is.EqualTo(1));
+            Assert.That(mars.Armor + other.Armor, Is.EqualTo(0));
             a.Pick(e);
             Assert.That(e.Power, Is.EqualTo(2), "Strike 1 + 2, +1 from Mars's Gradivus passive.");
-            a.Pick(e);
-            Assert.That(e.Power, Is.EqualTo(0), "Mars has no Boost: Strike 1, +1 Gradivus.");
+            Assert.That(a.Pending, Is.Null, "Only one Roman strikes.");
             Assert.That(a.All(MythicEventKind.PatronPassive).Any(x => x.CardId == "RO17" && x.Status == "Unit"), Is.True);
         }
 

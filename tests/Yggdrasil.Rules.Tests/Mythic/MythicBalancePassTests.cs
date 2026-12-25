@@ -87,13 +87,13 @@ namespace Yggdrasil.Rules.Tests.Mythic
         }
 
         [Test]
-        public void MarsCallsTwoAndRaiderStrikesForOne()
+        public void MarsCallsOneAndRaiderStrikesForOne()
         {
             var a = new Arena();
             a.Ally("RO01"); a.Ally("RO02"); a.Ally("RO06");
             a.O("RO17");
-            Assert.That(a.M.Pending.Max, Is.EqualTo(2));
-            Assert.That(a.M.Pending.Min, Is.EqualTo(2));
+            Assert.That(a.M.Pending.Max, Is.EqualTo(1), "Balance 25 Dec 2026: Call to War Boosts one Roman.");
+            Assert.That(a.M.Pending.Min, Is.EqualTo(1));
 
             var b = new Arena();
             MythicUnit e = b.Enemy("GR12");

@@ -382,9 +382,9 @@ namespace Yggdrasil.Rules.Mythic
                 .D("Jupiter's Eagle", "Give two Romans here Ward.")
                 .G("Optimus Maximus", "The first Roman played here each round gets Boost 1.")
                 .M("Best and greatest king of the gods.", "Lightning Immunity, Destroy.").LightningResistance = 1;
-            Add(new MythicCard("RO17", "Mars", Roman, CardClass.God, 5, 5))
-                .O("Call to War", "Boost two other Romans here 1.")
-                .D("Gradivus", "Two Romans here get Armor 1 through next round; each makes its Strike 1.")
+            Add(new MythicCard("RO17", "Mars", Roman, CardClass.God, 6, 4))
+                .O("Call to War", "Boost another Roman here 1.")
+                .D("Gradivus", "A Roman here gets Armor 1 through next round and makes its Strike 1.")
                 .G("Gradivus", "Romans here deal 1 more damage. Mars Ultor: when a Roman here falls, Boost your strongest Roman here 1.")
                 .M("God of war, father of Romulus and Remus.", "Kill Mars, spread damage.");
             Add(new MythicCard("RO18", "Minerva", Roman, CardClass.God, 4, 4))

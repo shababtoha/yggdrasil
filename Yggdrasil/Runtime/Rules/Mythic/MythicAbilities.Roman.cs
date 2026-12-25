@@ -189,11 +189,11 @@ namespace Yggdrasil.Rules.Mythic
         }
 
         static IEnumerable<ChoiceRequest> MarsO(AbilityContext c) =>
-            BoostOne(c, "Call to War: Boost two other Romans here 1.", u => u.IsRoman, 1, includeSelf: false, max: 2);
+            BoostOne(c, "Call to War: Boost another Roman here 1.", u => u.IsRoman, 1, includeSelf: false, max: 1);
 
         static IEnumerable<ChoiceRequest> MarsD(AbilityContext c)
         {
-            yield return c.AskAlly("Gradivus: two Romans here get Armor 1; each makes its Strike 1.", "Armor", u => u.IsRoman, max: 2);
+            yield return c.AskAlly("Gradivus: a Roman here gets Armor 1 and makes its Strike 1.", "Armor", u => u.IsRoman, max: 1);
             List<MythicUnit> chosen = c.Picked;
             foreach (MythicUnit u in chosen) c.M.GiveArmor(u, c.Me, 1, c.Ability);
             foreach (MythicUnit u in chosen)

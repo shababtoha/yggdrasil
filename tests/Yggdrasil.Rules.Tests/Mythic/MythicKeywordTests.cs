@@ -24,7 +24,7 @@ namespace Yggdrasil.Rules.Tests.Mythic
             ["RO01"] = ("Legionary", 2, 2), ["RO02"] = ("Velites", 1, 2), ["RO03"] = ("Scorpio Crew", 3, 2), ["RO04"] = ("Capsarius", 2, 2),
             ["RO05"] = ("Aquilifer", 2, 2), ["RO06"] = ("Augur", 1, 1), ["RO07"] = ("Vestal Attendant", 2, 2), ["RO08"] = ("Numa Pompilius", 3, 3),
             ["RO09"] = ("Aeneas", 4, 4), ["RO10"] = ("Romulus", 4, 4), ["RO11"] = ("Remus", 3, 3), ["RO12"] = ("Horatius Cocles", 4, 4),
-            ["RO13"] = ("Mucius Scaevola", 3, 3), ["RO14"] = ("Camilla", 3, 3), ["RO15"] = ("Jupiter", 6, 5), ["RO17"] = ("Mars", 5, 5),
+            ["RO13"] = ("Mucius Scaevola", 3, 3), ["RO14"] = ("Camilla", 3, 3), ["RO15"] = ("Jupiter", 6, 5), ["RO17"] = ("Mars", 6, 4),
             ["RO18"] = ("Minerva", 4, 4), ["RO16"] = ("Neptune", 5, 5), ["RO19"] = ("Janus", 4, 4), ["RO20"] = ("Vesta", 4, 5),
         };
 
